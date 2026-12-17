@@ -1,0 +1,4 @@
+[
+  { "id": "widget.a", "patterns": ["src/widgets/a/"] },
+  { "id": "widget.b", "patterns": ["src/widgets/b/"] }
+]

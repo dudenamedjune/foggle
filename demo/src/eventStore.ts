@@ -1,0 +1,66 @@
+import type { FoggleEvent, FoggleStatsSync, StatsMap } from '@foggle/core'
+
+const EVENTS_KEY = 'foggle:events:v1'
+const SYNC_PREFIX = 'foggle:sync:v1:'
+const MAX_EVENTS = 800
+
+function local(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage
+  } catch {
+    return null
+  }
+}
+
+export function loadCollectedEvents(buildId: string): FoggleEvent[] {
+  const store = local()
+  if (!store) return []
+  try {
+    const raw = JSON.parse(store.getItem(EVENTS_KEY) ?? '[]') as unknown
+    if (!Array.isArray(raw)) return []
+    return (raw as FoggleEvent[]).filter(
+      (event) => event && typeof event === 'object' && (event.buildId === undefined || event.buildId === buildId),
+    )
+  } catch {
+    return []
+  }
+}
+
+export function saveCollectedEvents(events: FoggleEvent[]): void {
+  local()?.setItem(EVENTS_KEY, JSON.stringify(events.slice(-MAX_EVENTS)))
+}
+
+/** A browser-local stand-in for a cross-device store, used by the demo's statsSync. */
+export function createDemoStatsSync(): FoggleStatsSync {
+  return {
+    loadStats(userId: string): Promise<StatsMap | undefined> {
+      const store = local()
+      if (!store) return Promise.resolve(undefined)
+      try {
+        const raw = store.getItem(SYNC_PREFIX + userId)
+        return Promise.resolve(raw ? (JSON.parse(raw) as StatsMap) : undefined)
+      } catch {
+        return Promise.resolve(undefined)
+      }
+    },
+    saveStats(userId: string, stats: StatsMap): void {
+      local()?.setItem(SYNC_PREFIX + userId, JSON.stringify(stats))
+    },
+  }
+}
+
+export function clearDemoStorage(): void {
+  const store = local()
+  if (!store) return
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i)
+      if (key && (key.startsWith('foggle:') || key.startsWith('northstar:'))) keys.push(key)
+    }
+    for (const key of keys) store.removeItem(key)
+    store.removeItem(EVENTS_KEY)
+  } catch {
+    // Storage may be unavailable in private mode; reset still remounts.
+  }
+}

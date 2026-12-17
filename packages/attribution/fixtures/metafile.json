@@ -1,0 +1,60 @@
+{
+  "inputs": {
+    "src/shell.tsx": {
+      "bytes": 700,
+      "imports": [
+        { "path": "node_modules/react/index.js", "kind": "import-statement" },
+        { "path": "src/widgets/a/index.tsx", "kind": "import-statement" },
+        { "path": "src/widgets/b/index.tsx", "kind": "import-statement" }
+      ]
+    },
+    "src/widgets/a/index.tsx": {
+      "bytes": 1100,
+      "imports": [
+        { "path": "src/widgets/a/chart.tsx", "kind": "import-statement" },
+        { "path": "src/lib/format.ts", "kind": "import-statement" },
+        { "path": "node_modules/react/index.js", "kind": "import-statement" }
+      ]
+    },
+    "src/widgets/a/chart.tsx": {
+      "bytes": 3000,
+      "imports": [{ "path": "src/lib/d3ish.ts", "kind": "import-statement" }]
+    },
+    "src/widgets/b/index.tsx": {
+      "bytes": 800,
+      "imports": [
+        { "path": "src/widgets/b/list.tsx", "kind": "import-statement" },
+        { "path": "src/lib/format.ts", "kind": "import-statement" },
+        { "path": "node_modules/react/index.js", "kind": "import-statement" }
+      ]
+    },
+    "src/widgets/b/list.tsx": {
+      "bytes": 1200,
+      "imports": [{ "path": "src/lib/format.ts", "kind": "import-statement" }]
+    },
+    "src/lib/format.ts": { "bytes": 400, "imports": [] },
+    "src/lib/d3ish.ts": { "bytes": 2000, "imports": [] },
+    "node_modules/react/index.js": {
+      "bytes": 6000,
+      "imports": [{ "path": "node_modules/scheduler/index.js", "kind": "import-statement" }]
+    },
+    "node_modules/scheduler/index.js": { "bytes": 500, "imports": [] }
+  },
+  "outputs": {
+    "dist/app.js": {
+      "bytes": 15700,
+      "entryPoint": "src/shell.tsx",
+      "inputs": {
+        "src/shell.tsx": { "bytesInOutput": 700 },
+        "src/widgets/a/index.tsx": { "bytesInOutput": 1100 },
+        "src/widgets/a/chart.tsx": { "bytesInOutput": 3000 },
+        "src/widgets/b/index.tsx": { "bytesInOutput": 800 },
+        "src/widgets/b/list.tsx": { "bytesInOutput": 1200 },
+        "src/lib/format.ts": { "bytesInOutput": 400 },
+        "src/lib/d3ish.ts": { "bytesInOutput": 2000 },
+        "node_modules/react/index.js": { "bytesInOutput": 6000 },
+        "node_modules/scheduler/index.js": { "bytesInOutput": 500 }
+      }
+    }
+  }
+}
