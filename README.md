@@ -57,11 +57,15 @@ import { beaconSink } from '@foggle/core'
 
 ## Try it
 
+Hosted, nothing to install: open the [Northstar demo](https://dudenamedjune.github.io/foggle/demo/) or [foggle Studio](https://dudenamedjune.github.io/foggle/studio/).
+
+To run from this repo:
+
 ```bash
 pnpm install
-pnpm demo         # Northstar demo app at http://localhost:5173
-pnpm dashboard    # foggle Studio at http://localhost:5174
-pnpm site         # Pages preview at http://localhost:5175: landing, docs, light, demo, Studio
+pnpm demo         # Northstar demo app on port 5173
+pnpm dashboard    # foggle Studio on port 5174
+pnpm site         # the hosted layout, served locally on port 5175
 pnpm test
 pnpm typecheck
 
@@ -91,6 +95,5 @@ This is the v0.1 working slice. Profiles and stats stay device-local unless you 
 
 - [`docs/guide.md`](docs/guide.md): the full guide, including guards, events, verdicts, agent briefs and the Studio.
 - [`spec/MVP.md`](spec/MVP.md): the contract.
-- [`site/`](site/): landing page source, served at http://localhost:5175.
+- [`site/`](site/): landing page and the public product deck, served by `pnpm site`.
 - Hosted on GitHub Pages: [landing](https://dudenamedjune.github.io/foggle/), [docs](https://dudenamedjune.github.io/foggle/docs/), [light landing](https://dudenamedjune.github.io/foggle/light/), [Northstar demo](https://dudenamedjune.github.io/foggle/demo/), [foggle Studio](https://dudenamedjune.github.io/foggle/studio/) and the [product deck](https://dudenamedjune.github.io/foggle/deck/).
-- Running apps: [Northstar demo](http://localhost:5173) and [foggle Studio](http://localhost:5174).
