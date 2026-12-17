@@ -350,4 +350,4 @@ keeps "personalisation" from quietly becoming "hide things from people".
 
 ## License
 
-UNLICENSED, for now.
+MIT. The packages are not on npm yet.
