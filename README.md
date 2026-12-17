@@ -92,5 +92,5 @@ This is the v0.1 working slice. Profiles and stats stay device-local unless you 
 - [`docs/guide.md`](docs/guide.md): the full guide, including guards, events, verdicts, agent briefs and the Studio.
 - [`spec/MVP.md`](spec/MVP.md): the contract.
 - [`site/`](site/): landing page source, served at http://localhost:5175.
-- Hosted previews on GitHub Pages: [landing, docs, light, demo and Studio](https://dudenamedjune.github.io/foggle/).
+- Hosted on GitHub Pages: [landing](https://dudenamedjune.github.io/foggle/), [docs](https://dudenamedjune.github.io/foggle/docs/), [light landing](https://dudenamedjune.github.io/foggle/light/), [Northstar demo](https://dudenamedjune.github.io/foggle/demo/) and [foggle Studio](https://dudenamedjune.github.io/foggle/studio/).
 - Running apps: [Northstar demo](http://localhost:5173) and [foggle Studio](http://localhost:5174).
