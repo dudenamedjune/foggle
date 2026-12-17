@@ -85,7 +85,7 @@ Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`
 
 ## Status and limits
 
-This is the v0.1 working slice. Profiles and stats stay device-local unless you inject `statsSync`. No server, collector, warehouse, hosted dashboard or Module Federation runtime ships here; `loadWidget` and `statsSync` are seams. Agent briefs are work orders for a person to review. Packages are UNLICENSED and unpublished.
+This is the v0.1 working slice. Profiles and stats stay device-local unless you inject `statsSync`. No server, collector, warehouse, hosted dashboard or Module Federation runtime ships here; `loadWidget` and `statsSync` are seams. Agent briefs are work orders for a person to review. Packages are licensed under MITNC-1.0 (source-available) and not on npm yet.
 
 ## Go deeper
 

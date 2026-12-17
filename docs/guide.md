@@ -350,4 +350,4 @@ keeps "personalisation" from quietly becoming "hide things from people".
 
 ## License
 
-UNLICENSED, for now.
+MITNC-1.0 (MIT + NO CLAUDE, source-available). See [`LICENSE`](../LICENSE). The packages are not on npm yet.
