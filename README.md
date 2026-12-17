@@ -61,7 +61,7 @@ import { beaconSink } from '@foggle/core'
 pnpm install
 pnpm demo         # Northstar demo app at http://localhost:5173
 pnpm dashboard    # foggle Studio at http://localhost:5174
-pnpm site         # landing page at http://localhost:5175
+pnpm site         # Pages preview at http://localhost:5175: landing, docs, light, demo, Studio
 pnpm test
 pnpm typecheck
 
@@ -92,4 +92,5 @@ This is the v0.1 working slice. Profiles and stats stay device-local unless you 
 - [`docs/guide.md`](docs/guide.md): the full guide, including guards, events, verdicts, agent briefs and the Studio.
 - [`spec/MVP.md`](spec/MVP.md): the contract.
 - [`site/`](site/): landing page source, served at http://localhost:5175.
+- Hosted previews on GitHub Pages: [landing, docs, light, demo and Studio](https://dudenamedjune.github.io/foggle/).
 - Running apps: [Northstar demo](http://localhost:5173) and [foggle Studio](http://localhost:5174).

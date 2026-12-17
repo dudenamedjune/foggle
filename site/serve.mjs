@@ -2,18 +2,19 @@ import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
 
-// Serves the static marketing site in this directory (site-dark/), plus a small
-// allowlist of repo docs so the footer links open as readable plain text.
-const root = resolve(fileURLToPath(new URL('.', import.meta.url)))
-const repoRoot = resolve(root, '..')
+// Serves the assembled Pages bundle (publish/), which is the same tree the
+// GitHub Pages workflow deploys: landing at /, docs at /docs/, light at
+// /light/, demo at /demo/ and Studio at /studio/. Run `pnpm site` to assemble
+// the bundle first; re-run it after editing site files.
+const root = resolve(fileURLToPath(new URL('../publish', import.meta.url)))
 const port = Number(process.env.PORT ?? 5175)
 
-const docRoutes = new Map([
-  ['/README.md', resolve(repoRoot, 'README.md')],
-  ['/spec/MVP.md', resolve(repoRoot, 'spec', 'MVP.md')],
-  ['/docs/guide.md', resolve(repoRoot, 'docs', 'guide.md')],
-])
+if (!existsSync(join(root, 'index.html'))) {
+  console.error(`publish/ is missing or incomplete at ${root}. Run \`pnpm site\` first.`)
+  process.exit(1)
+}
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -36,7 +37,7 @@ function sendText(response, status, text) {
 /**
  * Resolves a request pathname to a file inside `root`.
  * Returns null for malformed paths, traversal attempts, missing files and
- * anything that is not a regular file inside the site directory.
+ * anything that is not a regular file inside the bundle directory.
  */
 async function resolveFile(pathname) {
   let decoded
@@ -49,17 +50,7 @@ async function resolveFile(pathname) {
   // Reject any explicit `..` segment before URL/path normalisation can hide it.
   if (decoded.split(/[\\/]/).includes('..')) return null
 
-  const doc = docRoutes.get(decoded)
-  if (doc) {
-    try {
-      const info = await stat(doc)
-      return info.isFile() ? doc : null
-    } catch {
-      return null
-    }
-  }
-
-  // Directory paths serve their index.html so /docs/ works.
+  // Directory paths serve their index.html so /docs/ and /light/ work.
   const relative = decoded.endsWith('/') ? `${decoded}index.html` : decoded
   const file = resolve(join(root, '.' + relative))
   if (file !== root && !file.startsWith(root + sep)) return null
