@@ -263,6 +263,26 @@ function enforceStability(
   return out
 }
 
+function resolveEagerLoad(
+  widget: WidgetConfig,
+  bytes: number,
+  remotes: number,
+  guards: Required<GuardsConfig>,
+): { mode: LoadMode; bytes: number; remotes: number; reason?: string } {
+  const nextBytes = bytes + (widget.bytes ?? 0)
+  const nextRemotes = remotes + (widget.remote ? 1 : 0)
+  if (widget.alwaysShow) {
+    return { mode: 'eager', bytes: nextBytes, remotes: nextRemotes }
+  }
+  if (nextBytes > guards.aboveFoldMaxBytes) {
+    return { mode: 'visible', bytes, remotes, reason: 'guard:byte-budget' }
+  }
+  if (nextRemotes > guards.maxConcurrentRemotes) {
+    return { mode: 'visible', bytes, remotes, reason: 'guard:concurrency' }
+  }
+  return { mode: 'eager', bytes: nextBytes, remotes: nextRemotes }
+}
+
 function applyLoadGuards(
   declared: WidgetConfig[],
   ids: string[],
@@ -275,25 +295,16 @@ function applyLoadGuards(
   let remotes = 0
   for (const id of ids) {
     const w = byId.get(id)!
-    let mode = defaultLoad(w)
-    if (mode === 'eager' && !w.alwaysShow) {
-      const nextBytes = bytes + (w.bytes ?? 0)
-      const nextRemotes = remotes + (w.remote ? 1 : 0)
-      if (nextBytes > guards.aboveFoldMaxBytes) {
-        mode = 'visible'
-        reasons[w.id] = 'guard:byte-budget'
-      } else if (nextRemotes > guards.maxConcurrentRemotes) {
-        mode = 'visible'
-        reasons[w.id] = 'guard:concurrency'
-      } else {
-        bytes = nextBytes
-        remotes = nextRemotes
-      }
-    } else if (mode === 'eager') {
-      bytes += w.bytes ?? 0
-      if (w.remote) remotes += 1
+    const mode = defaultLoad(w)
+    if (mode !== 'eager') {
+      load[id] = mode
+      continue
     }
-    load[id] = mode
+    const next = resolveEagerLoad(w, bytes, remotes, guards)
+    bytes = next.bytes
+    remotes = next.remotes
+    load[id] = next.mode
+    if (next.reason) reasons[w.id] = next.reason
   }
 }
 

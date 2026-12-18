@@ -343,22 +343,25 @@ function eventLabel(event: FoggleEvent): string {
   return event.route ?? WIDGET_LABELS[event.widget ?? ''] ?? event.kind
 }
 
+function vitalDetails(event: FoggleEvent): string[] {
+  if (event.kind !== 'vital' || !event.metric) return []
+  const value =
+    typeof event.value === 'number'
+      ? event.metric === 'CLS'
+        ? event.value.toFixed(3)
+        : `${Math.round(event.value)} ms`
+      : null
+  const reading = value ? `${event.metric} ${value}` : event.metric
+  return event.rating ? [reading, event.rating] : [reading]
+}
+
 function eventDetails(event: FoggleEvent): string[] {
   const parts: string[] = []
   if (event.position !== undefined) parts.push(`pos ${event.position}`)
   if (event.loadMode) parts.push(`load ${event.loadMode}`)
   if (event.remoteStatus) parts.push(`remote ${event.remoteStatus}`)
   if (event.loadMs !== undefined) parts.push(`${event.loadMs} ms`)
-  if (event.kind === 'vital' && event.metric) {
-    const value =
-      typeof event.value === 'number'
-        ? event.metric === 'CLS'
-          ? event.value.toFixed(3)
-          : `${Math.round(event.value)} ms`
-        : null
-    parts.push(value ? `${event.metric} ${value}` : event.metric)
-    if (event.rating) parts.push(event.rating)
-  }
+  parts.push(...vitalDetails(event))
   if (event.kind === 'interaction' && event.interactionType) parts.push(event.interactionType)
   return parts
 }

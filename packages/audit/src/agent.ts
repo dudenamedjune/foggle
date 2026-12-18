@@ -63,20 +63,20 @@ function actionsForWidget(suggestions: Suggestion[], id: string): SuggestionKind
 }
 
 function evidenceLine(widget: WidgetReport | undefined, suggestion: Suggestion): string {
-  const parts: string[] = [`${formatBytes(suggestion.allocatedBytes)} allocated`]
-  if (widget) {
-    if (widget.impressions !== undefined) {
-      parts.push(`${formatCount(widget.impressions)} raw impressions`)
-    }
-    if (widget.effectiveImpressions !== undefined) {
-      parts.push(`${formatCount(widget.effectiveImpressions)} effective impressions`)
-    }
-    if (widget.interactions !== undefined) {
-      parts.push(`${formatCount(widget.interactions)} interactions`)
-    }
-    if (widget.correctedCtr !== undefined) {
-      parts.push(`corrected CTR ${formatPct(widget.correctedCtr)}`)
-    }
+  const allocated = `${formatBytes(suggestion.allocatedBytes)} allocated`
+  if (!widget) return allocated
+  const parts: string[] = [allocated]
+  if (widget.impressions !== undefined) {
+    parts.push(`${formatCount(widget.impressions)} raw impressions`)
+  }
+  if (widget.effectiveImpressions !== undefined) {
+    parts.push(`${formatCount(widget.effectiveImpressions)} effective impressions`)
+  }
+  if (widget.interactions !== undefined) {
+    parts.push(`${formatCount(widget.interactions)} interactions`)
+  }
+  if (widget.correctedCtr !== undefined) {
+    parts.push(`corrected CTR ${formatPct(widget.correctedCtr)}`)
   }
   return parts.join('; ')
 }

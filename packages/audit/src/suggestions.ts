@@ -171,10 +171,8 @@ export function suggestWidgets(
     }
 
     // A deferred verdict already carries its loading strategy; no duplicate action.
-    if (widget.verdict !== 'defer') {
-      const lazy = lazySuggestion(widget, opts)
-      if (lazy) out.push(lazy)
-    }
+    const lazy = widget.verdict === 'defer' ? null : lazySuggestion(widget, opts)
+    if (lazy) out.push(lazy)
   }
 
   const priorityRank: Record<SuggestionPriority, number> = { high: 0, medium: 1, low: 2 }
