@@ -5,7 +5,7 @@ import {
   applyImpression,
   applyInteraction,
   createEmitter,
-  isRankingEngagement,
+  ranksEngagement,
   rankingStatsFrom,
   createSource,
   historySource,
@@ -311,7 +311,7 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       engage: boolean,
     ) => {
       const widget = config.widgets.find((w) => w.id === id)
-      const ranks = engage && isRankingEngagement(type, meta?.key)
+      const ranks = ranksEngagement(engage, type, meta?.key)
       if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn(), ranks }))
       if (ranks) {
         setRankingStats((current) =>
