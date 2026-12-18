@@ -8,7 +8,7 @@ foggle is two pieces that share one data contract.
 
 **1. A React runtime.** `<FoggleSlot>` renders widgets in a per-user order and load mode, inside fixed guards, and records impressions and interactions. `<FoggleProvider>` is optional: without it, a slot renders its component as-is, so you can adopt slots one at a time. It works with React Router, any other router, or none, because the History API is the default location source.
 
-**2. An attribution report.** `foggle-report` from `@foggle/attribution` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
+**2. A widget audit.** `foggle-report` from `@foggle/audit` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
 
 ## Why
 
@@ -80,7 +80,7 @@ Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`
 
 - `packages/core`: zero-dependency ordering, guards, stats, events, vitals, sinks and location sources.
 - `packages/react`: `FoggleProvider`, `FoggleSlot`, hooks and the vitals observer. This is the `foggle` package.
-- `packages/attribution`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
+- `packages/audit`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
 - `demo/`: Northstar consumer-finance widget app, shared with the Studio.
 - `dashboard/`: live foggle Studio, recomputing the report from a real metafile and browser events.
 - `site/`: landing page.

@@ -8,7 +8,7 @@ foggle is two things that share one data contract:
 1. **A runtime.** `<FoggleSlot>` renders widgets in a per-user order and load
    mode, inside fixed guards, and records impressions and interactions. It
    works with React Router, any other router, or none.
-2. **An attribution report.** A CLI that reads an esbuild metafile and maps
+2. **A widget audit.** A CLI that reads an esbuild metafile and maps
    bundle bytes to widgets, so "this widget is dead weight" is a number, not an
    opinion.
 
@@ -29,7 +29,7 @@ esbuild metafile plus events captured in the browser.
 ```
 packages/core          pure TS: ordering, guards, stats, events, vitals, sinks, sources
 packages/react         FoggleProvider, FoggleSlot, useFoggleWidget, vitals observer
-packages/attribution   esbuild metafile -> widget byte report + suggestions + CLI
+packages/audit   esbuild metafile -> widget byte report + suggestions + CLI
 dashboard/             live Studio: real demo app + real metafile + live report, suggestions, events
 demo/                  Northstar widget app, shared with the Studio
 site/                  static marketing landing page (pnpm site, port 5175)
@@ -115,7 +115,7 @@ and `loadMs`; a rejection also emits an `error` event with the failure message.
   device-local.
 - **Vitals** are on by default (`vitals={false}` to disable): `foggle` observes
   LCP, INP, CLS, TTFB, FCP and TBT and emits `vital` events when the page hides
-  or unloads, attributing each to the nearest `[data-foggle-widget]` ancestor.
+  or unloads, mapping each to the nearest `[data-foggle-widget]` ancestor.
 - Events are flushed every `flushIntervalMs`, on `pagehide`, when the tab is
   hidden, and when the provider unmounts.
 
@@ -145,7 +145,7 @@ visible for one second; clicks record interactions; Reset clears `localStorage`.
 Opening `demo/dist/index.html` directly from disk also works (it falls back to a
 manual source, since `file://` cannot use `pushState`).
 
-## Attribute bytes to widgets
+## Map bytes to widgets
 
 ```bash
 # 1. point foggle at your widget paths
@@ -194,7 +194,7 @@ Generate a demo metafile with `pnpm fixture`, then run the report against
 foggle emits an **agent brief**: a deterministic Markdown work order built from
 the report and `suggestWidgets`, written for a coding agent to read and execute.
 `renderAgentBrief(report, suggestions, { lazyBytes, intentBytes, notes })` is
-exported from `@foggle/attribution`; `createAgentPlan(...)` is the JSON
+exported from `@foggle/audit`; `createAgentPlan(...)` is the JSON
 companion (`{ v: 1, thresholds, report, suggestions }`).
 
 ```bash
@@ -282,7 +282,7 @@ has 3 effective impressions, low corrected CTR turns it into a high-priority
 `MIN_BYTES`.
 
 Ranked suggestions are derived live by `suggestWidgets(report)` in
-`@foggle/attribution`:
+`@foggle/audit`:
 
 | Suggestion | Priority | Rule |
 | --- | --- | --- |

@@ -83,7 +83,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <p class="eyebrow">Widget personalisation · Bundle attribution</p>
+        <p class="eyebrow">Widget personalisation · Widget audit</p>
         <h1 class="hero-title" id="hero-title">Personalise the feed.<br> Show which widgets <span class="grad">get used.</span></h1>
         <p class="hero-sub">foggle resolves a per-user widget order inside fixed guards, then joins your esbuild bundle to real usage so every widget gets a verdict: keep, split, defer, or measure more. Every report ends in a deterministic brief your coding agent can act on.</p>
         <div class="hero-cta">
@@ -264,7 +264,7 @@
         <div class="section-head">
           <p class="eyebrow">How it works</p>
           <h2 id="how-title">From one slot to a reviewable change.</h2>
-          <p class="lead">Runtime, guards, attribution and the agent handoff share one config and one report. What you ship, what you measure and what your agent edits cannot drift apart.</p>
+          <p class="lead">Runtime, guards, the widget audit and the agent handoff share one config and one report. What you ship, what you measure and what your agent edits cannot drift apart.</p>
         </div>
 
         <ol class="steps">
@@ -327,7 +327,7 @@
           <li class="step">
             <div class="step-copy">
               <span class="step-num" aria-hidden="true">03</span>
-              <h3>Attribute every byte</h3>
+              <h3>Map every byte</h3>
               <p><code>foggle-report</code> reads an esbuild metafile, a widget-to-path map and an event log. It allocates bundle bytes through the import closure, joins them to position-corrected usage, and gives each widget a verdict.</p>
             </div>
             <div class="step-visual">
@@ -503,7 +503,7 @@
             <div class="faq-body"><p>No. <code>defer</code> is a loading decision: move the widget out of the initial path (<code>visible</code> or <code>intent</code>) and keep the feature. <code>loadWidget</code> is an optional delivery seam, and nothing prescribes it.</p></div>
           </details>
           <details>
-            <summary><span class="faq-q">What do I need for attribution?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <summary><span class="faq-q">What do I need for the widget audit?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
             <div class="faq-body"><p>Three inputs: an esbuild metafile, a widget-to-path map and an event log. <code>foggle-report</code> joins bundle bytes to usage from those files. In Studio the same report is computed live, in the browser, from a real metafile and that browser's events.</p></div>
           </details>
           <details>

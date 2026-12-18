@@ -162,7 +162,7 @@ export interface VitalSnapshot {
   name: VitalName
   value: number
   rating: VitalRating
-  /** Widget that owned the attributing element, when one could be found. */
+  /** Widget that owned the element that produced it, when one could be found. */
   widget?: string
 }
 

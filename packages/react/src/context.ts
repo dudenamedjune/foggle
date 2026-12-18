@@ -34,7 +34,7 @@ export interface FoggleRuntime {
   recordLoad(id: string, info: LoadResultInfo): void
   /** Records a load failure with its message. */
   recordError(id: string, error: unknown): void
-  /** Records one Core Web Vital attributed to a widget when possible. */
+  /** Records one Core Web Vital mapped to a widget when possible. */
   recordVital(snapshot: VitalSnapshot): void
   loadWidget?: (id: string) => Promise<ComponentType<Record<string, unknown>>>
 }
