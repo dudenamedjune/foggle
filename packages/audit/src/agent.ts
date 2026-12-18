@@ -169,8 +169,13 @@ function taskBlock(
       lines.push('')
       break
     }
-    default: {
+    case 'keep': {
       lines.push(`- ${code(suggestion.widget)}. ${suggestion.detail}`)
+      break
+    }
+    default: {
+      const exhaustive: never = suggestion.kind
+      throw new Error(`foggle: unexpected suggestion kind "${String(exhaustive)}"`)
     }
   }
   return lines

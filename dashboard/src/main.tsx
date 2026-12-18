@@ -501,6 +501,10 @@ function eventTokens(event: FoggleEvent): EventToken[] {
       tokens.push({ label: 'reading', value: formatVitalReading(event) })
       push('rating', event.rating)
       break
+    default: {
+      const exhaustive: never = event.kind
+      throw new Error(`foggle: unexpected event kind "${String(exhaustive)}"`)
+    }
   }
   if (event.redacted?.length) push('redacted', event.redacted.join(', '))
   return tokens
