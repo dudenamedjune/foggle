@@ -887,7 +887,7 @@ body {
 .studio-pane-demo {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
 .studio-demo-note {
