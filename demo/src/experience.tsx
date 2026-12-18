@@ -83,7 +83,7 @@ const MODE_HINTS: Record<DemoMode, string> = {
 
 const FEED_COPY: Record<DemoMode, string> = {
   personalized:
-    'Arranged live for this session. Tap a card to record an interaction. foggle re-ranks once impressions settle.',
+    'Click a card or press Enter on it to record an interaction. foggle re-ranks on clicks and Enter only. Scrolling past a card records a view and never moves it.',
   holdout:
     'You are in the control group. Cards keep their declared order so you can compare against personalization; events are still collected.',
   plain:
@@ -547,7 +547,7 @@ function RuntimeInspector() {
         {recent.length === 0 ? (
           <p className="inspector-empty">
             No events yet. Impressions land after a card is half visible for one second;
-            interactions land on click; loads and vitals arrive as they settle.
+            interactions land on click or Enter; loads and vitals arrive as they finish.
           </p>
         ) : (
           <ul className="event-list" aria-label="Recent events">
@@ -699,8 +699,8 @@ const DemoSurface = memo(function DemoSurface({
       <p className="demo-eyebrow">Welcome back, Maya</p>
       <h2 className="demo-title">Your money, at a glance</h2>
       <p className="demo-sub">
-        Balances, spending and rewards in one calm place, with a home feed that adapts to how
-        you use it.
+        Balances, spending and rewards on one dashboard, with a home feed that foggle orders from
+        your clicks and Enter presses.
       </p>
     </header>
   )

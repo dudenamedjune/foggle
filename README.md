@@ -12,7 +12,7 @@ foggle is two pieces that share one data contract.
 
 ## Why
 
-Widgets ship eagerly and grow. Personalisation can quietly reorder or hide things, and a report that stops at "this widget is heavy" rarely ships a fix.
+Widgets ship eagerly and grow. Personalisation can reorder or hide things without anyone noticing, and a report that stops at "this widget is heavy" rarely ships a fix.
 
 foggle takes a position on each:
 

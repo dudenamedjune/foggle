@@ -346,7 +346,7 @@ A resolved profile is rejected by `assertProfile` unless:
 - under-exposed widgets are forced back into view.
 
 Ordering, exposure and loading are separate decisions. That separation is what
-keeps "personalisation" from quietly becoming "hide things from people".
+stops "personalisation" from turning into "hide things from people".
 
 ## License
 

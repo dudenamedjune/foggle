@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>foggle: Personalise the feed. Prove which widgets earn their bytes.</title>
+  <title>foggle: Personalise the feed. Show which widgets get used.</title>
   <meta name="description" content="foggle resolves a per-user widget order inside fixed guards, joins your esbuild bundle to real usage, and ends every report with a deterministic brief a coding agent can act on.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
@@ -80,7 +80,7 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container hero-inner">
         <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Widget personalisation · Bundle attribution · Agent brief</p>
-        <h1 class="hero-title" id="hero-title">Personalise the feed.<br> Prove which widgets <span class="grad-word">earn their bytes.</span></h1>
+        <h1 class="hero-title" id="hero-title">Personalise the feed.<br> Show which widgets <span class="grad-word">get used.</span></h1>
         <p class="hero-sub">foggle orders React widgets for each user inside fixed guards, then joins your esbuild bundle to real usage so you know which widgets to keep, split, or defer. Every report ends with a deterministic brief a coding agent can act on.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="../studio/" target="_blank" rel="noopener">Open the live Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg><span class="sr-only"> (opens in a new tab)</span></a>
@@ -171,7 +171,7 @@
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>The problem</p>
             <h2 class="section-title" id="why-title">Every widget feed asks two questions.</h2>
           </div>
-          <p class="section-lead">Who should see this widget first, and is it worth the bytes it ships? foggle answers both with the same evidence, and never lets one answer override the other silently.</p>
+          <p class="section-lead">Who should see this widget first, and is it worth the bytes it ships? foggle answers both with the same evidence, and records the reason whenever a guard overrides the ranking.</p>
         </div>
 
         <div class="why-grid">
@@ -182,12 +182,12 @@
           </article>
           <article class="why-card">
             <span class="why-icon"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg></span>
-            <h3>Raw CTR lies across positions</h3>
+            <h3>Raw CTR is skewed by position</h3>
             <p>Engagement is judged on position-corrected CTR and effective impressions, sampled events are weighted back by <code>1 / sampleRate</code>, events join the report on <code>buildId</code>, and every threshold is an explicit option echoed in the output.</p>
           </article>
           <article class="why-card">
             <span class="why-icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span>
-            <h3>A report you can't act on is a screenshot</h3>
+            <h3>Reports end in tasks an agent can run</h3>
             <p>Each widget gets a deterministic verdict: <code>keep</code>, <code>split</code>, <code>defer</code> or <code>insufficient-data</code>. Ranked suggestions carry the evidence, and the agent brief turns them into tasks with "Done when" checks.</p>
           </article>
         </div>
@@ -202,7 +202,7 @@
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>How it works</p>
             <h2 class="section-title" id="how-title">From slot to shipped fix in four steps.</h2>
           </div>
-          <p class="section-lead">Adopt the runtime one slot at a time, attribute bytes to the widgets you already ship, and hand the result to an agent with guardrails it cannot quietly break.</p>
+          <p class="section-lead">Adopt the runtime one slot at a time, attribute bytes to the widgets you already ship, and hand the result to an agent with guardrails that the brief tells it not to change.</p>
         </div>
 
         <ol class="steps">
@@ -326,7 +326,7 @@
 
           <article class="sug-card">
             <div class="sug-head"><span class="kind-pill kind-keep"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Keep</span><span class="prio prio-low"><i class="off"></i><i class="off"></i>Low</span></div>
-            <h3>help.link earns its place</h3>
+            <h3>Keep help.link</h3>
             <p>Below the byte threshold, so it stays in the main bundle. No action.</p>
             <p class="sug-foot"><code>help.link</code><span>0.4 kB allocated</span></p>
           </article>
@@ -379,7 +379,7 @@
       <div class="container privacy-grid">
         <div class="privacy-copy">
           <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Privacy and guardrails</p>
-          <h2 class="section-title" id="privacy-title">Personal by default. Private by design.</h2>
+          <h2 class="section-title" id="privacy-title">Profiles resolve on the device, and consent gates collection</h2>
           <p class="section-lead">No server is required to resolve a profile, and consent is read live at emit and flush time, not at init.</p>
           <div class="code-card codes-card">
             <div class="code-card-head"><span>provider.tsx</span></div>
@@ -413,7 +413,7 @@
         <div class="section-head">
           <div>
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>FAQ</p>
-            <h2 class="section-title" id="faq-title">Questions, answered plainly.</h2>
+            <h2 class="section-title" id="faq-title">Frequently asked questions</h2>
           </div>
           <p class="section-lead">Still curious? The <a href="../README.md">README</a> is the short tour, the <a href="../docs/guide.md">guide</a> is the long one, and the <a href="../spec/MVP.md">MVP spec</a> is the contract.</p>
         </div>
@@ -448,7 +448,7 @@
       <div class="container">
         <div class="cta-head">
           <h2 class="section-title" id="cta-title">See it run on a real widget app.</h2>
-          <p class="section-lead">Both apps are local, need no account, and use the same Northstar widget surface.</p>
+          <p class="section-lead">Both apps are local, need no account, and use the same Northstar widget app.</p>
         </div>
         <div class="cta-grid">
           <article class="cta-card cta-card-primary">
