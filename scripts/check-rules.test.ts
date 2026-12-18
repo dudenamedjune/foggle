@@ -133,6 +133,11 @@ describe('check-rules AST gate', () => {
     expect(rulesOf('switch (kind) { default: kind satisfies never }')).toEqual([])
   })
 
+  it('flags as never and <never> casts in a default clause because they skip the exhaustiveness check', () => {
+    expect(rulesOf('switch (kind) { default: kind as never }')).toEqual(['exhaustive-switch'])
+    expect(rulesOf('switch (kind) { default: <never>kind }')).toEqual(['exhaustive-switch'])
+  })
+
   it('scans scripts/, including the gate itself, and skips test files', () => {
     const { filesScanned, violations } = checkRepo(new URL('..', import.meta.url).pathname)
     expect(violations).toEqual([])

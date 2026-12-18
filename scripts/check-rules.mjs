@@ -191,7 +191,7 @@ function isNeverType(type) {
 
 function isNeverCheck(node) {
   if (ts.isVariableDeclaration(node) || ts.isParameter(node)) return isNeverType(node.type)
-  if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) {
+  if (ts.isSatisfiesExpression(node)) {
     return isNeverType(node.type)
   }
   return false
