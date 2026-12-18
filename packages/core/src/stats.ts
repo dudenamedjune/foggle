@@ -33,7 +33,7 @@ export function applyImpression(
 export function applyInteraction(
   stats: StatsMap,
   id: string,
-  opts: { position?: number; dwellMs?: number; now?: number } = {},
+  opts: { position?: number; dwellMs?: number; now?: number; ranks?: boolean } = {},
 ): StatsMap {
   const current = statsFor(stats, id)
   const positions = { ...(current.positions ?? {}) }
@@ -49,8 +49,55 @@ export function applyInteraction(
       dwellMs: current.dwellMs + (opts.dwellMs ?? 0),
       positions,
       lastSeenAt: opts.now ?? current.lastSeenAt,
+      // Only click or Enter refresh the ranking timestamp, so a later Space,
+      // submit, change or dblclick cannot make an old click look fresh.
+      lastInteractionAt: opts.ranks ? (opts.now ?? current.lastInteractionAt) : current.lastInteractionAt,
     },
   }
+}
+
+/** True for the engagement types that may change rank: click, or Enter on a non-native target. */
+export function isRankingEngagement(type: string, key?: unknown): boolean {
+  if (type === 'click') return true
+  if (type !== 'keydown') return false
+  return key === 'Enter'
+}
+
+/**
+ * The provider's ranking decision for one captured event. Only recorded
+ * engagements (engage) of a ranking type update the ranking snapshot:
+ * click, or Enter on a non-native target. Activity events, Space, submit,
+ * change and dblclick never do.
+ */
+export function ranksEngagement(
+  engage: boolean,
+  type: string,
+  key?: unknown,
+): boolean {
+  if (!engage) return false
+  return isRankingEngagement(type, key)
+}
+
+/**
+ * Engagement stats the order is resolved from, taken once from stored stats
+ * when no ranking snapshot exists yet. Only interaction counts and their
+ * timing are carried, so view impressions never move a widget.
+ * sessionsSinceShown is carried over for the exposure floor. Stats saved
+ * before lastInteractionAt existed fall back to lastSeenAt for decay.
+ */
+export function rankingStatsFrom(stats: StatsMap): StatsMap {
+  return Object.fromEntries(
+    Object.entries(stats).map(([id, s]) => [
+      id,
+      {
+        impressions: 0,
+        interactions: s.interactions,
+        dwellMs: 0,
+        lastInteractionAt: s.lastInteractionAt ?? (s.interactions > 0 ? s.lastSeenAt : undefined),
+        sessionsSinceShown: s.sessionsSinceShown,
+      },
+    ]),
+  )
 }
 
 /** Marks every widget not seen this session as one session further from exposure. */

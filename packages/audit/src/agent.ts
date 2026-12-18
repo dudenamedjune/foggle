@@ -1,6 +1,6 @@
 import type { LoadMode } from '@foggle/core'
 import type { Suggestion, SuggestionKind } from './suggestions.js'
-import type { AttributionReport, WidgetReport } from './types.js'
+import type { AuditReport, WidgetReport } from './types.js'
 
 export interface AgentBriefOptions {
   /** Thresholds the caller passed to suggestWidgets; shown in the header. */
@@ -22,7 +22,7 @@ export interface AgentPlan {
     lazyBytes: number
     intentBytes: number
   }
-  report: AttributionReport
+  report: AuditReport
   suggestions: Suggestion[]
 }
 
@@ -52,7 +52,7 @@ function loadTiming(mode: LoadMode): string {
   return mode === 'intent' ? 'on intent (hover or focus)' : 'when it scrolls into view'
 }
 
-function widgetById(report: AttributionReport): Map<string, WidgetReport> {
+function widgetById(report: AuditReport): Map<string, WidgetReport> {
   return new Map(report.widgets.map((widget) => [widget.id, widget]))
 }
 
@@ -63,20 +63,20 @@ function actionsForWidget(suggestions: Suggestion[], id: string): SuggestionKind
 }
 
 function evidenceLine(widget: WidgetReport | undefined, suggestion: Suggestion): string {
-  const parts: string[] = [`${formatBytes(suggestion.allocatedBytes)} allocated`]
-  if (widget) {
-    if (widget.impressions !== undefined) {
-      parts.push(`${formatCount(widget.impressions)} raw impressions`)
-    }
-    if (widget.effectiveImpressions !== undefined) {
-      parts.push(`${formatCount(widget.effectiveImpressions)} effective impressions`)
-    }
-    if (widget.interactions !== undefined) {
-      parts.push(`${formatCount(widget.interactions)} interactions`)
-    }
-    if (widget.correctedCtr !== undefined) {
-      parts.push(`corrected CTR ${formatPct(widget.correctedCtr)}`)
-    }
+  const allocated = `${formatBytes(suggestion.allocatedBytes)} allocated`
+  if (!widget) return allocated
+  const parts: string[] = [allocated]
+  if (widget.impressions !== undefined) {
+    parts.push(`${formatCount(widget.impressions)} raw impressions`)
+  }
+  if (widget.effectiveImpressions !== undefined) {
+    parts.push(`${formatCount(widget.effectiveImpressions)} effective impressions`)
+  }
+  if (widget.interactions !== undefined) {
+    parts.push(`${formatCount(widget.interactions)} interactions`)
+  }
+  if (widget.correctedCtr !== undefined) {
+    parts.push(`corrected CTR ${formatPct(widget.correctedCtr)}`)
   }
   return parts.join('; ')
 }
@@ -169,8 +169,13 @@ function taskBlock(
       lines.push('')
       break
     }
-    default: {
+    case 'keep': {
       lines.push(`- ${code(suggestion.widget)}. ${suggestion.detail}`)
+      break
+    }
+    default: {
+      const exhaustive: never = suggestion.kind
+      throw new Error(`foggle: unexpected suggestion kind "${String(exhaustive)}"`)
     }
   }
   return lines
@@ -183,7 +188,7 @@ function taskBlock(
  * and how to verify the result on the next report.
  */
 export function renderAgentBrief(
-  report: AttributionReport,
+  report: AuditReport,
   suggestions: Suggestion[],
   options: AgentBriefOptions = {},
 ): string {
@@ -208,7 +213,7 @@ export function renderAgentBrief(
   }
 
   const lines: string[] = []
-  lines.push(`# foggle agent brief for ${report.buildId ? `build ${report.buildId}` : 'attribution report'}`)
+  lines.push(`# foggle agent brief for ${report.buildId ? `build ${report.buildId}` : 'widget audit'}`)
   lines.push('')
   lines.push(`Generated: ${new Date(generatedAt).toISOString()}`)
   lines.push(
@@ -319,7 +324,7 @@ export function renderAgentBrief(
 
 /** JSON companion to the brief for tooling and agents that want structured input. */
 export function createAgentPlan(
-  report: AttributionReport,
+  report: AuditReport,
   suggestions: Suggestion[],
   options: Pick<AgentBriefOptions, 'lazyBytes' | 'intentBytes' | 'generatedAt'> = {},
 ): AgentPlan {

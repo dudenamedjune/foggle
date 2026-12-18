@@ -1,5 +1,7 @@
 import type { RankingConfig, StatsMap, WidgetConfig, WidgetStats } from './types.js'
 
+const MIN_PRIOR_STRENGTH = 0.001
+
 export const RANKING_DEFAULTS = {
   halfLifeDays: 14,
   priorStrength: 20,
@@ -10,12 +12,9 @@ export const RANKING_DEFAULTS = {
 } satisfies Required<RankingConfig>
 
 /**
- * Decayed, prior-smoothed interaction rate.
- *
- * Counts decay with age so a widget that was useful a month ago does not
- * outrank one that is useful now. The prior pulls small samples toward
- * `priorRate`, which is why a widget needs `minImpressions` before it can
- * be trusted.
+ * Decayed, prior-smoothed interaction rate. Kept for callers that compute
+ * engagement rates; ranking no longer uses it, because its denominator is
+ * view impressions.
  */
 export function decayedRate(
   stats: WidgetStats,
@@ -31,6 +30,27 @@ export function decayedRate(
 }
 
 /**
+ * Decayed interaction count, smoothed by the prior.
+ *
+ * Counts decay with age so a widget that was clicked a month ago does not
+ * outrank one that is clicked now. View impressions are deliberately not an
+ * input: seeing a widget never changes its score, so only click or Enter
+ * engagement can move it.
+ */
+export function decayedInteractions(
+  stats: WidgetStats,
+  now: number,
+  config: RankingConfig = {},
+): number {
+  const { halfLifeDays, priorStrength, priorRate } = { ...RANKING_DEFAULTS, ...config }
+  const ageDays = stats.lastInteractionAt ? Math.max(0, now - stats.lastInteractionAt) / 86_400_000 : 0
+  const decay = Math.pow(0.5, ageDays / Math.max(halfLifeDays, 0.001))
+  // A priorStrength of 0 would divide by zero; keep at least a tiny prior.
+  const strength = Math.max(priorStrength, MIN_PRIOR_STRENGTH)
+  return (stats.interactions * decay + strength * priorRate) / strength
+}
+
+/**
  * Cold-start score. Declared order is the prior, so a user with no data sees
  * exactly the order the team shipped.
  */
@@ -38,14 +58,14 @@ export function priorScore(widget: WidgetConfig): number {
   return RANKING_DEFAULTS.priorRate / (1 + Math.max(widget.order, 0))
 }
 
+/** A widget ranks on its own engagement once it has one click or Enter. */
 export function scoreWidget(
   widget: WidgetConfig,
   stats: StatsMap | undefined,
   now: number,
   config: RankingConfig = {},
 ): number {
-  const { minImpressions } = { ...RANKING_DEFAULTS, ...config }
   const s = stats?.[widget.id]
-  if (s && s.impressions >= minImpressions) return decayedRate(s, now, config)
+  if (s && s.interactions > 0) return decayedInteractions(s, now, config)
   return priorScore(widget)
 }

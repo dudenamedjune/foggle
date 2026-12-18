@@ -1,4 +1,4 @@
-import type { AttributionReport } from './types.js'
+import type { AuditReport } from './types.js'
 
 function kb(bytes: number): string {
   if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(2)} MB`
@@ -10,7 +10,7 @@ function pct(value: number | undefined): string {
   return value === undefined ? 'n/a' : `${(value * 100).toFixed(2)}%`
 }
 
-export function renderMarkdown(report: AttributionReport): string {
+export function renderMarkdown(report: AuditReport): string {
   const lines: string[] = []
   const { totals } = report
 
@@ -24,7 +24,7 @@ export function renderMarkdown(report: AttributionReport): string {
   lines.push('| Bucket | Bytes |')
   lines.push('| --- | ---: |')
   lines.push(`| Output | ${kb(totals.outputBytes)} |`)
-  lines.push(`| Attributed to widgets | ${kb(totals.widgetBytes)} |`)
+  lines.push(`| Mapped to widgets | ${kb(totals.widgetBytes)} |`)
   lines.push(`| Shared between widgets | ${kb(totals.sharedBytes)} |`)
   lines.push(`| Shared infrastructure | ${kb(totals.infraBytes)} |`)
   lines.push(`| Unowned (shell, app code) | ${kb(totals.unownedBytes)} |`)

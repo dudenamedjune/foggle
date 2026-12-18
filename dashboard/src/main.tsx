@@ -1,16 +1,16 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { analyze, createAgentPlan, renderAgentBrief, suggestWidgets } from '@foggle/attribution'
+import { analyze, createAgentPlan, renderAgentBrief, suggestWidgets } from '@foggle/audit'
 import type {
-  AttributionReport,
+  AuditReport,
   EsbuildMetafile,
   Suggestion,
   SuggestionKind,
   Verdict,
   WidgetMapping,
   WidgetReport,
-} from '@foggle/attribution'
+} from '@foggle/audit'
 import type { FoggleEvent, FoggleEventKind } from '@foggle/core'
 import { WIDGET_LABELS } from '../../demo/src/config'
 import { DemoExperience } from '../../demo/src/experience'
@@ -58,7 +58,7 @@ const VERDICT_LABEL: Record<Verdict, string> = {
 const VERDICT_BLURB: Record<Verdict, string> = {
   defer: 'Large and rarely used; defer it',
   split: 'Co-bundled; split before deferring',
-  keep: 'Earns its place in the main bundle',
+  keep: 'Stays in the main bundle',
   'insufficient-data': 'Not enough impressions yet',
 }
 
@@ -155,7 +155,7 @@ const VIEW_META: Record<Tab, { label: string; title: string; subtitle: string }>
   suggestions: {
     label: 'Suggestions',
     title: 'Suggestions',
-    subtitle: 'Ranked actions derived live from the attribution report and current usage.',
+    subtitle: 'Ranked actions derived live from the widget audit and current usage.',
   },
   widgets: {
     label: 'Widgets',
@@ -501,6 +501,10 @@ function eventTokens(event: FoggleEvent): EventToken[] {
       tokens.push({ label: 'reading', value: formatVitalReading(event) })
       push('rating', event.rating)
       break
+    default: {
+      const exhaustive: never = event.kind
+      throw new Error(`foggle: unexpected event kind "${String(exhaustive)}"`)
+    }
   }
   if (event.redacted?.length) push('redacted', event.redacted.join(', '))
   return tokens
@@ -870,7 +874,7 @@ function OverviewView({
   onOpenEvents,
   onNewSession,
 }: {
-  report: AttributionReport
+  report: AuditReport
   suggestions: Suggestion[]
   events: FoggleEvent[]
   consent: boolean
@@ -982,7 +986,7 @@ function OverviewView({
             <Icon name="bolt" size={12} />
             Northstar · build {report.buildId ?? BUILD_ID}
           </p>
-          <h2 className="studio-hero-title">Know which widgets earn their bytes.</h2>
+          <h2 className="studio-hero-title">See which widgets get enough use for the bytes they ship.</h2>
           <p className="studio-hero-lede">
             Bytes come from a real esbuild metafile of the demo widget modules. Engagement comes
             from the events your scrolls and clicks produce right here. The report recomputes on
@@ -1196,8 +1200,8 @@ function OverviewView({
             <h2 className="studio-panel-title">Verdicts across {report.widgets.length} widgets</h2>
             <p className="studio-panel-sub">
               Recomputed on every flush. Below {report.minImpressions ?? MIN_IMPRESSIONS} effective
-              impressions a large widget stays “insufficient data”; after that, low engagement
-              turns it into “defer”.
+              impressions a large widget stays "insufficient data"; after that, low engagement
+              turns it into "defer".
             </p>
           </div>
           <button
@@ -1392,7 +1396,7 @@ function SuggestionsView({
   onNewSession,
   onShowInWidgets,
 }: {
-  report: AttributionReport
+  report: AuditReport
   suggestions: Suggestion[]
   filter: SuggestionFilter
   onFilterChange: (filter: SuggestionFilter) => void
@@ -1518,8 +1522,8 @@ function SuggestionsView({
         <p className="studio-hint">
           Scroll the demo or click <strong>New session</strong> to collect impressions. Once a
           widget reaches {minImpressions} effective impressions, its verdict moves from
-          “insufficient data” to “defer” or “keep”; below {formatPct(MIN_CTR)} corrected CTR it
-          becomes a high-priority <strong>defer</strong>. Use Holdout in the demo inspector to
+          "insufficient data" to "defer" or "keep"; below {formatPct(MIN_CTR)} corrected CTR it
+          becomes a high-priority <strong>defer</strong>. Use Holdout in the mode switcher at the top of the demo to
           compare the declared order.
         </p>
       </section>
@@ -1532,7 +1536,7 @@ function SuggestionsView({
           <h3 className="studio-agent-title">Hand this plan to a coding agent</h3>
           <p className="studio-panel-sub">
             A deterministic Markdown work order built from the live report and suggestions: what
-            to change, the evidence, “Done when” checks, guardrails and the verify command.{' '}
+            to change, the evidence, "Done when" checks, guardrails and the verify command.{' '}
             {highCount === 0
               ? 'No high-priority tasks right now; the brief still lists next steps and what to measure.'
               : `${highCount} high-priority task${highCount === 1 ? '' : 's'} ready to hand off.`}
@@ -1670,7 +1674,7 @@ function SuggestionsView({
             </div>
             <p>
               Below the {formatBytes(minBytes)} threshold, or engaged enough (at least{' '}
-              {formatPct(MIN_CTR)} corrected CTR) to earn its place in the main bundle.
+              {formatPct(MIN_CTR)} corrected CTR) to stay in the main bundle.
             </p>
           </div>
           <div className="studio-guide-item studio-verdict-insufficient-data">
@@ -1881,7 +1885,7 @@ function WidgetsView({
   report,
   focusWidget,
 }: {
-  report: AttributionReport
+  report: AuditReport
   focusWidget: string | null
 }) {
   const totals = report.totals

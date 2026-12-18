@@ -2,7 +2,7 @@ import { correctedRates } from '@foggle/core'
 import type { FoggleEvent, PositionSample } from '@foggle/core'
 import { matchAny } from './match.js'
 import type {
-  AttributionReport,
+  AuditReport,
   EsbuildMetafile,
   Verdict,
   WidgetMapping,
@@ -146,18 +146,14 @@ function verdictFor(
     )
     return { verdict: 'split', reasons }
   }
-  if (
-    !engagement ||
-    engagement.impressions <= 0 ||
-    engagement.effectiveImpressions < minImpressions - 1e-9
-  ) {
-    if (!engagement || engagement.impressions <= 0) {
-      reasons.push(`insufficient-data: no impressions yet (${minImpressions} needed)`)
-    } else {
-      reasons.push(
-        `insufficient-data: ${count(engagement.effectiveImpressions)} effective impressions < ${minImpressions} (${count(engagement.impressions)} raw impressions)`,
-      )
-    }
+  if (!engagement || engagement.impressions <= 0) {
+    reasons.push(`insufficient-data: no impressions yet (${minImpressions} needed)`)
+    return { verdict: 'insufficient-data', reasons }
+  }
+  if (engagement.effectiveImpressions < minImpressions - 1e-9) {
+    reasons.push(
+      `insufficient-data: ${count(engagement.effectiveImpressions)} effective impressions < ${minImpressions} (${count(engagement.impressions)} raw impressions)`,
+    )
     return { verdict: 'insufficient-data', reasons }
   }
   const observed = evidence(engagement.impressions, engagement.effectiveImpressions)
@@ -179,7 +175,7 @@ function verdictFor(
   return { verdict: 'keep', reasons }
 }
 
-export function analyze(options: AnalyzeOptions): AttributionReport {
+export function analyze(options: AnalyzeOptions): AuditReport {
   const {
     metafile,
     widgets,

@@ -35,9 +35,8 @@ export const BASE_CONFIG: FoggleConfig = {
   ],
   ranking: {
     explorationRate: 0.15,
-    // One impression is enough to rank: a widget records one impression per
-    // session, so a higher floor would freeze the demo order forever.
-    minImpressions: 1,
+    // Ranking ignores minImpressions: a widget ranks once it gets a click or
+    // Enter, and view impressions never change the order.
     maxMovePerWeek: 3,
     halfLifeDays: 14,
   },

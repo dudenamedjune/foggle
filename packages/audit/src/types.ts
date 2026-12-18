@@ -52,7 +52,7 @@ export interface WidgetReport {
   reasons: string[]
 }
 
-export interface AttributionReport {
+export interface AuditReport {
   v: 1
   generatedAt: number
   buildId?: string

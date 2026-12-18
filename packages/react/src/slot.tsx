@@ -88,6 +88,31 @@ function currentEnvironment(): EnvironmentInput {
   return env
 }
 
+function shouldIgnoreKeydown(event: Event): boolean {
+  const key = (event as KeyboardEvent).key
+  if (key !== 'Enter' && key !== ' ') return true
+  const target = event.target
+  return typeof Element !== 'undefined' && target instanceof Element && isNativeActivation(target)
+}
+
+function buildInteractionMeta(
+  options: FoggleRuntime['autoTrack'],
+  current: FoggleRuntime,
+  id: string,
+  target: EventTarget | null,
+  componentName: string | undefined,
+): Record<string, unknown> {
+  const envMeta = options.env ? describeEnvironment(currentEnvironment()) : {}
+  if (!options.detail) return envMeta
+  const widget = current.config.widgets.find((w) => w.id === id)
+  const widgetMeta = describeWidget(widget ?? { id }, componentName)
+  const targetMeta =
+    typeof Element !== 'undefined' && target instanceof Element
+      ? describeInteraction(target, options.actions)
+      : {}
+  return { ...envMeta, ...widgetMeta, ...targetMeta }
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message
   return typeof error === 'string' ? error : 'unknown error'
@@ -245,23 +270,13 @@ function SlotItem(props: SlotItemProps): ReactNode {
         const options = autoTrackRef.current
         const current = runtimeRef.current
         const target = event.target
-        if (type === 'keydown') {
-          const key = (event as KeyboardEvent).key
-          if (key !== 'Enter' && key !== ' ') return
-          if (typeof Element !== 'undefined' && target instanceof Element && isNativeActivation(target)) {
-            return
-          }
-        }
-        const meta: Record<string, unknown> = {}
-        if (options.env) Object.assign(meta, describeEnvironment(currentEnvironment()))
-        if (options.detail) {
-          const widget = current.config.widgets.find((w) => w.id === id)
-          Object.assign(meta, describeWidget(widget ?? { id }, componentNameRef.current))
-          if (typeof Element !== 'undefined' && target instanceof Element) {
-            Object.assign(meta, describeInteraction(target, options.actions))
-          }
-        }
-        const payload = Object.keys(meta).length > 0 ? meta : undefined
+        if (type === 'keydown' && shouldIgnoreKeydown(event)) return
+        const meta = buildInteractionMeta(options, current, id, target, componentNameRef.current)
+        // Keyboard activations carry the key so the provider can rank on Enter
+        // and leave Space as a recorded interaction that does not move rank.
+        const keyedMeta =
+          type === 'keydown' ? { ...meta, key: (event as KeyboardEvent).key } : meta
+        const payload = Object.keys(keyedMeta).length > 0 ? keyedMeta : undefined
         if (isEngagementEvent(type)) {
           current.recordInteraction(id, type, positionRef.current, payload)
         } else {

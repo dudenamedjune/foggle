@@ -8,24 +8,45 @@ export type EmitInput = Omit<FoggleEvent, 'id' | 'ts' | 'v'> &
  * Strips fields before an event leaves the device. Redaction is recorded on
  * the event so the pipeline can prove the privacy path ran.
  */
-export function redactEvent(event: FoggleEvent, fields: string[] = []): FoggleEvent {
-  const out: FoggleEvent = { ...event }
-  const removed: string[] = []
-  for (const field of fields) {
-    if (field === 'url.query' || field === 'route.query') {
-      if (out.route && out.route.includes('?')) {
-        out.route = out.route.split('?')[0]
-        removed.push('route.query')
-      }
-      continue
-    }
-    if (field in out) {
-      delete (out as unknown as Record<string, unknown>)[field]
-      removed.push(field)
-    }
+function isQueryField(field: string): boolean {
+  return field === 'url.query' || field === 'route.query'
+}
+
+interface RedactionState {
+  readonly event: Readonly<Record<string, unknown>>
+  readonly removed: readonly string[]
+}
+
+function redactQuery(state: RedactionState): RedactionState {
+  const route = state.event.route
+  if (typeof route !== 'string' || !route.includes('?')) return state
+  return {
+    event: { ...state.event, route: route.split('?')[0] },
+    removed: [...state.removed, 'route.query'],
   }
-  if (removed.length) out.redacted = [...(out.redacted ?? []), ...removed]
-  return out
+}
+
+function redactField(state: RedactionState, field: string): RedactionState {
+  if (isQueryField(field)) return redactQuery(state)
+  if (!(field in state.event)) return state
+  const { [field]: _dropped, ...rest } = state.event
+  return {
+    event: rest,
+    removed: [...state.removed, field],
+  }
+}
+
+export function redactEvent(event: FoggleEvent, fields: readonly string[] = []): FoggleEvent {
+  const initial: RedactionState = {
+    event: { ...event } as unknown as Record<string, unknown>,
+    removed: [],
+  }
+  const { event: cleaned, removed } = fields.reduce(redactField, initial)
+  if (removed.length === 0) return cleaned as unknown as FoggleEvent
+  return {
+    ...(cleaned as unknown as FoggleEvent),
+    redacted: [...(event.redacted ?? []), ...removed],
+  }
 }
 
 export interface EmitterOptions {
@@ -35,7 +56,7 @@ export interface EmitterOptions {
   now?: () => number
   random?: () => number
   maxBatch?: number
-  /** Attached to every event so beacons join the attribution report for this build. */
+  /** Attached to every event so beacons join the widget audit for this build. */
   buildId?: string
   /**
    * Consent gate. When false, events are neither buffered nor sent; anything

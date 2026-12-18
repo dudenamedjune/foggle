@@ -83,7 +83,7 @@ const MODE_HINTS: Record<DemoMode, string> = {
 
 const FEED_COPY: Record<DemoMode, string> = {
   personalized:
-    'Arranged live for this session. Tap a card to record an interaction. foggle re-ranks once impressions settle.',
+    'Click a card or press Enter on it to record an interaction. foggle re-ranks on clicks and Enter only. Scrolling past a card records a view and never moves it.',
   holdout:
     'You are in the control group. Cards keep their declared order so you can compare against personalization; events are still collected.',
   plain:
@@ -237,6 +237,27 @@ const slotFallback = (
 )
 
 /* ------------------------------------------------------------------ */
+/* Mode nav (top of the demo, above the content it controls)           */
+/* ------------------------------------------------------------------ */
+
+function ModeNav() {
+  const controller = useDemoController()
+  return (
+    <section className="demo-mode-nav" aria-label="Demo mode">
+      <div className="demo-mode-nav-row">
+        <p className="demo-mode-nav-label" id="demo-mode-label">
+          Mode
+        </p>
+        <ModeSegmented controller={controller} />
+      </div>
+      <p className="demo-mode-nav-hint" aria-live="polite">
+        {MODE_HINTS[controller.mode]}
+      </p>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Controller subscription                                             */
 /* ------------------------------------------------------------------ */
 
@@ -322,22 +343,25 @@ function eventLabel(event: FoggleEvent): string {
   return event.route ?? WIDGET_LABELS[event.widget ?? ''] ?? event.kind
 }
 
+function vitalDetails(event: FoggleEvent): string[] {
+  if (event.kind !== 'vital' || !event.metric) return []
+  const value =
+    typeof event.value === 'number'
+      ? event.metric === 'CLS'
+        ? event.value.toFixed(3)
+        : `${Math.round(event.value)} ms`
+      : null
+  const reading = value ? `${event.metric} ${value}` : event.metric
+  return event.rating ? [reading, event.rating] : [reading]
+}
+
 function eventDetails(event: FoggleEvent): string[] {
   const parts: string[] = []
   if (event.position !== undefined) parts.push(`pos ${event.position}`)
   if (event.loadMode) parts.push(`load ${event.loadMode}`)
   if (event.remoteStatus) parts.push(`remote ${event.remoteStatus}`)
   if (event.loadMs !== undefined) parts.push(`${event.loadMs} ms`)
-  if (event.kind === 'vital' && event.metric) {
-    const value =
-      typeof event.value === 'number'
-        ? event.metric === 'CLS'
-          ? event.value.toFixed(3)
-          : `${Math.round(event.value)} ms`
-        : null
-    parts.push(value ? `${event.metric} ${value}` : event.metric)
-    if (event.rating) parts.push(event.rating)
-  }
+  parts.push(...vitalDetails(event))
   if (event.kind === 'interaction' && event.interactionType) parts.push(event.interactionType)
   return parts
 }
@@ -367,7 +391,7 @@ const EventRow = memo(function EventRow({ event }: { event: FoggleEvent }) {
 
 function ModeSegmented({ controller }: { controller: DemoController }) {
   return (
-    <div className="segmented" role="group" aria-label="Rendering mode">
+    <div className="segmented" role="group" aria-labelledby="demo-mode-label">
       {MODES.map((item) => {
         const active = controller.mode === item.id
         return (
@@ -493,12 +517,6 @@ function RuntimeInspector() {
       </section>
 
       <section className="inspector-section">
-        <p className="inspector-label">Mode</p>
-        <ModeSegmented controller={controller} />
-        <p className="inspector-hint">{MODE_HINTS[controller.mode]}</p>
-      </section>
-
-      <section className="inspector-section">
         <SwitchRow
           title="Collect events"
           sub="Consent gate for impressions, clicks, loads and vitals"
@@ -532,7 +550,7 @@ function RuntimeInspector() {
         {recent.length === 0 ? (
           <p className="inspector-empty">
             No events yet. Impressions land after a card is half visible for one second;
-            interactions land on click; loads and vitals arrive as they settle.
+            interactions land on click or Enter; loads and vitals arrive as they finish.
           </p>
         ) : (
           <ul className="event-list" aria-label="Recent events">
@@ -597,11 +615,9 @@ function PlainInspector() {
       </section>
 
       <section className="inspector-section">
-        <p className="inspector-label">Mode</p>
-        <ModeSegmented controller={controller} />
         <p className="inspector-hint">
-          Switch to Personalized or Holdout to mount the provider again. Events collected in
-          those modes stay in the list below until you reset.
+          Switch to Personalized or Holdout with the mode switcher at the top to mount the
+          provider again. Events collected in those modes stay in the list below until you reset.
         </p>
         <div className="inspector-actions">
           <Button variant="quiet" className="is-danger" onClick={controller.reset}>
@@ -686,8 +702,8 @@ const DemoSurface = memo(function DemoSurface({
       <p className="demo-eyebrow">Welcome back, Maya</p>
       <h2 className="demo-title">Your money, at a glance</h2>
       <p className="demo-sub">
-        Balances, spending and rewards in one calm place, with a home feed that adapts to how
-        you use it.
+        Balances, spending and rewards on one dashboard, with a home feed that foggle orders from
+        your clicks and Enter presses.
       </p>
     </header>
   )
@@ -695,6 +711,7 @@ const DemoSurface = memo(function DemoSurface({
   if (mode === 'plain') {
     return (
       <div className="demo-surface">
+        <ModeNav />
         {hero}
         <SummaryStrip />
         <div className={workspaceClass}>
@@ -711,6 +728,7 @@ const DemoSurface = memo(function DemoSurface({
 
   return (
     <div className="demo-surface">
+      <ModeNav />
       {hero}
       <FoggleProvider
         key={`${sessionKey}-${mode}-${consentEpoch}`}

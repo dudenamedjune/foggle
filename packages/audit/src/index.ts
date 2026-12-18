@@ -12,7 +12,7 @@ export type {
 } from './suggestions.js'
 export { matchAny, matchModule } from './match.js'
 export type {
-  AttributionReport,
+  AuditReport,
   EsbuildInput,
   EsbuildMetafile,
   EsbuildOutput,

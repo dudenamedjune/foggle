@@ -20,7 +20,7 @@ export interface WidgetConfig {
   remote?: string
   /** When to fetch the remote. Defaults to "eager" for high criticality, else "visible". */
   loadMode?: LoadMode
-  /** Transferred bytes for this widget, from the attribution report. */
+  /** Transferred bytes for this widget, from the widget audit. */
   bytes?: number
   criticality?: 'low' | 'medium' | 'high'
   /** Bounds for personalisation. Positions are clamped into this range. */
@@ -44,7 +44,11 @@ export interface RankingConfig {
   priorRate?: number
   /** Probability of one exploratory move per week (0..1). */
   explorationRate?: number
-  /** Impressions required before personalising a widget. */
+  /**
+   * Deprecated for ranking and ignored by it: a widget ranks once it has one
+   * click or Enter interaction, and view impressions never move rank.
+   * The widget audit keeps its own minImpressions threshold.
+   */
   minImpressions?: number
   /** Max positional change per widget per week. */
   maxMovePerWeek?: number
@@ -85,6 +89,12 @@ export interface WidgetStats {
   /** Impressions/interactions keyed by rendered position, for bias correction. */
   positions?: Record<number, { impressions: number; interactions: number }>
   lastSeenAt?: number
+  /**
+   * Time of the last ranking engagement (click or Enter); drives ranking
+   * decay. Recorded engagements that do not rank (Space, submit, change,
+   * dblclick) leave it unchanged.
+   */
+  lastInteractionAt?: number
   /** Sessions since this widget was last shown; drives exposureFloor. */
   sessionsSinceShown?: number
 }
@@ -122,7 +132,7 @@ export interface FoggleEvent {
   user?: string
   bucket?: 'treatment' | 'holdout'
   profile?: string
-  /** Build the event came from. Joins beacons to the attribution report. */
+  /** Build the event came from. Joins beacons to the widget audit. */
   buildId?: string
   /** 1 / probability the event was kept. Use to weight sampled events. */
   sampleRate?: number
@@ -156,7 +166,7 @@ export interface VitalSnapshot {
   name: VitalName
   value: number
   rating: VitalRating
-  /** Widget that owned the attributing element, when one could be found. */
+  /** Widget that owned the element that produced it, when one could be found. */
   widget?: string
 }
 

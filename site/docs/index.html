@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Docs · foggle</title>
-  <meta name="description" content="foggle developer documentation: install, slots and providers, guards, configuration, events and auto-tracking, React API, remote widgets, attribution and the agent brief.">
+  <meta name="description" content="foggle developer documentation: install, slots and providers, guards, configuration, events and auto-tracking, React API, remote widgets, widget audit and the agent brief.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a56'/%3E%3Ctext x='16' y='22' font-family='-apple-system,sans-serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3Ef%3C/text%3E%3C/svg%3E">
@@ -63,7 +63,7 @@
           <a href="#api">React API</a>
           <a href="#remote">Remote widgets</a>
           <p class="side-group">Measure</p>
-          <a href="#attribution">Attribution report</a>
+          <a href="#widget-audit">Widget audit</a>
           <a href="#agent-brief">Agent brief</a>
           <a href="#studio">Studio and demo</a>
         </nav>
@@ -93,7 +93,7 @@
           </article>
           <article class="doc-card">
             <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg></span>
-            <h3>An attribution report</h3>
+            <h3>A widget audit</h3>
             <p><code>foggle-report</code> maps esbuild metafile bytes to widgets, joins usage, issues a verdict per widget and emits ranked suggestions plus a deterministic agent brief.</p>
           </article>
         </div>
@@ -110,7 +110,7 @@
           <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="pnpm add foggle" aria-label="Copy install command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
           <pre><code><span class="tok-prompt">$</span> pnpm add foggle</code></pre>
         </div>
-        <p>The package needs React 18 or newer as a peer dependency. The subpackages <code>@foggle/core</code> and <code>@foggle/attribution</code> are published separately if you want the pure logic or the CLI without the React bindings.</p>
+        <p>The package needs React 18 or newer as a peer dependency. The subpackages <code>@foggle/core</code> and <code>@foggle/audit</code> are published separately if you want the pure logic or the CLI without the React bindings.</p>
       </section>
 
       <!-- ================================================================ -->
@@ -141,7 +141,7 @@
     <span class="tok-attr">components</span>={{ <span class="tok-str">'promo.carousel'</span>: PromoCarousel }} /&gt;
 &lt;/<span class="tok-fn">FoggleProvider</span>&gt;</code></pre>
         </div>
-        <p><code>userId</code> must be a stable pseudonymous key, never an email or a raw account id. <code>buildId</code> joins the events to the attribution report of the same build.</p>
+        <p><code>userId</code> must be a stable pseudonymous key, never an email or a raw account id. <code>buildId</code> joins the events to the widget audit of the same build.</p>
       </section>
 
       <!-- ================================================================ -->
@@ -236,7 +236,7 @@
               <tr><td><code>order</code></td><td>number</td><td>Declared order, the cold-start order.</td></tr>
               <tr><td><code>loadMode</code></td><td><code>LoadMode</code>?</td><td>Overrides the default. Eager for high criticality, visible otherwise.</td></tr>
               <tr><td><code>remote</code></td><td>string?</td><td>Remote name, resolved by <code>loadWidget</code>. The profile never carries a URL.</td></tr>
-              <tr><td><code>bytes</code></td><td>number?</td><td>Transferred bytes from the attribution report.</td></tr>
+              <tr><td><code>bytes</code></td><td>number?</td><td>Transferred bytes from the widget audit.</td></tr>
               <tr><td><code>criticality</code></td><td><code>'low' | 'medium' | 'high'</code>?</td><td>Affects the default load mode.</td></tr>
               <tr><td><code>rank</code></td><td><code>{ min?, max? }</code>?</td><td>Position bounds.</td></tr>
               <tr><td><code>exposureFloor</code></td><td>number?</td><td>Minimum share of sessions shown, 0 to 1.</td></tr>
@@ -253,7 +253,7 @@
             <thead><tr><th>Field</th><th>Default</th><th>Notes</th></tr></thead>
             <tbody>
               <tr><td><code>ranking.halfLifeDays</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Usage decay half-life.</td></tr>
-              <tr><td><code>ranking.minImpressions</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Impressions before a widget can be ranked.</td></tr>
+              <tr><td><code>ranking.minImpressions</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Ignored by ranking. A widget ranks once it has a ranking engagement, and view impressions never change rank. A ranking engagement is a click, including the click a native button or link sends on Enter or Space, or Enter on a non-native control.</td></tr>
               <tr><td><code>ranking.maxMovePerWeek</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Position clamp relative to the saved order. Set <code>-1</code> to disable.</td></tr>
               <tr><td><code>ranking.explorationRate</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Probability of one exploratory move per week.</td></tr>
               <tr><td><code>guards.aboveFoldMaxBytes</code></td><td><code>120000</code></td><td>Eager byte budget per slot.</td></tr>
@@ -321,7 +321,7 @@
             </tbody>
           </table>
         </div>
-        <p>Engagement types (<code>click</code>, <code>dblclick</code>, <code>keydown</code>, <code>submit</code>, <code>change</code>) move stats and rank. Every other captured type is activity only and never reorders the feed. <code>autoTrack: false</code> disables capture; manual <code>recordInteraction(type?, meta?)</code> from <code>useFoggleWidget</code> keeps working.</p>
+        <p>Engagement types (<code>click</code>, <code>dblclick</code>, <code>keydown</code>, <code>submit</code>, <code>change</code>) move stats. Ranking counts accessible activations of a call to action: a <code>click</code>, including the <code>click</code> a native <code>&lt;button&gt;</code> or link sends on Enter or Space, and Enter on a non-native control. Space on a non-native control does not change rank. Every other captured type is activity only and never reorders the feed. <code>autoTrack: false</code> disables capture; manual <code>recordInteraction(type?, meta?)</code> from <code>useFoggleWidget</code> keeps working.</p>
         <div class="code-card">
           <div class="code-head"><span>full shape</span></div>
           <pre><code>&lt;<span class="tok-fn">FoggleProvider</span>
@@ -352,7 +352,7 @@
               <tr><td><code>storage</code></td><td><code>FoggleStorage</code>?</td><td><code>localStorageSafe()</code> in the browser, memory otherwise.</td></tr>
               <tr><td><code>sinks</code></td><td><code>FoggleSink[]</code>?</td><td>Where flushed events go.</td></tr>
               <tr><td><code>sample</code></td><td>number?</td><td>Event sampling, 0 to 1. Defaults to 1.</td></tr>
-              <tr><td><code>buildId</code></td><td>string?</td><td>Attached to every event for the attribution join.</td></tr>
+              <tr><td><code>buildId</code></td><td>string?</td><td>Attached to every event for the widget audit join.</td></tr>
               <tr><td><code>consent</code></td><td>boolean or function?</td><td>Read live at emit and flush time.</td></tr>
               <tr><td><code>statsSync</code></td><td><code>FoggleStatsSync</code>?</td><td>Cross-device stats seam.</td></tr>
               <tr><td><code>vitals</code></td><td>boolean?</td><td>Capture Core Web Vitals. Defaults to true.</td></tr>
@@ -420,8 +420,10 @@
       </section>
 
       <!-- ================================================================ -->
-      <section class="doc-section" id="attribution">
-        <h2>Attribution report</h2>
+      <!-- id="attribution" keeps links to the section's old anchor working. -->
+      <span id="attribution"></span>
+      <section class="doc-section" id="widget-audit">
+        <h2>Widget audit</h2>
         <p><code>foggle-report</code> reads an esbuild metafile and a widget-to-path map, joins optional events, and writes a report.</p>
         <div class="code-card">
           <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="foggle-report --metafile meta.json --map widgets.json --events events.json --out report.json --markdown report.md --brief agent-brief.md --plan agent-plan.json --build northstar-2026.12 --min-bytes 20000 --min-impressions 100 --min-ctr 0.02 --lazy-bytes 100000 --intent-bytes 150000" aria-label="Copy the foggle-report command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
@@ -472,7 +474,7 @@
           <li><strong>Do now (high priority).</strong> split and defer tasks, each with evidence, the exact change, what not to do, and a "Done when" check.</li>
           <li><strong>Next (medium priority).</strong> lazy-load tasks.</li>
           <li><strong>Measure first (no code change).</strong> collect-data tasks.</li>
-          <li><strong>Keep as is (no action).</strong> Widgets that earn their place.</li>
+          <li><strong>Keep as is (no action).</strong> Widgets that stay as they are.</li>
           <li><strong>Rules for the agent.</strong> Scope and limits, including "do not add Module Federation unless the human asks".</li>
           <li><strong>Verify.</strong> The command to regenerate the report, and what to report back.</li>
         </ul>
@@ -497,7 +499,7 @@
         <h3>Known limits</h3>
         <ul class="doc-list">
           <li>Low engagement is a point estimate, not a confidence bound.</li>
-          <li>Attribution sees only the metafile it is given. A truly remote widget's bytes live in its own build.</li>
+          <li>The widget audit sees only the metafile it is given. A truly remote widget's bytes live in its own build.</li>
           <li>The packages are licensed under MITNC-1.0 (source-available) and not on npm yet.</li>
           <li>Stats are device-local unless <code>statsSync</code> is provided.</li>
         </ul>
