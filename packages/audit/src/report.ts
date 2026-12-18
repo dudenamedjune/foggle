@@ -24,7 +24,7 @@ export function renderMarkdown(report: AuditReport): string {
   lines.push('| Bucket | Bytes |')
   lines.push('| --- | ---: |')
   lines.push(`| Output | ${kb(totals.outputBytes)} |`)
-  lines.push(`| Attributed to widgets | ${kb(totals.widgetBytes)} |`)
+  lines.push(`| Mapped to widgets | ${kb(totals.widgetBytes)} |`)
   lines.push(`| Shared between widgets | ${kb(totals.sharedBytes)} |`)
   lines.push(`| Shared infrastructure | ${kb(totals.infraBytes)} |`)
   lines.push(`| Unowned (shell, app code) | ${kb(totals.unownedBytes)} |`)

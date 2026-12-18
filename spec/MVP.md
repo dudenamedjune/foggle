@@ -19,7 +19,7 @@ split or defer.
    resolved profile carries a reason (`cold-start`, `ranked`, `pinned`,
    `guard:exposure`, `guard:stability`, `guard:byte-budget`, …), and
    `assertProfile()` rejects any profile that breaks a guard.
-3. **Bytes can be attributed to widgets.** Given an esbuild metafile and a
+3. **Bytes can be mapped to widgets.** Given an esbuild metafile and a
    widget→path map, the report allocates bundle bytes per widget through the
    import closure, separates shared modules from shared infrastructure, and
    flags widgets that are bundled with siblings (split before deferring).
@@ -44,8 +44,8 @@ split or defer.
 | --- | --- | --- |
 | `@foggle/core` | Config/profile types, ordering, guards, stats, position-bias correction, events with consent/sampling, vitals tracking, sinks, location source, storage | nothing |
 | `foggle` | `FoggleProvider`, `FoggleSlot`, `useFoggleWidget`, in-view/dwell hooks, PerformanceObserver vitals capture | `@foggle/core`, React ≥18 |
-| `@foggle/attribution` | esbuild metafile → widget byte report, suggestion rules, CLI | `@foggle/core` |
-| `dashboard/` | Live "foggle Studio": mounts the real demo widget app, generates a real esbuild metafile at build time, and recomputes attribution, verdicts and `suggestWidgets` from browser events in real time | `@foggle/attribution`, `demo/` |
+| `@foggle/audit` | esbuild metafile → widget byte report, suggestion rules, CLI | `@foggle/core` |
+| `dashboard/` | Live "foggle Studio": mounts the real demo widget app, generates a real esbuild metafile at build time, and recomputes the widget audit, verdicts and `suggestWidgets` from browser events in real time | `@foggle/audit`, `demo/` |
 
 `foggle` never imports a router. React Router support is the History adapter
 plus, later, an optional `@foggle/react-router` package.
@@ -57,10 +57,10 @@ plus, later, an optional `@foggle/react-router` package.
   session.
 - **Interaction**: a captured click or explicit `recordInteraction` call.
 - **Engagement rate**: `interactions / impressions`, decayed by
-  `halfLifeDays`, smoothed by `priorStrength` toward `priorRate`. Attribution
+  `halfLifeDays`, smoothed by `priorStrength` toward `priorRate`. The widget audit
   uses it. The on-device order does not.
 - **Ranking signal**: click and Enter interactions only. A view impression is
-  recorded for attribution and telemetry and never changes a widget's rank or
+  recorded for the widget audit and telemetry and never changes a widget's rank or
   position. Space, `dblclick`, `submit` and `change` are recorded as
   interactions but do not change rank.
 - **Ranking score**: decayed click and Enter `interactions`, smoothed by
@@ -96,7 +96,7 @@ plus, later, an optional `@foggle/react-router` package.
     order: 2,                 // declared order = cold start
     remote: 'marketing',      // optional
     loadMode: 'visible',      // eager | visible | intent | idle
-    bytes: 310_000,           // from the attribution report
+    bytes: 310_000,           // from the widget audit
     criticality: 'low',
     rank: { min: 2, max: 20 },
     exposureFloor: 0.05,
@@ -149,7 +149,7 @@ Event kinds and their extra fields:
 | `interaction` | Captured click or `recordInteraction` | `position`, `interactionType`, `interacted`, optional `meta` (auto-track descriptor) |
 | `load` | A `loadWidget` attempt settles, ok or failed | `remote`, `remoteStatus` (`ok`/`error`/`timeout`), `loadMs`, `error` |
 | `error` | A `loadWidget` attempt rejects; sent alongside the failed `load` | `remote`, `remoteStatus: "error"`, `error` |
-| `vital` | Core Web Vital snapshot reported as the page hides/unloads | `metric`, `value`, `rating`, `widget` when attributable |
+| `vital` | Core Web Vital snapshot reported as the page hides/unloads | `metric`, `value`, `rating`, `widget` when mapped to a widget |
 
 Every event carries `buildId` when configured and `sampleRate` (`1 / probability`
 the event was kept). Two gates run in the emitter before anything is buffered:
@@ -158,7 +158,7 @@ the event was kept). Two gates run in the emitter before anything is buffered:
   false and buffer nothing. Consent is read live; if it is false at flush time,
   already-buffered events are discarded, not sent.
 - **Sampling**: with `sample < 1` an event is kept with that probability and
-  stamped with its `sampleRate`. Attribution weights sampled events by
+  stamped with its `sampleRate`. The widget audit weights sampled events by
   `1 / sampleRate` so joined counts estimate the full population.
 
 Redaction runs on the event before it reaches the buffer or any sink.
@@ -196,9 +196,9 @@ stats (when any exist) seed `saveStats`. Once loading settles, every local stats
 change writes local storage and calls `saveStats`. No sync backend ships in
 v0.1; without `statsSync`, stats remain device-local.
 
-### Report (output of attribution)
+### Report (output of the widget audit)
 
-See `packages/attribution/src/types.ts`. Key fields per widget:
+See `packages/audit/src/types.ts`. Key fields per widget:
 `ownBytes`, `sharedBytes`, `allocatedBytes`, `split`, `coBundledWith`,
 `impressions`, `effectiveImpressions`, `interactions`, `rawCtr`,
 `correctedCtr`, `deadBytes`, `verdict`, `reasons`. The report echoes the policy
@@ -234,7 +234,7 @@ For each slot, in this order:
 membership, pinned prefix, locked index, bounds, eager bytes, eager remotes.
 It is the testable form of the guards.
 
-## 8. Attribution algorithm
+## 8. Widget audit algorithm
 
 1. **Bytes per module**: sum `bytesInOutput` across outputs.
 2. **Ownership**: for each widget, match seed modules by path pattern, then walk
@@ -302,7 +302,7 @@ allocated bytes descending, then widget id, then kind.
 
 ### Agent brief (`renderAgentBrief`, `createAgentPlan`)
 
-`@foggle/attribution` turns a report and its suggestions into a deterministic
+`@foggle/audit` turns a report and its suggestions into a deterministic
 Markdown work order for a coding agent, plus a JSON companion.
 
 - `renderAgentBrief(report, suggestions, options?)`. Options: `lazyBytes`,
@@ -428,7 +428,7 @@ Renders as a normal component. Nothing else changes.
 </FoggleProvider>
 ```
 
-`buildId` joins beacons to the attribution report built from the same bundle.
+`buildId` joins beacons to the widget audit built from the same bundle.
 `consent` gates event collection live. `statsSync` is optional; `vitals` defaults
 to `true`.
 
@@ -490,7 +490,7 @@ matches and pending navigation.
 
 Never let the profile carry a remote URL. The profile carries widget ids; the
 loader maps ids to allowlisted remotes. Module Federation is an optional
-delivery mechanism for widgets the report marks `defer`; the attribution report
+delivery mechanism for widgets the report marks `defer`; the widget audit
 never prescribes it from usage data alone.
 
 ### Sinks
@@ -498,7 +498,7 @@ never prescribes it from usage data alone.
 `FoggleSink` is `{ send(events), flush?, enabled? }`. Amplitude is an adapter,
 not a dependency: map each canonical event to `amplitude.track`, set the same
 pseudonymous user id, mirror opt-out into `setOptOut`, flush on `pagehide`.
-Send behavioural events to Amplitude; send perf/attribution events to the
+Send behavioural events to Amplitude; send perf/audit events to the
 warehouse, because the byte/usage decisions need the module-graph join.
 
 ## 10. Verification
@@ -515,15 +515,15 @@ Automated (this repo):
 - `packages/core/test/vitals.test.ts`. Vital ratings, snapshot assembly,
   CLS session windows, INP percentile, TBT sum, zero-CLS handling.
 - `packages/core/test/source.test.ts`. Location source and route globs.
-- `packages/attribution/test/analyze.test.ts`. Closure attribution, shared
+- `packages/audit/test/analyze.test.ts`. Closure byte mapping, shared
   split, infra exclusion, co-bundling (including shared-chunk vs own-output),
   event join, sample weighting, build filtering, verdict precedence, effective
   impressions gate, `minCtr`, corrected dead bytes, CLI output.
-- `packages/attribution/test/suggestions.test.ts`. Split, defer (including no
+- `packages/audit/test/suggestions.test.ts`. Split, defer (including no
   duplicate lazy-load and zero-interaction copy), lazy-load thresholds
   (`visible` vs `intent`), effective-impression evidence, insufficient data,
   keep reasons, custom thresholds, legacy-report defaults, priority ordering.
-- `packages/attribution/test/agent.test.ts`. Brief sections and ordering,
+- `packages/audit/test/agent.test.ts`. Brief sections and ordering,
   split/defer/lazy-load/collect-data/keep task copy, split-first warning,
   no `federate` wording, determinism, custom notes, empty report, legacy
   threshold defaults, `createAgentPlan` shape; the CLI test also writes
@@ -532,7 +532,7 @@ Automated (this repo):
   declared-order fallback, `when`, remote widgets in container slots without a
   local component.
 - `packages/react/test/vitals.test.ts`. PerformanceObserver wiring, nearest
-  widget attribution, hidden/pagehide emission, bfcache reset.
+  widget mapping for vitals, hidden/pagehide emission, bfcache reset.
 - Note: provider effects (navigation emission, consent discard, flush timing)
   are not exercised by the Node-env test suite; they were verified in the
   browser apps.
@@ -544,10 +544,10 @@ Acceptance criteria for the MVP:
 - Consent false buffers and sends no events; revoking consent discards the buffer.
 - Every emitted event carries `buildId` (when set) and `sampleRate`.
 - Each `loadWidget` attempt emits exactly one `load`; a rejection emits one `error`.
-- Attribution weights sampled events and filters by `buildId` when asked.
-- Vitals snapshots classify against the table above and attribute to the owning
+- The widget audit weights sampled events and filters by `buildId` when asked.
+- Vitals snapshots classify against the table above and map to the owning
   widget via `[data-foggle-widget]`.
-- Attribution totals reconcile: output bytes = widget + shared + infra + unowned.
+- The widget audit totals reconcile: output bytes = widget + shared + infra + unowned.
 - The CLI produces JSON and Markdown from a real esbuild metafile.
 - `suggestWidgets` puts `split` before `defer` for co-bundled widgets, gives a
   `defer` verdict exactly one high-priority action with its loadMode, and
@@ -595,7 +595,7 @@ violations.
   recorded before it resolves are replaced, and no backend ships here.
 - **Vitals are end-of-page metrics**: a session that never hides or unloads
   emits none. LCP is the last observed entry (it is not explicitly frozen on
-  first input). Widget attribution is nearest-ancestor, so page-level shifts
+  first input). Widget mapping for vitals is nearest-ancestor, so page-level shifts
   and TBT have no widget. TTFB may round below 1 ms in preview origins.
 - **Shared-module allocation is even**, not marginal. It is directionally
   right, not exact.
@@ -616,7 +616,7 @@ violations.
   use the CLI with appropriate `--min-bytes`, `--min-impressions`, `--min-ctr`.
   `defer`/`lazy-load` savings are the widget's full allocated bytes, not a
   measured delta in initial load.
-- **Attribution sees only the metafile it is given.** A truly remote micro
+- **The widget audit sees only the metafile it is given.** A truly remote micro
   frontend's bytes live in its own build, so a host-side report does not count
   them.
 
