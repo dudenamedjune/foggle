@@ -59,10 +59,16 @@ plus, later, an optional `@foggle/react-router` package.
 - **Engagement rate**: `interactions / impressions`, decayed by
   `halfLifeDays`, smoothed by `priorStrength` toward `priorRate`. The widget audit
   uses it. The on-device order does not.
-- **Ranking signal**: click and Enter interactions only. A view impression is
-  recorded for the widget audit and telemetry and never changes a widget's rank or
-  position. Space, `dblclick`, `submit` and `change` are recorded as
-  interactions but do not change rank.
+- **Recorded engagement**: an interaction that updates widget stats
+  (`foggle:stats:v1`) and is stored as an `interaction` event: `click`,
+  `dblclick`, `keydown` (Enter or Space on a non-native target), `submit` and
+  `change`. The widget audit and telemetry use recorded engagements.
+- **Ranking engagement**: the recorded engagements that may change rank: `click`,
+  and `keydown` with Enter on a non-native target. Only these update the
+  ranking snapshot (`foggle:ranking-stats:v1`) and `lastInteractionAt`.
+  Space, `dblclick`, `submit` and `change` are recorded engagements but not
+  ranking engagements. A view impression is recorded for the widget audit and
+  telemetry and is neither.
 - **Ranking score**: decayed click and Enter `interactions`, smoothed by
   `priorStrength` and `priorRate`, decayed by `halfLifeDays` from the last
   click or Enter (`lastInteractionAt`).
@@ -224,8 +230,14 @@ For each slot, in this order:
 7. **Exposure**. Under-exposed widgets jump to the front of the personalisable
    region.
 8. **Bounds**. Clamp each widget into `rank.min..rank.max` by swapping.
-9. **Stability**. Clamp each widget to `maxMovePerWeek` positions from the
-   previous profile.
+9. **Stability**. On every resolve, `enforceStability` clamps each
+   personalisable widget to `maxMovePerWeek` positions from its index in
+   `previousOrder`, and marks a clamped widget `guard:stability`. The React
+   provider reads `previousOrder` once, from the profile saved at mount, and
+   keeps it for the life of the page. The limit is therefore measured from the
+   order shown when the page loaded, not from the last resolve and not per
+   calendar week. A widget whose target is further away moves up to
+   `maxMovePerWeek` places per page load and finishes the move on later loads.
 10. **Load guards**. Walk the final order, sum eager bytes and eager remotes;
     demote any eager widget that would break `aboveFoldMaxBytes` or
     `maxConcurrentRemotes` to `visible`, and record the reason.
@@ -452,9 +464,11 @@ carries the resolved shape (`{ events, detail, env, actions }`).
   ...). The final list is the deduplicated union, and listeners are passive for
   `scroll`, `wheel`, `touchstart`, `touchmove`, `pointermove` and `mousemove`.
 - The native type is the `interactionType` for captured events. `click`,
-  `dblclick`, `keydown`, `submit` and `change` count as engagement and move
-  stats and rank (`recordInteraction`); every other captured type is activity
-  only (`recordActivity`), recorded without a stats change.
+  `dblclick`, `keydown`, `submit` and `change` count as recorded engagement
+  and move stats (`recordInteraction`). Of these, only `click`, and `keydown`
+  with Enter on a non-native target, are ranking engagements and can change
+  rank. Every other captured type is activity only (`recordActivity`),
+  recorded without a stats change.
 - `detail` attaches `meta: { source: 'auto', element, role?, action?, widgetName, component?, description? }`. `element` is the activation
   owner's lower-case tag, `role` its ARIA role when present, `action` comes from
   `data-action` on the owner or the first matching entry in `actions`, and the
