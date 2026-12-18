@@ -44,7 +44,7 @@ export function isHoldout(config: FoggleConfig, userId: string): boolean {
   return hashUnit('bucket', userId, rollout.seed) < rollout.holdout
 }
 
-export function groupBySlot(widgets: WidgetConfig[]): Record<string, WidgetConfig[]> {
+export function groupBySlot(widgets: readonly WidgetConfig[]): Record<string, WidgetConfig[]> {
   const slots: Record<string, WidgetConfig[]> = {}
   for (const w of widgets) {
     ;(slots[w.slot] ??= []).push(w)
@@ -52,14 +52,17 @@ export function groupBySlot(widgets: WidgetConfig[]): Record<string, WidgetConfi
   return slots
 }
 
-export function declaredOrder(widgets: WidgetConfig[]): WidgetConfig[] {
+export function declaredOrder(widgets: readonly WidgetConfig[]): WidgetConfig[] {
   return [...widgets].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }
 
-function swap<T>(list: T[], a: number, b: number): void {
-  const tmp = list[a]
-  list[a] = list[b]
-  list[b] = tmp
+function swapped<T>(list: readonly T[], a: number, b: number): T[] {
+  if (a === b) return [...list]
+  return list.map((item, idx) => {
+    if (idx === a) return list[b]
+    if (idx === b) return list[a]
+    return item
+  })
 }
 
 function defaultLoad(widget: WidgetConfig): LoadMode {
@@ -73,21 +76,22 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
   const guards = resolveGuards(config)
   const holdout = isHoldout(config, input.userId)
 
-  const order: Record<string, string[]> = {}
-  const load: Record<string, LoadMode> = {}
-  const reasons: Record<string, string> = {}
+  let order: Record<string, string[]> = {}
+  let load: Record<string, LoadMode> = {}
+  let reasons: Record<string, string> = {}
 
   for (const [slot, widgets] of Object.entries(groupBySlot(config.widgets))) {
     const declared = declaredOrder(widgets)
-    let ids: string[]
-    if (holdout) {
-      ids = declared.map((w) => w.id)
-      for (const w of declared) reasons[w.id] = 'holdout'
-    } else {
-      ids = personalise(declared, input, now, week, ranking, reasons)
-    }
-    order[slot] = ids
-    applyLoadGuards(declared, ids, guards, load, reasons)
+    const slotResult = holdout
+      ? {
+          ids: declared.map((w) => w.id),
+          reasons: Object.fromEntries(declared.map((w) => [w.id, 'holdout'])),
+        }
+      : personalise(declared, input, now, week, ranking)
+    const guarded = applyLoadGuards(declared, slotResult.ids, guards)
+    order = { ...order, [slot]: slotResult.ids }
+    load = { ...load, ...guarded.load }
+    reasons = { ...reasons, ...slotResult.reasons, ...guarded.reasons }
   }
 
   const profileId = shortId('profile', input.userId, week, JSON.stringify(order))
@@ -104,21 +108,25 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
   }
 }
 
+interface SlotResolution {
+  readonly ids: string[]
+  readonly reasons: Readonly<Record<string, string>>
+}
+
 function personalise(
-  declared: WidgetConfig[],
+  declared: readonly WidgetConfig[],
   input: ResolveInput,
   now: number,
   week: number,
   ranking: Required<RankingConfig>,
-  reasons: Record<string, string>,
-): string[] {
+): SlotResolution {
   const n = declared.length
-  if (n === 0) return []
+  if (n === 0) return { ids: [], reasons: {} }
   if (n === 1) {
-    reasons[declared[0].id] = 'single'
-    return [declared[0].id]
+    return { ids: [declared[0].id], reasons: { [declared[0].id]: 'single' } }
   }
 
+  const reasons: Record<string, string> = {}
   const pinned = declared.filter((w) => w.alwaysShow)
   const locked = declared.filter((w) => !w.alwaysShow && w.neverPersonalize)
   const free = declared.filter((w) => !w.alwaysShow && !w.neverPersonalize)
@@ -189,30 +197,35 @@ function personalise(
     if (!slots[i]) slots[i] = scored[k++].w
   }
 
-  let ids = slots.map((w) => w!.id)
-  ids = enforceBounds(declared, ids, reasons)
-  ids = enforceStability(declared, ids, input.previousOrder, ranking, reasons)
+  const initialIds = slots.map((w) => w!.id)
+  const bounded = enforceBounds(declared, initialIds)
+  const stabilised = enforceStability(declared, bounded.ids, input.previousOrder, ranking)
+  const mergedReasons: Record<string, string> = {
+    ...reasons,
+    ...bounded.reasons,
+    ...stabilised.reasons,
+  }
 
   for (const w of free) {
-    if (!reasons[w.id]) {
+    if (!mergedReasons[w.id]) {
       const interactions = input.stats?.[w.id]?.interactions ?? 0
-      reasons[w.id] = interactions > 0 ? 'ranked' : 'cold-start'
+      mergedReasons[w.id] = interactions > 0 ? 'ranked' : 'cold-start'
     }
   }
 
-  return ids
+  return { ids: stabilised.ids, reasons: mergedReasons }
 }
 
 function enforceBounds(
-  declared: WidgetConfig[],
-  ids: string[],
-  reasons: Record<string, string>,
-): string[] {
+  declared: readonly WidgetConfig[],
+  ids: readonly string[],
+): SlotResolution {
   const byId = new Map(declared.map((w) => [w.id, w]))
   const personalisable = new Set(
     declared.filter((w) => !w.alwaysShow && !w.neverPersonalize).map((w) => w.id),
   )
-  const out = [...ids]
+  let out = [...ids]
+  const reasons: Record<string, string> = {}
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < out.length; i++) {
       const w = byId.get(out[i])!
@@ -221,30 +234,30 @@ function enforceBounds(
       const max = w.rank?.max ?? out.length - 1
       const target = Math.min(Math.max(i, min), max)
       if (target !== i) {
-        swap(out, i, target)
+        out = swapped(out, i, target)
         reasons[w.id] = 'guard:bounds'
       }
     }
   }
-  return out
+  return { ids: out, reasons }
 }
 
 function enforceStability(
-  declared: WidgetConfig[],
-  ids: string[],
-  previousOrder: Record<string, string[]> | undefined,
+  declared: readonly WidgetConfig[],
+  ids: readonly string[],
+  previousOrder: Readonly<Record<string, readonly string[]>> | undefined,
   ranking: Required<RankingConfig>,
-  reasons: Record<string, string>,
-): string[] {
-  if (!previousOrder || ranking.maxMovePerWeek < 0) return ids
+): SlotResolution {
+  if (!previousOrder || ranking.maxMovePerWeek < 0) return { ids: [...ids], reasons: {} }
   const slot = declared[0]?.slot
   const previous = slot ? previousOrder[slot] : undefined
-  if (!previous || previous.length !== ids.length) return ids
+  if (!previous || previous.length !== ids.length) return { ids: [...ids], reasons: {} }
 
   const personalisable = new Set(
     declared.filter((w) => !w.alwaysShow && !w.neverPersonalize).map((w) => w.id),
   )
-  const out = [...ids]
+  let out = [...ids]
+  const reasons: Record<string, string> = {}
   for (let i = 0; i < out.length; i++) {
     const id = out[i]
     if (!personalisable.has(id)) continue
@@ -256,11 +269,11 @@ function enforceStability(
         Math.max(prevIdx + Math.sign(delta) * ranking.maxMovePerWeek, 0),
         out.length - 1,
       )
-      swap(out, i, target)
+      out = swapped(out, i, target)
       reasons[id] = 'guard:stability'
     }
   }
-  return out
+  return { ids: out, reasons }
 }
 
 function resolveEagerLoad(
@@ -283,14 +296,19 @@ function resolveEagerLoad(
   return { mode: 'eager', bytes: nextBytes, remotes: nextRemotes }
 }
 
+interface LoadGuardResult {
+  readonly load: Readonly<Record<string, LoadMode>>
+  readonly reasons: Readonly<Record<string, string>>
+}
+
 function applyLoadGuards(
-  declared: WidgetConfig[],
-  ids: string[],
+  declared: readonly WidgetConfig[],
+  ids: readonly string[],
   guards: Required<GuardsConfig>,
-  load: Record<string, LoadMode>,
-  reasons: Record<string, string>,
-): void {
+): LoadGuardResult {
   const byId = new Map(declared.map((w) => [w.id, w]))
+  const load: Record<string, LoadMode> = {}
+  const reasons: Record<string, string> = {}
   let bytes = 0
   let remotes = 0
   for (const id of ids) {
@@ -306,6 +324,7 @@ function applyLoadGuards(
     load[id] = next.mode
     if (next.reason) reasons[w.id] = next.reason
   }
+  return { load, reasons }
 }
 
 /**
