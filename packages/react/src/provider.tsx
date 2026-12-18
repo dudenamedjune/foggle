@@ -75,6 +75,19 @@ function errorMessage(error: unknown): string {
   return typeof error === 'string' ? error : 'unknown error'
 }
 
+function seedRemoteStats(
+  sync: FoggleStatsSync,
+  userId: string,
+  savedStats: StatsMap | undefined,
+): void {
+  if (!savedStats) return
+  try {
+    void Promise.resolve(sync.saveStats(userId, savedStats)).catch(() => undefined)
+  } catch {
+    // A failed seed leaves sync ready for the next local change.
+  }
+}
+
 export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const {
     config,
@@ -144,24 +157,18 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       .then(() => sync.loadStats(userId))
       .then((remote) => {
         if (!alive) return
-        if (remote) {
-          // The synced snapshot is authoritative across devices.
-          setStats(remote)
-          store.set(STORAGE_KEYS.stats, remote)
-          // Synced stats mix every engagement type, so they seed ranking only
-          // when this device has no click/Enter snapshot yet.
-          if (!savedRankingStats) setRankingStats(rankingStatsFrom(remote))
+        if (!remote) {
           syncReady.current = true
-        } else {
-          syncReady.current = true
-          if (savedStats) {
-            try {
-              void Promise.resolve(sync.saveStats(userId, savedStats)).catch(() => undefined)
-            } catch {
-              // A failed seed leaves sync ready for the next local change.
-            }
-          }
+          seedRemoteStats(sync, userId, savedStats)
+          return
         }
+        // The synced snapshot is authoritative across devices.
+        setStats(remote)
+        store.set(STORAGE_KEYS.stats, remote)
+        // Synced stats mix every engagement type, so they seed ranking only
+        // when this device has no click/Enter snapshot yet.
+        if (!savedRankingStats) setRankingStats(rankingStatsFrom(remote))
+        syncReady.current = true
       })
       .catch(() => {
         if (alive) syncReady.current = true

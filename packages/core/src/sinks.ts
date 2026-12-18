@@ -32,15 +32,20 @@ export function httpSink(url: string, fetchImpl: typeof fetch = fetch): FoggleSi
   }
 }
 
+function trySendBeacon(url: string, batch: FoggleEvent[]): boolean {
+  if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') {
+    return false
+  }
+  const blob = new Blob([JSON.stringify({ events: batch })], { type: 'application/json' })
+  return navigator.sendBeacon(url, blob)
+}
+
 /** Uses sendBeacon when available, falling back to keepalive fetch. */
 export function beaconSink(url: string): FoggleSink {
   const http = httpSink(url)
   return {
     async send(batch) {
-      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([JSON.stringify({ events: batch })], { type: 'application/json' })
-        if (navigator.sendBeacon(url, blob)) return
-      }
+      if (trySendBeacon(url, batch)) return
       await http.send(batch)
     },
   }
@@ -49,7 +54,6 @@ export function beaconSink(url: string): FoggleSink {
 export function consoleSink(prefix = '[foggle]'): FoggleSink {
   return {
     send(batch) {
-      // eslint-disable-next-line no-console
       console.debug(prefix, batch)
     },
   }
