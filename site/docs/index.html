@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · foggle</title>
+  <meta name="description" content="foggle developer documentation: install, slots and providers, guards, configuration, events and auto-tracking, React API, remote widgets, attribution and the agent brief.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f2a56'/%3E%3Ctext x='16' y='22' font-family='-apple-system,sans-serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3Ef%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./docs.css">
+  <script src="./docs.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5 8.2 14l7.3-8"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 20 20"><path d="M6 14 14 6"/><path d="M7.4 6H14v6.6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 20 20"><path d="M3.5 10h13"/><path d="m12 5.5 4.5 4.5-4.5 4.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+    <symbol id="i-split" viewBox="0 0 20 20"><circle cx="5.6" cy="15.2" r="2.1"/><circle cx="14.4" cy="15.2" r="2.1"/><path d="M7.2 13.7 15.4 3.4M12.8 13.7 4.6 3.4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6.2v4.2l2.7 1.6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 20 20"><path d="M2.2 10s3-5.1 7.8-5.1 7.8 5.1 7.8 5.1-3 5.1-7.8 5.1S2.2 10 2.2 10Z"/><circle cx="10" cy="10" r="2.4"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 20 20"><path d="M5 16.4v-5.2M10 16.4V3.8M15 16.4V9"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 20 20"><path d="M10 2.8 16.6 6.4v7.2L10 17.2 3.4 13.6V6.4z"/><path d="M3.4 6.4 10 10l6.6-3.6"/><path d="M10 10v7.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.6 16.2 4.8v4.5c0 3.7-2.5 6.4-6.2 8.1-3.7-1.7-6.2-4.4-6.2-8.1V4.8z"/><path d="m7.2 9.9 2 1.9 3.6-3.9"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 20 20"><path d="M3.4 5.4 8.2 10l-4.8 4.6"/><path d="M10.4 15.2h6.2"/></symbol>
+  </svg>
+
+  <header class="docs-header">
+    <a class="brand" href="../index.html" aria-label="foggle home">
+      <span class="brand-mark" aria-hidden="true">f</span>
+      <span class="brand-name">foggle</span>
+    </a>
+    <span class="docs-tag">Docs</span>
+    <nav class="header-links" aria-label="Primary">
+      <a href="../index.html">Home</a>
+      <a href="../studio/">Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+      <a href="../demo/">Demo<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+    </nav>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar">
+      <details class="mobile-nav" open>
+        <summary>On this page</summary>
+        <nav aria-label="Documentation">
+          <p class="side-group">Start</p>
+          <a href="#overview">Overview</a>
+          <a href="#install">Install</a>
+          <a href="#quickstart">Quick start</a>
+          <p class="side-group">Concepts</p>
+          <a href="#concepts">Slots, widgets, profiles</a>
+          <a href="#guards">Guards and holdout</a>
+          <a href="#load-modes">Load modes</a>
+          <p class="side-group">Configure</p>
+          <a href="#config">Config reference</a>
+          <a href="#events">Events, consent, sinks</a>
+          <a href="#auto-track">Auto-tracking</a>
+          <p class="side-group">API</p>
+          <a href="#api">React API</a>
+          <a href="#remote">Remote widgets</a>
+          <p class="side-group">Measure</p>
+          <a href="#attribution">Attribution report</a>
+          <a href="#agent-brief">Agent brief</a>
+          <a href="#studio">Studio and demo</a>
+        </nav>
+      </details>
+    </aside>
+
+    <main class="docs-main" id="content">
+      <div class="docs-hero">
+        <p class="doc-eyebrow">Developer documentation</p>
+        <h1>Build with foggle</h1>
+        <p class="doc-lede">foggle renders React widgets in a per-user order and load mode inside fixed guards, records what users see and use, and turns your esbuild bundle into a byte report with an agent brief. These docs cover the runtime, the report and the two demo apps.</p>
+        <div class="hero-links">
+          <a class="btn btn-primary" href="#quickstart">Quick start<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a class="btn btn-quiet" href="#api">Jump to the API<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="overview">
+        <h2>Overview</h2>
+        <p>foggle is two pieces that share one data contract.</p>
+        <div class="card-grid">
+          <article class="doc-card">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></span>
+            <h3>A React runtime</h3>
+            <p><code>FoggleSlot</code> renders widgets in a per-user order and load mode inside fixed guards. <code>FoggleProvider</code> is optional. Without it a slot renders its component as-is, so you can adopt slots one at a time.</p>
+          </article>
+          <article class="doc-card">
+            <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg></span>
+            <h3>An attribution report</h3>
+            <p><code>foggle-report</code> maps esbuild metafile bytes to widgets, joins usage, issues a verdict per widget and emits ranked suggestions plus a deterministic agent brief.</p>
+          </article>
+        </div>
+        <div class="callout">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p>Profiles resolve on device by default. No server, collector or warehouse is required, and nothing leaves the browser unless you wire a sink.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="install">
+        <h2>Install</h2>
+        <div class="code-card">
+          <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="pnpm add foggle" aria-label="Copy install command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
+          <pre><code><span class="tok-prompt">$</span> pnpm add foggle</code></pre>
+        </div>
+        <p>The package needs React 18 or newer as a peer dependency. The subpackages <code>@foggle/core</code> and <code>@foggle/attribution</code> are published separately if you want the pure logic or the CLI without the React bindings.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="quickstart">
+        <h2>Quick start</h2>
+        <h3>1. Render a slot with no provider</h3>
+        <p>A slot without a provider is a plain wrapper. Nothing is ranked, tracked or stored.</p>
+        <div class="code-card">
+          <div class="code-head"><span>app/home.tsx</span><button class="copy-btn" type="button" data-copy="import { FoggleSlot } from 'foggle'
+<FoggleSlot id=&quot;promo.carousel&quot; component={PromoCarousel} />" aria-label="Copy the slot example"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
+          <pre><code><span class="tok-key">import</span> { FoggleSlot } <span class="tok-key">from</span> <span class="tok-str">'foggle'</span>
+
+&lt;<span class="tok-fn">FoggleSlot</span> <span class="tok-attr">id</span>=<span class="tok-str">"promo.carousel"</span> <span class="tok-attr">component</span>={PromoCarousel} /&gt;</code></pre>
+        </div>
+
+        <h3>2. Add a provider</h3>
+        <p>The provider resolves the profile, applies guards, tracks impressions and interactions, and flushes events to your sinks.</p>
+        <div class="code-card">
+          <div class="code-head"><span>app/root.tsx</span><button class="copy-btn" type="button" data-copy="import { FoggleProvider, FoggleSlot } from 'foggle'
+
+<FoggleProvider config={config} userId={hashedUserId} buildId={buildId}>
+  <FoggleSlot name=&quot;home.feed&quot; components={{ 'promo.carousel': PromoCarousel }} />
+</FoggleProvider>" aria-label="Copy the provider example"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
+          <pre><code><span class="tok-key">import</span> { FoggleProvider, FoggleSlot } <span class="tok-key">from</span> <span class="tok-str">'foggle'</span>
+
+&lt;<span class="tok-fn">FoggleProvider</span> <span class="tok-attr">config</span>={config} <span class="tok-attr">userId</span>={hashedUserId} <span class="tok-attr">buildId</span>={buildId}&gt;
+  &lt;<span class="tok-fn">FoggleSlot</span> <span class="tok-attr">name</span>=<span class="tok-str">"home.feed"</span>
+    <span class="tok-attr">components</span>={{ <span class="tok-str">'promo.carousel'</span>: PromoCarousel }} /&gt;
+&lt;/<span class="tok-fn">FoggleProvider</span>&gt;</code></pre>
+        </div>
+        <p><code>userId</code> must be a stable pseudonymous key, never an email or a raw account id. <code>buildId</code> joins the events to the attribution report of the same build.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="concepts">
+        <h2>Slots, widgets and profiles</h2>
+        <dl class="def-list">
+          <div><dt>Widget</dt><dd>One configured UI unit with a stable id such as <code>promo.carousel</code>. It belongs to one slot and has a declared order.</dd></div>
+          <div><dt>Slot</dt><dd>A named place in the page, such as <code>home.feed</code>. A container slot renders every widget assigned to it. A single slot renders one widget by id.</dd></div>
+          <div><dt>Profile</dt><dd>The resolved per-user order, load modes and reasons for one slot set. It is deterministic for a given user, config, stats and week.</dd></div>
+          <div><dt>Holdout</dt><dd>A share of users who always receive the declared order. Guards still apply. Events and vitals keep flowing, so you can compare.</dd></div>
+          <div><dt>Stats</dt><dd>Per-widget impressions, interactions, dwell and per-position counts. Device-local unless you inject <code>statsSync</code>.</dd></div>
+        </dl>
+        <p>The pipeline for one slot is: declared order, holdout, pinned, locked, decayed score, exploration, exposure floor, rank bounds, stability clamp, then byte and concurrency load guards. <code>assertProfile</code> re-checks the result before it is delivered.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="guards">
+        <h2>Guards and holdout</h2>
+        <p>Personalisation never silently hides or buries a widget. The guards are part of the contract, and each one leaves a reason on the profile.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Guard</th><th>What it enforces</th></tr></thead>
+            <tbody>
+              <tr><td><code>alwaysShow</code></td><td>Pinned widgets take the front of their slot, in declared order.</td></tr>
+              <tr><td><code>neverPersonalize</code></td><td>Locked widgets keep their declared index. Others move around them.</td></tr>
+              <tr><td><code>rank</code></td><td>Positions are clamped into <code>min..max</code> by swapping.</td></tr>
+              <tr><td><code>maxMovePerWeek</code></td><td>Clamps each widget relative to the saved order at session start.</td></tr>
+              <tr><td><code>exposureFloor</code></td><td>Under-exposed widgets jump to the front of the personalisable set.</td></tr>
+              <tr><td><code>aboveFoldMaxBytes</code></td><td>Demotes eager widgets to <code>visible</code> when the eager byte budget is exceeded.</td></tr>
+              <tr><td><code>maxConcurrentRemotes</code></td><td>Demotes eager remotes past the concurrency cap.</td></tr>
+              <tr><td>Holdout</td><td>Users hashed into the holdout always get the declared order.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="load-modes">
+        <h2>Load modes</h2>
+        <p>Each widget resolves to one load mode. The slot only loads remote code when its trigger fires.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mode</th><th>Trigger</th></tr></thead>
+            <tbody>
+              <tr><td><code>eager</code></td><td>Immediately, subject to the byte and concurrency guards.</td></tr>
+              <tr><td><code>visible</code></td><td>The wrapper is at least half visible. This is the default for non-critical widgets.</td></tr>
+              <tr><td><code>intent</code></td><td>Pointer enters or focus lands. What a <code>defer</code> suggestion recommends.</td></tr>
+              <tr><td><code>idle</code></td><td>The browser reports idle time.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="config">
+        <h2>Config reference</h2>
+        <p><code>FoggleConfig</code> is the single input to the runtime and the report.</p>
+        <div class="code-card">
+          <div class="code-head"><span>foggle.config.ts</span></div>
+          <pre><code><span class="tok-key">export const</span> config = {
+  <span class="tok-attr">version</span>: 1,
+  <span class="tok-attr">widgets</span>: [
+    {
+      <span class="tok-attr">id</span>: <span class="tok-str">'wallet.balance'</span>,
+      <span class="tok-attr">label</span>: <span class="tok-str">'Wallet balance'</span>,
+      <span class="tok-attr">description</span>: <span class="tok-str">'Balance, transfer and add-money actions'</span>,
+      <span class="tok-attr">slot</span>: <span class="tok-str">'home.feed'</span>,
+      <span class="tok-attr">order</span>: 0,
+      <span class="tok-attr">bytes</span>: 62_000,
+      <span class="tok-attr">loadMode</span>: <span class="tok-str">'eager'</span>,
+      <span class="tok-attr">criticality</span>: <span class="tok-str">'high'</span>,
+      <span class="tok-attr">rank</span>: { min: 0, max: 2 },
+      <span class="tok-attr">exposureFloor</span>: 0.1,
+    },
+  ],
+  <span class="tok-attr">ranking</span>: { explorationRate: 0.15, minImpressions: 1, maxMovePerWeek: 3, halfLifeDays: 14 },
+  <span class="tok-attr">guards</span>: { aboveFoldMaxBytes: 120_000, maxConcurrentRemotes: 3 },
+  <span class="tok-attr">rollout</span>: { enabled: true, holdout: 0.15, seed: <span class="tok-str">'northstar'</span> },
+  <span class="tok-attr">privacy</span>: { redact: [<span class="tok-str">'url.query'</span>] },
+}</code></pre>
+        </div>
+
+        <h3><code>WidgetConfig</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>string</td><td>Stable widget id. Required.</td></tr>
+              <tr><td><code>label</code></td><td>string?</td><td>Human name for reports and clickstream metadata. Defaults to the id.</td></tr>
+              <tr><td><code>description</code></td><td>string?</td><td>One line about the widget, carried in clickstream metadata.</td></tr>
+              <tr><td><code>slot</code></td><td>string</td><td>Slot it renders into. Required.</td></tr>
+              <tr><td><code>order</code></td><td>number</td><td>Declared order, the cold-start order.</td></tr>
+              <tr><td><code>loadMode</code></td><td><code>LoadMode</code>?</td><td>Overrides the default. Eager for high criticality, visible otherwise.</td></tr>
+              <tr><td><code>remote</code></td><td>string?</td><td>Remote name, resolved by <code>loadWidget</code>. The profile never carries a URL.</td></tr>
+              <tr><td><code>bytes</code></td><td>number?</td><td>Transferred bytes from the attribution report.</td></tr>
+              <tr><td><code>criticality</code></td><td><code>'low' | 'medium' | 'high'</code>?</td><td>Affects the default load mode.</td></tr>
+              <tr><td><code>rank</code></td><td><code>{ min?, max? }</code>?</td><td>Position bounds.</td></tr>
+              <tr><td><code>exposureFloor</code></td><td>number?</td><td>Minimum share of sessions shown, 0 to 1.</td></tr>
+              <tr><td><code>alwaysShow</code></td><td>boolean?</td><td>Pinned to the front.</td></tr>
+              <tr><td><code>neverPersonalize</code></td><td>boolean?</td><td>Keeps its declared index.</td></tr>
+              <tr><td><code>routes</code></td><td>string[]?</td><td>Route globs it is allowed on, such as <code>["/home/*"]</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><code>RankingConfig</code>, <code>GuardsConfig</code>, <code>RolloutConfig</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Default</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>ranking.halfLifeDays</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Usage decay half-life.</td></tr>
+              <tr><td><code>ranking.minImpressions</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Ignored by ranking. A widget ranks once it has a click or Enter interaction, and view impressions never change rank.</td></tr>
+              <tr><td><code>ranking.maxMovePerWeek</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Position clamp relative to the saved order. Set <code>-1</code> to disable.</td></tr>
+              <tr><td><code>ranking.explorationRate</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Probability of one exploratory move per week.</td></tr>
+              <tr><td><code>guards.aboveFoldMaxBytes</code></td><td><code>120000</code></td><td>Eager byte budget per slot.</td></tr>
+              <tr><td><code>guards.maxConcurrentRemotes</code></td><td><code>3</code></td><td>Eager remotes per slot.</td></tr>
+              <tr><td><code>rollout.holdout</code></td><td><code>0</code></td><td>Share kept on declared order, 0 to 1.</td></tr>
+              <tr><td><code>rollout.seed</code></td><td><code>'foggle'</code></td><td>Hashing seed for the holdout bucket.</td></tr>
+              <tr><td><code>privacy.redact</code></td><td><code>[]</code></td><td>Fields stripped before events reach sinks, such as <code>'url.query'</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="events">
+        <h2>Events, consent and sinks</h2>
+        <p>The emitter batches events and flushes them to your sinks. Every event carries <code>v: 1</code>, an id, a timestamp, and whatever context the provider has: session, user, profile, bucket, buildId and sampleRate.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>When</th><th>Extra fields</th></tr></thead>
+            <tbody>
+              <tr><td><code>impression</code></td><td>A widget stayed half visible for a second</td><td><code>position</code>, <code>loadMode</code></td></tr>
+              <tr><td><code>interaction</code></td><td>Captured click or key event, or a manual record</td><td><code>position</code>, <code>interactionType</code>, <code>interacted</code>, optional <code>meta</code></td></tr>
+              <tr><td><code>navigation</code></td><td>Provider mount and route changes</td><td><code>route</code></td></tr>
+              <tr><td><code>load</code></td><td>A <code>loadWidget</code> attempt settles</td><td><code>remote</code>, <code>remoteStatus</code>, <code>loadMs</code>, <code>error</code></td></tr>
+              <tr><td><code>error</code></td><td>A <code>loadWidget</code> attempt rejects</td><td><code>error</code>, sent alongside the failed <code>load</code></td></tr>
+              <tr><td><code>vital</code></td><td>A Core Web Vital is observed</td><td><code>metric</code>, <code>value</code>, <code>rating</code>, <code>widget</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Consent</h3>
+        <p><code>consent</code> accepts a boolean or a function read at emit and flush time. When it is off, nothing is buffered or sent. Revoking consent discards the buffer on the next flush. Stats still resolve the profile on device.</p>
+
+        <h3>Sinks and statsSync</h3>
+        <div class="code-card">
+          <div class="code-head"><span>wiring.tsx</span></div>
+          <pre><code><span class="tok-key">import</span> { beaconSink } <span class="tok-key">from</span> <span class="tok-str">'@foggle/core'</span>
+
+&lt;<span class="tok-fn">FoggleProvider</span>
+  <span class="tok-attr">config</span>={config}
+  <span class="tok-attr">userId</span>={hashedUserId}
+  <span class="tok-attr">consent</span>={() =&gt; consentPlatform.<span class="tok-fn">hasConsent</span>(<span class="tok-str">'analytics'</span>)}
+  <span class="tok-attr">sinks</span>={[<span class="tok-fn">beaconSink</span>(<span class="tok-str">'/api/foggle'</span>)]}
+  <span class="tok-attr">statsSync</span>={statsSync}
+  <span class="tok-attr">flushIntervalMs</span>={5000}
+&gt;</code></pre>
+        </div>
+        <p><code>sinks</code> receive batches of events. <code>statsSync</code> is an optional <code>{ loadStats, saveStats }</code> pair, loaded once after mount and saved after local stats changes. Without it, stats stay device-local.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="auto-track">
+        <h2>Auto-tracking</h2>
+        <p>Slot content records interactions automatically. <code>autoTrack</code> on the provider decides what is captured and which context fields are attached.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Option</th><th>Default</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td><code>clicks</code></td><td><code>true</code></td><td>Records clicks inside the widget wrapper as <code>interaction</code> events.</td></tr>
+              <tr><td><code>keyboard</code></td><td><code>false</code></td><td>Records Enter/Space on non-native controls. Native controls already emit a click.</td></tr>
+              <tr><td><code>events</code></td><td><code>[]</code></td><td>Extra native event types, such as <code>'submit'</code>, <code>'change'</code>, <code>'focusin'</code>. Listeners are passive for scroll and pointer-move types.</td></tr>
+              <tr><td><code>detail</code></td><td><code>false</code></td><td>Attaches <code>meta</code> with <code>source</code>, <code>element</code>, <code>role</code>, matched <code>action</code>, <code>widgetName</code>, <code>component</code> and <code>description</code>.</td></tr>
+              <tr><td><code>env</code></td><td><code>false</code></td><td>Attaches <code>userAgent</code>, <code>platform</code>, <code>language</code>, <code>viewport</code> and <code>url</code> (query and hash stripped).</td></tr>
+              <tr><td><code>actions</code></td><td><code>{}</code></td><td>Selector to action-name map. <code>data-action</code> on the element wins.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Engagement types (<code>click</code>, <code>dblclick</code>, <code>keydown</code>, <code>submit</code>, <code>change</code>) move stats. Only a <code>click</code>, or Enter on a non-native control, changes rank. Every other captured type is activity only and never reorders the feed. <code>autoTrack: false</code> disables capture; manual <code>recordInteraction(type?, meta?)</code> from <code>useFoggleWidget</code> keeps working.</p>
+        <div class="code-card">
+          <div class="code-head"><span>full shape</span></div>
+          <pre><code>&lt;<span class="tok-fn">FoggleProvider</span>
+  <span class="tok-attr">autoTrack</span>={{
+    <span class="tok-attr">keyboard</span>: <span class="tok-key">true</span>,
+    <span class="tok-attr">events</span>: [<span class="tok-str">'submit'</span>, <span class="tok-str">'change'</span>],
+    <span class="tok-attr">detail</span>: <span class="tok-key">true</span>,
+    <span class="tok-attr">env</span>: <span class="tok-key">true</span>,
+    <span class="tok-attr">actions</span>: { <span class="tok-str">'.wallet-transfer'</span>: <span class="tok-str">'wallet.transfer.open'</span> },
+  }}
+&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="api">
+        <h2>React API</h2>
+
+        <h3><code>&lt;FoggleProvider&gt;</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>config</code></td><td><code>FoggleConfig</code></td><td>Required.</td></tr>
+              <tr><td><code>userId</code></td><td>string</td><td>Required. Stable pseudonymous key.</td></tr>
+              <tr><td><code>profile</code></td><td><code>Profile</code>?</td><td>Server-resolved profile. Resolved on device when absent.</td></tr>
+              <tr><td><code>source</code></td><td><code>LocationSource</code>?</td><td>Router adapter or manual source. History API by default.</td></tr>
+              <tr><td><code>storage</code></td><td><code>FoggleStorage</code>?</td><td><code>localStorageSafe()</code> in the browser, memory otherwise.</td></tr>
+              <tr><td><code>sinks</code></td><td><code>FoggleSink[]</code>?</td><td>Where flushed events go.</td></tr>
+              <tr><td><code>sample</code></td><td>number?</td><td>Event sampling, 0 to 1. Defaults to 1.</td></tr>
+              <tr><td><code>buildId</code></td><td>string?</td><td>Attached to every event for the attribution join.</td></tr>
+              <tr><td><code>consent</code></td><td>boolean or function?</td><td>Read live at emit and flush time.</td></tr>
+              <tr><td><code>statsSync</code></td><td><code>FoggleStatsSync</code>?</td><td>Cross-device stats seam.</td></tr>
+              <tr><td><code>vitals</code></td><td>boolean?</td><td>Capture Core Web Vitals. Defaults to true.</td></tr>
+              <tr><td><code>loadWidget</code></td><td>function?</td><td>Resolves a remote widget id to a component.</td></tr>
+              <tr><td><code>autoTrack</code></td><td>boolean or object?</td><td>See auto-tracking above.</td></tr>
+              <tr><td><code>flushIntervalMs</code></td><td>number?</td><td>Defaults to 5000.</td></tr>
+              <tr><td><code>initialLocation</code></td><td>string?</td><td>Route during SSR.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><code>&lt;FoggleSlot&gt;</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>id</code></td><td>string?</td><td>Render one widget. Required unless <code>name</code> is set.</td></tr>
+              <tr><td><code>name</code></td><td>string?</td><td>Render every widget in a slot, in resolved order.</td></tr>
+              <tr><td><code>components</code></td><td>Record&lt;string, Component&gt;?</td><td>Registry for container slots.</td></tr>
+              <tr><td><code>component</code></td><td>Component?</td><td>Inline component for a single slot. Works without a config entry.</td></tr>
+              <tr><td><code>props</code></td><td>object?</td><td>Forwarded to the widget component.</td></tr>
+              <tr><td><code>fallback</code></td><td>ReactNode?</td><td>Shown while loading, on error, or when unavailable.</td></tr>
+              <tr><td><code>when</code></td><td><code>(profile) =&gt; boolean</code>?</td><td>Render predicate.</td></tr>
+              <tr><td><code>className</code></td><td>string?</td><td>On the wrapper.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Hooks</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hook</th><th>Returns</th></tr></thead>
+            <tbody>
+              <tr><td><code>useFoggleWidget(id)</code></td><td><code>{ active, position, loadMode, reason, bucket, route, recordInteraction }</code></td></tr>
+              <tr><td><code>useFoggleRuntime()</code></td><td>The runtime or null outside a provider: <code>config</code>, <code>profile</code>, <code>route</code>, <code>session</code>, record functions, <code>loadWidget</code>, <code>autoTrack</code>.</td></tr>
+              <tr><td><code>useDwell(active, dwellMs, onDwell)</code></td><td>void. Fires <code>onDwell</code> once the element has been active for <code>dwellMs</code>.</td></tr>
+              <tr><td><code>useInView(ref, enabled)</code></td><td>boolean. True once the element is at least half visible. Stays true.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="remote">
+        <h2>Remote widgets</h2>
+        <p>A widget with a <code>remote</code> name can be loaded through <code>loadWidget</code> instead of a local component. The loader maps ids to modules. Module Federation is one option, a dynamic import is another.</p>
+        <div class="code-card">
+          <div class="code-head"><span>remotes.tsx</span></div>
+          <pre><code><span class="tok-key">const</span> remotes = {
+  <span class="tok-attr">support</span>: () =&gt; <span class="tok-fn">import</span>(<span class="tok-str">'https://cdn.example.com/support/entry.js'</span>),
+}
+
+&lt;<span class="tok-fn">FoggleProvider</span>
+  <span class="tok-attr">config</span>={config}
+  <span class="tok-attr">userId</span>={userId}
+  <span class="tok-attr">loadWidget</span>={<span class="tok-key">async</span> (id) =&gt; {
+    <span class="tok-key">const</span> widget = config.widgets.<span class="tok-fn">find</span>((w) =&gt; w.id === id)
+    <span class="tok-key">if</span> (!widget?.remote) <span class="tok-key">throw new</span> Error(<span class="tok-str">\`Unknown remote widget: \${id}\`</span>)
+    <span class="tok-key">const</span> mod = <span class="tok-key">await</span> remotes[widget.remote]()
+    <span class="tok-key">return</span> mod.default
+  }}
+&gt;</code></pre>
+        </div>
+        <p>The slot calls the loader only when the widget's load mode triggers, dedupes calls per widget, records one <code>load</code> event per attempt, and retries in place when the loader changes after a failure.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="attribution">
+        <h2>Attribution report</h2>
+        <p><code>foggle-report</code> reads an esbuild metafile and a widget-to-path map, joins optional events, and writes a report.</p>
+        <div class="code-card">
+          <div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="foggle-report --metafile meta.json --map widgets.json --events events.json --out report.json --markdown report.md --brief agent-brief.md --plan agent-plan.json --build northstar-2026.12 --min-bytes 20000 --min-impressions 100 --min-ctr 0.02 --lazy-bytes 100000 --intent-bytes 150000" aria-label="Copy the foggle-report command"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><span class="copy-status" role="status"></span></div>
+          <pre><code><span class="tok-prompt">$</span> foggle-report --metafile meta.json --map widgets.json \
+    --events events.json --out report.json --markdown report.md \
+    --brief agent-brief.md --plan agent-plan.json \
+    --build northstar-2026.12 \
+    --min-bytes 20000 --min-impressions 100 --min-ctr 0.02 \
+    --lazy-bytes 100000 --intent-bytes 150000</code></pre>
+        </div>
+        <p>The widget map is a JSON array of <code>{ "id", "patterns" }</code>, where patterns are path prefixes or globs into the metafile.</p>
+
+        <h3>Verdicts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Verdict</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><span class="vpill vpill-keep"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>keep</span></td><td>Below <code>minBytes</code>, or engaged at or above <code>minCtr</code>.</td></tr>
+              <tr><td><span class="vpill vpill-split"><svg class="icon" aria-hidden="true"><use href="#i-split"/></svg>split</span></td><td>Co-bundled with siblings. Split before deferring.</td></tr>
+              <tr><td><span class="vpill vpill-defer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>defer</span></td><td>Split, above <code>minBytes</code>, enough effective impressions, and 0 interactions or corrected CTR below <code>minCtr</code>.</td></tr>
+              <tr><td><span class="vpill vpill-measure"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>insufficient-data</span></td><td>Split, but fewer than <code>minImpressions</code> effective impressions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Effective impressions are raw impressions weighted by examination probability. <code>deadBytes</code> is <code>allocatedBytes × (1 − min(1, correctedCtr))</code>. A <code>defer</code> verdict is a loading decision and never prescribes Module Federation.</p>
+
+        <h3>Suggestions</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>Priority</th><th>Rule</th></tr></thead>
+            <tbody>
+              <tr><td><code>split</code></td><td>high</td><td>Verdict is split.</td></tr>
+              <tr><td><code>defer</code></td><td>high</td><td>Verdict is defer. Carries <code>loadMode</code> and <code>savingBytes</code>.</td></tr>
+              <tr><td><code>lazy-load</code></td><td>medium</td><td>Large widget with verdict split, insufficient-data or keep. No duplicate for deferred widgets.</td></tr>
+              <tr><td><code>collect-data</code></td><td>medium</td><td>Verdict is insufficient-data.</td></tr>
+              <tr><td><code>keep</code></td><td>low</td><td>Engaged or below <code>minBytes</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="agent-brief">
+        <h2>Agent brief</h2>
+        <p><code>renderAgentBrief(report, suggestions, options)</code> writes a deterministic Markdown work order for a coding agent. <code>createAgentPlan(report, suggestions, options)</code> is the JSON companion, <code>{ v: 1, buildId, thresholds, report, suggestions }</code>.</p>
+        <p>The brief is grouped into:</p>
+        <ul class="doc-list">
+          <li><strong>Do now (high priority).</strong> split and defer tasks, each with evidence, the exact change, what not to do, and a "Done when" check.</li>
+          <li><strong>Next (medium priority).</strong> lazy-load tasks.</li>
+          <li><strong>Measure first (no code change).</strong> collect-data tasks.</li>
+          <li><strong>Keep as is (no action).</strong> Widgets that stay as they are.</li>
+          <li><strong>Rules for the agent.</strong> Scope and limits, including "do not add Module Federation unless the human asks".</li>
+          <li><strong>Verify.</strong> The command to regenerate the report, and what to report back.</li>
+        </ul>
+        <p>The CLI writes it with <code>--brief</code> and <code>--plan</code>. In the Studio's Suggestions view, the same artifacts are available as Copy brief, Download .md and Download .json.</p>
+      </section>
+
+      <!-- ================================================================ -->
+      <section class="doc-section" id="studio">
+        <h2>Studio and demo</h2>
+        <p>Two local apps share one widget experience.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>App</th><th>Command</th><th>What it shows</th></tr></thead>
+            <tbody>
+              <tr><td>Studio</td><td><code>pnpm dashboard</code> on 5174</td><td>The full Northstar app plus Overview, Suggestions, Widgets and Events recomputed live from a real metafile and this browser's events. Includes the agent handoff panel.</td></tr>
+              <tr><td>Demo</td><td><code>pnpm demo</code> on 5173</td><td>The Northstar app alone, with Personalised, Holdout and Plain modes and an inspector for the resolved order, reasons, load modes and the live event log.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Both use the same <code>DemoExperience</code> from <code>demo/src/experience.tsx</code>. The marketing site runs with <code>pnpm site</code> on 5175. Hosted previews of both apps live at <code>/studio/</code> and <code>/demo/</code> on this site.</p>
+
+        <h3>Known limits</h3>
+        <ul class="doc-list">
+          <li>Low engagement is a point estimate, not a confidence bound.</li>
+          <li>Attribution sees only the metafile it is given. A truly remote widget's bytes live in its own build.</li>
+          <li>The packages are licensed under MITNC-1.0 (source-available) and not on npm yet.</li>
+          <li>Stats are device-local unless <code>statsSync</code> is provided.</li>
+        </ul>
+      </section>
+
+      <footer class="docs-footer">
+        <p>foggle v0.1 · working slice</p>
+        <p><a href="../index.html">Home</a> · <a href="../README.md">README</a> · <a href="../spec/MVP.md">MVP spec</a> · <a href="../docs/guide.md">Guide</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!doctype html>
+<!-- Public product deck, derived from pitch/deck.html (private). The full
+     investor deck with market, model, GTM, team and ask stays local-only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foggle · product deck</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --panel: #101114;
+    --line: #232329;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --accent: #4c8dff;
+    --accent-ink: #9cc0ff;
+    --ok: #4ade80;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: 6vh 7vw 10vh;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .slide.active { display: flex; }
+  .kicker {
+    color: var(--accent-ink);
+    font-size: clamp(11px, 1vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 2.2vh;
+  }
+  h1 { font-size: clamp(44px, 9vw, 130px); letter-spacing: -0.04em; line-height: 1.0; }
+  h2 { font-size: clamp(26px, 3.6vw, 54px); letter-spacing: -0.03em; line-height: 1.08; max-width: 20ch; }
+  .sub { font-size: clamp(15px, 1.5vw, 22px); color: var(--muted); margin-top: 2.4vh; max-width: 56ch; line-height: 1.55; }
+  ul.lines { list-style: none; margin-top: 3.2vh; display: grid; gap: 1.6vh; }
+  ul.lines li {
+    font-size: clamp(16px, 1.8vw, 27px);
+    line-height: 1.45;
+    max-width: 52ch;
+    padding-left: 1.1em;
+    position: relative;
+    color: var(--ink);
+  }
+  ul.lines li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--accent); }
+  ul.lines li.dim { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.2vh 1vw; margin-top: 3vh; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 999px;
+    padding: 0.9vh 1.4vw;
+    font-size: clamp(12px, 1.25vw, 19px);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .chip b { color: var(--accent-ink); font-weight: 650; }
+  .pipe { display: flex; flex-wrap: wrap; gap: 0.7vh 0.5vw; margin-top: 3vh; align-items: center; }
+  .pipe span {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: clamp(10px, 0.95vw, 14px);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.55vh 0.7vw;
+    background: var(--panel);
+  }
+  .pipe span.end { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+  .pipe i { color: #3f3f46; font-style: normal; font-size: clamp(10px, 0.9vw, 14px); }
+  .big { font-size: clamp(30px, 5.2vw, 80px); letter-spacing: -0.03em; line-height: 1.1; margin-top: 3vh; }
+  .big small { color: var(--muted); font-size: 0.42em; letter-spacing: 0; }
+  .verdicts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6vh 1.4vw; margin-top: 3vh; max-width: 64vw; }
+  .verdict { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 2vh 1.4vw; }
+  .verdict .pill { display: inline-flex; align-items: center; gap: 0.45em; font-family: ui-monospace, Menlo, monospace; font-size: clamp(11px, 1.15vw, 17px); font-weight: 700; }
+  .verdict p { color: var(--muted); font-size: clamp(11px, 1.1vw, 16px); margin-top: 0.8vh; line-height: 1.5; }
+  .pill-keep { color: var(--ok); } .pill-split { color: var(--rose); } .pill-defer { color: var(--amber); } .pill-measure { color: var(--accent-ink); }
+  .brief {
+    margin-top: 3vh;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #0d0e11;
+    padding: 2.4vh 1.8vw;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: clamp(11px, 1.2vw, 17px);
+    line-height: 1.75;
+    color: var(--ink);
+    max-width: 58vw;
+    white-space: pre-wrap;
+  }
+  .brief .md { color: var(--accent-ink); font-weight: 700; }
+  .brief .dim { color: var(--muted); }
+  table.comp { border-collapse: collapse; margin-top: 3vh; font-size: clamp(12px, 1.25vw, 18px); }
+  table.comp td, table.comp th { border: 1px solid var(--line); padding: 1.1vh 1.2vw; text-align: left; color: var(--muted); }
+  table.comp th { color: var(--muted); font-weight: 650; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.08em; }
+  table.comp td:first-child { color: var(--ink); }
+  table.comp tr.us td { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .cta-row { display: flex; gap: 1.2vw; margin-top: 3.4vh; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5em;
+    border-radius: 10px; padding: 1.3vh 1.5vw;
+    font-size: clamp(13px, 1.3vw, 19px); font-weight: 650;
+    text-decoration: none; border: 1px solid transparent; cursor: pointer;
+  }
+  .btn-primary { background: #fafafa; color: #0a0a0a; }
+  .btn-quiet { background: var(--panel); border-color: var(--line); color: var(--ink); }
+  .brandrow { display: flex; align-items: center; gap: 1vw; margin-bottom: 3vh; }
+  .brandmark {
+    display: grid; place-items: center; width: clamp(40px, 4vw, 60px); height: clamp(40px, 4vw, 60px);
+    border-radius: 16px; background: #3b82f6; color: #fff; font-weight: 800; font-size: clamp(22px, 2.4vw, 36px);
+  }
+  .foot {
+    position: absolute; left: 7vw; right: 7vw; bottom: 3.4vh;
+    display: flex; justify-content: space-between; align-items: center;
+    color: #52525b; font-size: clamp(10px, 0.95vw, 14px);
+  }
+  .dots { position: absolute; bottom: 3.4vh; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; }
+  .dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; background: #27272a; cursor: pointer; padding: 0; }
+  .dots button.on { background: var(--accent); }
+  .count { color: #52525b; font-family: ui-monospace, Menlo, monospace; font-size: clamp(10px, 0.95vw, 14px); position: absolute; right: 7vw; bottom: 3.2vh; }
+  .foot .left { position: absolute; left: 0; }
+  .notes {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: #17171b; border-top: 1px solid var(--line);
+    padding: 2.2vh 7vw 3vh; color: #d4d4d8; font-size: clamp(13px, 1.35vw, 20px); line-height: 1.6; max-height: 34vh; overflow: auto;
+  }
+  body.notes-on .notes { display: block; }
+  .notes b { color: var(--accent-ink); }
+  a { color: var(--accent-ink); }
+  .placeholder { color: var(--amber); }
+  ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  @media print {
+    body { overflow: visible; background: #fff; }
+    .slide { display: flex !important; position: relative; inset: auto; page-break-after: always; height: 100vh; }
+    .dots, .count, .notes { display: none !important; }
+    .foot { color: #71717a; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide" data-title="Title">
+  <div class="brandrow"><span class="brandmark">f</span><h1>foggle</h1></div>
+  <p class="sub" style="font-size: clamp(18px, 2.2vw, 34px); color: var(--ink);">Personalise the feed. Show which widgets get used.</p>
+  <p class="sub">A React runtime that orders widgets per user inside fixed guards, and a report that turns bundle bytes and real usage into a verdict per widget.</p>
+  <div class="cta-row">
+    <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open the live Studio</a>
+    <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/demo/" target="_blank" rel="noopener">Open the demo</a>
+  </div>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> foggle orders React widgets per user and proves what each one costs and earns. The two halves are the two products: the runtime orders the feed, the report issues the verdict. Hosted Studio and demo run in any browser; use them to go live at any point. 30 seconds, then move.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="Problem">
+  <p class="kicker">The problem</p>
+  <h2>Every user pays full bundle cost for every widget</h2>
+  <ul class="lines">
+    <li>Bundle analyzers show sizes. Analytics shows clicks. Nothing joins them.</li>
+    <li>Cut, split and defer decisions run on opinions.</li>
+    <li class="dim">Personalisation adds risk: a reorder can silently bury a feature.</li>
+  </ul>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> this cost is paid on every session, on every load. Today teams cope with a bundle analyzer screenshot next to an analytics dashboard and a meeting. The beachhead pain is widget-dense feeds: fintech dashboards, commerce home pages, SaaS apps. 60 seconds.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="Solution">
+  <p class="kicker">The solution</p>
+  <h2>One contract turns bytes and usage into verdicts</h2>
+  <div class="chips">
+    <span class="chip"><b>Orders</b> widgets per user under fixed guards</span>
+    <span class="chip"><b>Joins</b> bundle bytes to real usage</span>
+    <span class="chip"><b>Ends</b> in a verdict and an agent brief</span>
+  </div>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Show the live Studio</a>
+  </div>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> profiles resolve on device, nothing leaves the browser. Switch to the live Studio tab here: the overview recomputes from a real esbuild metafile joined to this browser's events. The loop closes: report, brief, change, next report verifies. Spend the most time here, 90 seconds live.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="Why now">
+  <p class="kicker">Why now</p>
+  <h2>Agents made the change cheap. The trustworthy work order is the bottleneck</h2>
+  <ul class="lines">
+    <li>Claude Code, Codex and Cursor: scoped task in, merged PR out, minutes.</li>
+    <li>They need exact inputs. Dashboards are not work orders.</li>
+    <li class="dim">Device-local resolution removes the backend prerequisite entirely.</li>
+  </ul>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> why not five years ago: agents did not exist, so a machine-readable work order had no consumer. Why not in five years: the contract standard gets set by whoever ships first, and configs plus reports become the system of record. The honest answer to why nobody did this: earlier attempts produced non-deterministic output nobody could act on. 60 seconds.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Product">
+  <p class="kicker">Product</p>
+  <h2>Three npm packages, one config, no backend</h2>
+  <div class="chips">
+    <span class="chip"><b>foggle</b> React runtime</span>
+    <span class="chip"><b>@foggle/core</b> ordering, guards, events</span>
+    <span class="chip"><b>@foggle/attribution</b> report CLI</span>
+  </div>
+  <div class="pipe">
+    <span>declared</span><i>→</i><span>holdout</span><i>→</i><span>pinned</span><i>→</i><span>locked</span><i>→</i><span>decayed score</span><i>→</i><span>exploration</span><i>→</i><span>exposure floor</span><i>→</i><span>rank bounds</span><i>→</i><span>stability</span><i>→</i><span>byte · concurrency</span><i>→</i><span class="end">assertProfile ✓</span>
+  </div>
+  <p class="sub">Not an A/B testing SaaS, not an analytics vendor, not a Module Federation requirement.</p>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> one config drives runtime and report, so what you ship, measure and edit cannot drift. Guards are contract, not preference: every resolved profile is re-checked by assertProfile before delivery. Defer is a loading decision, never a Module Federation prescription. 45 seconds.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="Verdicts">
+  <p class="kicker">The report</p>
+  <h2>Every widget gets a verdict</h2>
+  <div class="verdicts">
+    <div class="verdict"><span class="pill pill-keep">✓ keep</span><p>Below minBytes, or engaged at or above minCtr.</p></div>
+    <div class="verdict"><span class="pill pill-split">⑂ split</span><p>Co-bundled with a sibling. Split before deferring.</p></div>
+    <div class="verdict"><span class="pill pill-defer">◷ defer</span><p>Heavy and unused: load it on intent, keep the feature.</p></div>
+    <div class="verdict"><span class="pill pill-measure">▮ insufficient-data</span><p>Fewer than minImpressions. Keep it visible, keep collecting.</p></div>
+  </div>
+  <p class="sub">Position-corrected CTR, effective impressions, every threshold echoed in the output.</p>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> raw CTR lies across positions; position four gets fewer clicks than position one. foggle corrects for exposure before it judges, which is why the verdicts are trustworthy enough to automate against. The deadBytes formula lives in the appendix. 60 seconds.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="Agent brief">
+  <p class="kicker">The handoff</p>
+  <h2>The report ends as a work order an agent can execute</h2>
+  <div class="brief"><span class="md">## Do now (high priority)
+
+### 2. Defer promo.carousel</span>
+
+- Do: on the widget entry with id 'promo.carousel',
+  set loadMode: 'intent'. Keep the id and slot unchanged.
+- <span class="md">Done when:</span> promo.carousel resolves with
+  loadMode: 'intent' in the next profile, and the
+  build and tests pass.
+
+<span class="md">## Rules for the agent</span>
+- <span class="dim">Do not add Module Federation unless the human asks.</span></div>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> the same report and thresholds always produce the same brief. Studio copies it in one click, the agent executes it, and the next report verifies it. This is the artifact that makes findings ship. 75 seconds.</aside>
+</section>
+
+
+
+<!-- 10 -->
+<section class="slide" data-title="Competition">
+  <p class="kicker">Competition</p>
+  <h2>Flags decide exposure. Analyzers show bytes. Nobody closes the loop</h2>
+  <table class="comp">
+    <tr><th></th><th>Decides</th><th>Bytes to usage</th><th>Next step</th></tr>
+    <tr><td>Flag platforms (LaunchDarkly, Statsig)</td><td>Who sees a variant</td><td>No</td><td>No</td></tr>
+    <tr><td>Bundle analyzers</td><td>Nothing, static view</td><td>No</td><td>No</td></tr>
+    <tr><td>Perf monitoring</td><td>Page vitals</td><td>No</td><td>No</td></tr>
+    <tr><td>In-house feeds (status quo)</td><td>Whatever ships</td><td>Bespoke, drifts</td><td>No</td></tr>
+    <tr class="us"><td>foggle</td><td>Order, load mode, verdict</td><td>Yes, per widget</td><td>Agent brief</td></tr>
+  </table>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> the status quo is on the table on purpose. The durable edge is the shared contract: one config drives runtime, report and brief, and the same inputs always produce the same brief. Switching cost arrives when configs and reports become the system of record. 60 seconds.</aside>
+</section>
+
+
+
+
+<!-- 14 -->
+<section class="slide" data-title="Try it">
+  <p class="kicker">Try it</p>
+  <h2>It runs in your browser right now</h2>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open the Studio</a>
+    <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/demo/" target="_blank" rel="noopener">Open the demo</a>
+  </div>
+  <p class="sub">dudenamedjune.github.io/foggle · no sign-up, no backend, no data leaves the device.</p>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> leave this up for questions. The hosted Studio recomputes the report live from a real metafile joined to this browser's events; the demo runs the same widget experience standalone. Arrows move, N toggles these notes, dots jump.</aside>
+</section>
+
+<!-- A1 -->
+<section class="slide" data-title="Appendix · architecture">
+  <p class="kicker">Appendix · architecture</p>
+  <h2>One flow from config to delivered profile</h2>
+  <div class="pipe" style="margin-top: 4vh;">
+    <span>config</span><i>→</i><span>declared order</span><i>→</i><span>holdout</span><i>→</i><span>pinned</span><i>→</i><span>locked</span><i>→</i><span>decayed score</span><i>→</i><span>exploration</span><i>→</i><span>exposure floor</span><i>→</i><span>rank bounds</span><i>→</i><span>stability clamp</span><i>→</i><span>byte + concurrency guards</span><i>→</i><span class="end">assertProfile ✓</span><i>→</i><span>profile</span>
+  </div>
+  <div class="pipe" style="margin-top: 2.5vh;">
+    <span>esbuild metafile</span><i>→</i><span>byte allocation via import closure</span><i>→</i><span>events joined on buildId</span><i>→</i><span>corrected CTR</span><i>→</i><span>verdicts</span><i>→</i><span>suggestions</span><i>→</i><span class="end">agent brief</span>
+  </div>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> use this when the room wants depth. Every guard leaves a reason on the profile; assertProfile re-checks the result before delivery. The report pipeline is deterministic end to end.</aside>
+</section>
+
+<!-- A2 -->
+<section class="slide" data-title="Appendix · example report">
+  <p class="kicker">Appendix · example report</p>
+  <h2>The bundled demo build, measured</h2>
+  <ul class="lines">
+    <li>Widget bytes 9.9 kB, 48% of output · 39 events · 6.67% corrected interaction rate.</li>
+    <li>Defer promo.carousel: 0.82% corrected CTR against a 2.00% threshold, 3.9 kB allocated.</li>
+    <li class="dim">Keep help.link at 0.4 kB. Thresholds echoed: minBytes 750, minImpressions 3, minCtr 0.02.</li>
+  </ul>
+  <p class="sub">Example report from the bundled Northstar demo build. Byte figures come from its real esbuild metafile; usage figures are illustrative.</p>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> use this if the room asks for numbers. Label it as the demo build, never as customer data.</aside>
+</section>
+
+<!-- A3 -->
+<section class="slide" data-title="Appendix · limits">
+  <p class="kicker">Appendix · limits</p>
+  <h2>What this is not, stated plainly</h2>
+  <ul class="lines">
+    <li>Low engagement is a point estimate, not a confidence bound.</li>
+    <li>MIT licensed; the packages are not on npm yet.</li>
+    <li class="dim">Stats stay device-local unless the statsSync seam is wired. Attribution sees only the metafile it is given.</li>
+  </ul>
+  <div class="foot"><span class="left">foggle</span></div>
+  <aside class="notes"><b>Say:</b> lead with limits before the room finds them; it raises credibility rather than lowering it.</aside>
+</section>
+
+<div class="dots" role="tablist" aria-label="Slides"></div>
+<p class="count"></p>
+<div class="notes"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')]
+  const dotsBox = document.querySelector('.dots')
+  const count = document.querySelector('.count')
+  const notesPanel = document.querySelector('.notes')
+  let index = 0
+
+  slides.forEach((slide, k) => {
+    const dot = document.createElement('button')
+    dot.type = 'button'
+    dot.setAttribute('aria-label', `Go to slide ${k + 1}: ${slide.dataset.title}`)
+    dot.addEventListener('click', () => show(k))
+    dotsBox.appendChild(dot)
+  })
+  const dots = [...dotsBox.children]
+
+  function show(n) {
+    index = Math.max(0, Math.min(slides.length - 1, n))
+    slides.forEach((slide, k) => slide.classList.toggle('active', k === index))
+    dots.forEach((dot, k) => dot.classList.toggle('on', k === index))
+    count.textContent = `${index + 1} / ${slides.length}`
+    notesPanel.textContent = ''
+    const note = slides[index].querySelector('.notes')
+    if (note) notesPanel.textContent = note.textContent
+    history.replaceState(null, '', '#' + (index + 1))
+  }
+
+  function toggleNotes() { document.body.classList.toggle('notes-on') }
+
+  addEventListener('keydown', (event) => {
+    if (event.target.closest('a, button')) return
+    switch (event.key) {
+      case 'ArrowRight': case 'PageDown': case ' ': show(index + 1); break
+      case 'ArrowLeft': case 'PageUp': show(index - 1); break
+      case 'Home': show(0); break
+      case 'End': show(slides.length - 1); break
+      case 'n': case 'N': toggleNotes(); break
+      case 'Escape': document.body.classList.remove('notes-on'); break
+    }
+  })
+
+  addEventListener('click', (event) => {
+    if (event.target.closest('a, button, .dots')) return
+    show(index + 1)
+  })
+
+  let touchX = null
+  addEventListener('touchstart', (event) => { touchX = event.touches[0].clientX }, { passive: true })
+  addEventListener('touchend', (event) => {
+    if (touchX === null) return
+    const dx = event.changedTouches[0].clientX - touchX
+    if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1))
+    touchX = null
+  }, { passive: true })
+
+  addEventListener('load', () => {
+    const hash = Number(location.hash.slice(1))
+    show(Number.isFinite(hash) && hash > 0 ? hash - 1 : 0)
+  })
+  show(0)
+  window.deck = { next: () => show(index + 1), prev: () => show(index - 1), show, toggleNotes }
+</script>
+</body>
+</html>

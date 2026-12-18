@@ -1,0 +1,99 @@
+# foggle
+
+Slot-based widget personalisation for React, plus a build report that shows which widgets are worth splitting or deferring.
+
+## What it is
+
+foggle is two pieces that share one data contract.
+
+**1. A React runtime.** `<FoggleSlot>` renders widgets in a per-user order and load mode, inside fixed guards, and records impressions and interactions. `<FoggleProvider>` is optional: without it, a slot renders its component as-is, so you can adopt slots one at a time. It works with React Router, any other router, or none, because the History API is the default location source.
+
+**2. An attribution report.** `foggle-report` from `@foggle/attribution` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
+
+## Why
+
+Widgets ship eagerly and grow. Personalisation can reorder or hide things without anyone noticing, and a report that stops at "this widget is heavy" rarely ships a fix.
+
+foggle takes a position on each:
+
+- Guards always apply. Ordering, exposure and loading are separate decisions, and a profile that breaks a guard is rejected.
+- Holdout users get the declared order, with guards still applied.
+- Consent gates event collection live. Revoke it and buffered events are dropped.
+- Profiles resolve on device. No server is required.
+- Evidence is deterministic and thresholds are explicit. No hidden policy.
+- Defer is a loading decision, not a Module Federation mandate. `loadWidget` is a seam you can wire to any loader.
+
+## Use it
+
+Drop in a slot with no provider or config:
+
+```tsx
+import { FoggleSlot } from 'foggle'
+
+<FoggleSlot id="promo.carousel" component={PromoCarousel} />
+```
+
+Add a provider to switch on ordering, guards, tracking and consent:
+
+```tsx
+import { FoggleProvider, FoggleSlot } from 'foggle'
+import { beaconSink } from '@foggle/core'
+
+<FoggleProvider
+  config={config}
+  userId={hashedUserId}
+  buildId={buildId}
+  consent={() => consentPlatform.hasConsent('analytics')}
+  sinks={[beaconSink('/api/foggle')]}
+  loadWidget={(id) => loadRemote(remotes[id]).then((m) => m.default)}
+>
+  <FoggleSlot name="home.feed" components={{ 'promo.carousel': PromoCarousel }} />
+</FoggleProvider>
+```
+
+`statsSync` is an optional seam for a stats store. `loadWidget` resolves remote widgets by id; profiles carry ids, never URLs.
+
+`autoTrack` controls automatic interaction capture for slot content. It records clicks by default. Pass an object for more: `autoTrack={{ keyboard: true, events: ['submit', 'change'], detail: true, env: true, actions: { '.wallet-transfer': 'wallet.transfer.open' } }}` records Enter/Space on non-native controls plus any named native event types, and merges into the event's `meta` a widget descriptor (`widgetName`, `component`, `description`), an element descriptor (`source`, `element`, `role`, matched `action`) and coarse environment data (`userAgent`, `platform`, `language`, `viewport`, `url` without query or hash). Pass `false` to disable it. It never captures text content, input values or query strings, and manual `recordInteraction(type?, meta?)` from `useFoggleWidget` keeps working either way. Captured types that count as engagement (`click`, `dblclick`, `keydown`, `submit`, `change`) move stats; every other type is recorded as activity only. Only a click, or Enter on a non-native control, changes rank. View impressions are recorded and never change rank.
+
+## Try it
+
+Hosted, nothing to install: open the [Northstar demo](https://dudenamedjune.github.io/foggle/demo/) or [foggle Studio](https://dudenamedjune.github.io/foggle/studio/).
+
+To run from this repo:
+
+```bash
+pnpm install
+pnpm demo         # Northstar demo app on port 5173
+pnpm dashboard    # foggle Studio on port 5174
+pnpm site         # the hosted layout, served locally on port 5175
+pnpm test
+pnpm typecheck
+
+# report and agent brief from a metafile, widget map and events
+pnpm report --metafile meta.json --map widgets.json --events events.json \
+  --out report.json --brief foggle-agent-brief.md --plan foggle-agent-plan.json
+```
+
+Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`).
+
+## What's in the repo
+
+- `packages/core`: zero-dependency ordering, guards, stats, events, vitals, sinks and location sources.
+- `packages/react`: `FoggleProvider`, `FoggleSlot`, hooks and the vitals observer. This is the `foggle` package.
+- `packages/attribution`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
+- `demo/`: Northstar consumer-finance widget app, shared with the Studio.
+- `dashboard/`: live foggle Studio, recomputing the report from a real metafile and browser events.
+- `site/`: landing page.
+- `spec/MVP.md`: the contract. If code and spec disagree, the spec wins.
+- `docs/guide.md`: the full guide.
+
+## Status and limits
+
+This is the v0.1 working slice. Profiles and stats stay device-local unless you inject `statsSync`. No server, collector, warehouse, hosted dashboard or Module Federation runtime ships here; `loadWidget` and `statsSync` are seams. Agent briefs are work orders for a person to review. Packages are licensed under MITNC-1.0 (source-available) and not on npm yet.
+
+## Go deeper
+
+- [`docs/guide.md`](docs/guide.md): the full guide, including guards, events, verdicts, agent briefs and the Studio.
+- [`spec/MVP.md`](spec/MVP.md): the contract.
+- [`site/`](site/): landing page and the public product deck, served by `pnpm site`.
+- Hosted on GitHub Pages: [landing](https://dudenamedjune.github.io/foggle/), [docs](https://dudenamedjune.github.io/foggle/docs/), [light landing](https://dudenamedjune.github.io/foggle/light/), [Northstar demo](https://dudenamedjune.github.io/foggle/demo/), [foggle Studio](https://dudenamedjune.github.io/foggle/studio/) and the [product deck](https://dudenamedjune.github.io/foggle/deck/).

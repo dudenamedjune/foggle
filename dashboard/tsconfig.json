@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@foggle/attribution": ["../packages/attribution/src/index.ts"],
+      "@foggle/core": ["../packages/core/src/index.ts"],
+      "foggle": ["../packages/react/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "widgets": [
+    {
+      "id": "widget.a",
+      "slot": "home.feed",
+      "order": 0,
+      "loadMode": "eager",
+      "bytes": 6300
+    },
+    {
+      "id": "widget.b",
+      "slot": "home.feed",
+      "order": 1,
+      "loadMode": "visible",
+      "bytes": 2200
+    }
+  ],
+  "guards": {
+    "aboveFoldMaxBytes": 12000,
+    "maxConcurrentRemotes": 2
+  }
+}
