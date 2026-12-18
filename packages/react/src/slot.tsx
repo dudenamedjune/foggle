@@ -261,7 +261,11 @@ function SlotItem(props: SlotItemProps): ReactNode {
             Object.assign(meta, describeInteraction(target, options.actions))
           }
         }
-        const payload = Object.keys(meta).length > 0 ? meta : undefined
+        // Keyboard activations carry the key so the provider can rank on Enter
+        // and leave Space as a recorded interaction that does not move rank.
+        const keyedMeta =
+          type === 'keydown' ? { ...meta, key: (event as KeyboardEvent).key } : meta
+        const payload = Object.keys(keyedMeta).length > 0 ? keyedMeta : undefined
         if (isEngagementEvent(type)) {
           current.recordInteraction(id, type, positionRef.current, payload)
         } else {

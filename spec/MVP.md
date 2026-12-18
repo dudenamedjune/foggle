@@ -57,7 +57,15 @@ plus, later, an optional `@foggle/react-router` package.
   session.
 - **Interaction**: a captured click or explicit `recordInteraction` call.
 - **Engagement rate**: `interactions / impressions`, decayed by
-  `halfLifeDays`, smoothed by `priorStrength` toward `priorRate`.
+  `halfLifeDays`, smoothed by `priorStrength` toward `priorRate`. Attribution
+  uses it. The on-device order does not.
+- **Ranking signal**: click and Enter interactions only. A view impression is
+  recorded for attribution and telemetry and never changes a widget's rank or
+  position. Space, `dblclick`, `submit` and `change` are recorded as
+  interactions but do not change rank.
+- **Ranking score**: decayed click and Enter `interactions`, smoothed by
+  `priorStrength` and `priorRate`, decayed by `halfLifeDays` from the last
+  click or Enter (`lastInteractionAt`).
 - **Examination probability** `e(p)`: estimated share of users who look at
   position `p`, from pooled CTR by position (position-based model).
 - **Corrected CTR**: `sum(interactions) / sum(impressions_at_p × e(p))`.
@@ -204,8 +212,13 @@ For each slot, in this order:
 2. **Holdout**. If the user hashes into the holdout, stop: declared order.
 3. **Pinned**. `alwaysShow` widgets take the front, in declared order.
 4. **Locked**. `neverPersonalize` widgets keep their declared index.
-5. **Score**. Engaged widgets (`impressions ≥ minImpressions`) use the decayed
-   rate; cold widgets use the declared-order prior. Sort descending.
+5. **Score**. Engaged widgets (at least one click or Enter interaction) use the
+   decayed ranking score; widgets with no click or Enter use the declared-order
+   prior. Sort descending. View impressions are not an input, so recording an
+   impression never changes the order, including after a reload. The order is
+   resolved from a separate engagement snapshot (`foggle:ranking-stats:v1`)
+   that only click and Enter interactions update. `ranking.minImpressions` is
+   accepted but ignored by ranking.
 6. **Exploration**. With probability `explorationRate`, deterministically move
    one widget up one place.
 7. **Exposure**. Under-exposed widgets jump to the front of the personalisable

@@ -44,7 +44,11 @@ export interface RankingConfig {
   priorRate?: number
   /** Probability of one exploratory move per week (0..1). */
   explorationRate?: number
-  /** Impressions required before personalising a widget. */
+  /**
+   * Deprecated for ranking and ignored by it: a widget ranks once it has one
+   * click or Enter interaction, and view impressions never move rank.
+   * Attribution keeps its own minImpressions threshold.
+   */
   minImpressions?: number
   /** Max positional change per widget per week. */
   maxMovePerWeek?: number
@@ -85,6 +89,8 @@ export interface WidgetStats {
   /** Impressions/interactions keyed by rendered position, for bias correction. */
   positions?: Record<number, { impressions: number; interactions: number }>
   lastSeenAt?: number
+  /** Time of the last click or Enter interaction; drives ranking decay. */
+  lastInteractionAt?: number
   /** Sessions since this widget was last shown; drives exposureFloor. */
   sessionsSinceShown?: number
 }

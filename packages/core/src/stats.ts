@@ -49,8 +49,38 @@ export function applyInteraction(
       dwellMs: current.dwellMs + (opts.dwellMs ?? 0),
       positions,
       lastSeenAt: opts.now ?? current.lastSeenAt,
+      lastInteractionAt: opts.now ?? current.lastInteractionAt,
     },
   }
+}
+
+/** True for the engagement types that may change rank: click, or Enter on a non-native target. */
+export function isRankingEngagement(type: string, key?: unknown): boolean {
+  if (type === 'click') return true
+  if (type !== 'keydown') return false
+  return key === 'Enter'
+}
+
+/**
+ * Engagement stats the order is resolved from, taken once from stored stats
+ * when no ranking snapshot exists yet. Only interaction counts and their
+ * timing are carried, so view impressions never move a widget.
+ * sessionsSinceShown is carried over for the exposure floor. Stats saved
+ * before lastInteractionAt existed fall back to lastSeenAt for decay.
+ */
+export function rankingStatsFrom(stats: StatsMap): StatsMap {
+  return Object.fromEntries(
+    Object.entries(stats).map(([id, s]) => [
+      id,
+      {
+        impressions: 0,
+        interactions: s.interactions,
+        dwellMs: 0,
+        lastInteractionAt: s.lastInteractionAt ?? (s.interactions > 0 ? s.lastSeenAt : undefined),
+        sessionsSinceShown: s.sessionsSinceShown,
+      },
+    ]),
+  )
 }
 
 /** Marks every widget not seen this session as one session further from exposure. */

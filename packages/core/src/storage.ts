@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   profile: 'foggle:profile:v1',
   stats: 'foggle:stats:v1',
   session: 'foggle:session:v1',
+  rankingStats: 'foggle:ranking-stats:v1',
 } as const
 
 export function memoryStorage(): FoggleStorage {

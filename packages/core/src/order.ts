@@ -195,8 +195,8 @@ function personalise(
 
   for (const w of free) {
     if (!reasons[w.id]) {
-      const impressions = input.stats?.[w.id]?.impressions ?? 0
-      reasons[w.id] = impressions >= ranking.minImpressions ? 'ranked' : 'cold-start'
+      const interactions = input.stats?.[w.id]?.interactions ?? 0
+      reasons[w.id] = interactions > 0 ? 'ranked' : 'cold-start'
     }
   }
 
