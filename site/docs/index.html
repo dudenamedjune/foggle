@@ -253,7 +253,7 @@
             <thead><tr><th>Field</th><th>Default</th><th>Notes</th></tr></thead>
             <tbody>
               <tr><td><code>ranking.halfLifeDays</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Usage decay half-life.</td></tr>
-              <tr><td><code>ranking.minImpressions</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Ignored by ranking. A widget ranks once it has a click or Enter interaction, and view impressions never change rank.</td></tr>
+              <tr><td><code>ranking.minImpressions</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Ignored by ranking. A widget ranks once it has a ranking engagement, and view impressions never change rank. A ranking engagement is a click, including the click a native button or link sends on Enter or Space, or Enter on a non-native control.</td></tr>
               <tr><td><code>ranking.maxMovePerWeek</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Position clamp relative to the saved order. Set <code>-1</code> to disable.</td></tr>
               <tr><td><code>ranking.explorationRate</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Probability of one exploratory move per week.</td></tr>
               <tr><td><code>guards.aboveFoldMaxBytes</code></td><td><code>120000</code></td><td>Eager byte budget per slot.</td></tr>
@@ -321,7 +321,7 @@
             </tbody>
           </table>
         </div>
-        <p>Engagement types (<code>click</code>, <code>dblclick</code>, <code>keydown</code>, <code>submit</code>, <code>change</code>) move stats. Only a <code>click</code>, or Enter on a non-native control, changes rank. Every other captured type is activity only and never reorders the feed. <code>autoTrack: false</code> disables capture; manual <code>recordInteraction(type?, meta?)</code> from <code>useFoggleWidget</code> keeps working.</p>
+        <p>Engagement types (<code>click</code>, <code>dblclick</code>, <code>keydown</code>, <code>submit</code>, <code>change</code>) move stats. Ranking counts accessible activations of a call to action: a <code>click</code>, including the <code>click</code> a native <code>&lt;button&gt;</code> or link sends on Enter or Space, and Enter on a non-native control. Space on a non-native control does not change rank. Every other captured type is activity only and never reorders the feed. <code>autoTrack: false</code> disables capture; manual <code>recordInteraction(type?, meta?)</code> from <code>useFoggleWidget</code> keeps working.</p>
         <div class="code-card">
           <div class="code-head"><span>full shape</span></div>
           <pre><code>&lt;<span class="tok-fn">FoggleProvider</span>

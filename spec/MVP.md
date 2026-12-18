@@ -63,15 +63,17 @@ plus, later, an optional `@foggle/react-router` package.
   (`foggle:stats:v1`) and is stored as an `interaction` event: `click`,
   `dblclick`, `keydown` (Enter or Space on a non-native target), `submit` and
   `change`. The widget audit and telemetry use recorded engagements.
-- **Ranking engagement**: the recorded engagements that may change rank: `click`,
+- **Ranking engagement**: the recorded engagements that may change rank. These
+  are the accessible activations of a call to action: a `click`, including the
+  `click` a native `<button>` or link sends when Enter or Space activates it,
   and `keydown` with Enter on a non-native target. Only these update the
   ranking snapshot (`foggle:ranking-stats:v1`) and `lastInteractionAt`.
-  Space, `dblclick`, `submit` and `change` are recorded engagements but not
-  ranking engagements. A view impression is recorded for the widget audit and
-  telemetry and is neither.
-- **Ranking score**: decayed click and Enter `interactions`, smoothed by
+  Space on a non-native target, `dblclick`, `submit` and `change` are recorded
+  engagements but not ranking engagements. A view impression is recorded for
+  the widget audit and telemetry and is neither.
+- **Ranking score**: decayed ranking-engagement `interactions`, smoothed by
   `priorStrength` and `priorRate`, decayed by `halfLifeDays` from the last
-  click or Enter (`lastInteractionAt`).
+  ranking engagement (`lastInteractionAt`).
 - **Examination probability** `e(p)`: estimated share of users who look at
   position `p`, from pooled CTR by position (position-based model).
 - **Corrected CTR**: `sum(interactions) / sum(impressions_at_p × e(p))`.
@@ -218,12 +220,12 @@ For each slot, in this order:
 2. **Holdout**. If the user hashes into the holdout, stop: declared order.
 3. **Pinned**. `alwaysShow` widgets take the front, in declared order.
 4. **Locked**. `neverPersonalize` widgets keep their declared index.
-5. **Score**. Engaged widgets (at least one click or Enter interaction) use the
-   decayed ranking score; widgets with no click or Enter use the declared-order
-   prior. Sort descending. View impressions are not an input, so recording an
-   impression never changes the order, including after a reload. The order is
-   resolved from a separate engagement snapshot (`foggle:ranking-stats:v1`)
-   that only click and Enter interactions update. `ranking.minImpressions` is
+5. **Score**. Widgets with at least one ranking engagement use the decayed
+   ranking score; widgets with none use the declared-order prior. Sort
+   descending. View impressions are not an input, so recording an impression
+   never changes the order, including after a reload. The order is resolved
+   from a separate engagement snapshot (`foggle:ranking-stats:v1`) that only
+   ranking engagements update. `ranking.minImpressions` is
    accepted but ignored by ranking.
 6. **Exploration**. With probability `explorationRate`, deterministically move
    one widget up one place.
@@ -465,9 +467,10 @@ carries the resolved shape (`{ events, detail, env, actions }`).
   `scroll`, `wheel`, `touchstart`, `touchmove`, `pointermove` and `mousemove`.
 - The native type is the `interactionType` for captured events. `click`,
   `dblclick`, `keydown`, `submit` and `change` count as recorded engagement
-  and move stats (`recordInteraction`). Of these, only `click`, and `keydown`
+  and move stats (`recordInteraction`). Of these, only `click`, including the
+  `click` a native `<button>` or link sends on Enter or Space, and `keydown`
   with Enter on a non-native target, are ranking engagements and can change
-  rank. Every other captured type is activity only (`recordActivity`),
+  rank. Space on a non-native target does not change rank. Every other captured type is activity only (`recordActivity`),
   recorded without a stats change.
 - `detail` attaches `meta: { source: 'auto', element, role?, action?, widgetName, component?, description? }`. `element` is the activation
   owner's lower-case tag, `role` its ARIA role when present, `action` comes from
