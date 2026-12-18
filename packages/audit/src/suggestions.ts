@@ -1,5 +1,5 @@
 import type { LoadMode } from '@foggle/core'
-import type { AttributionReport, WidgetReport } from './types.js'
+import type { AuditReport, WidgetReport } from './types.js'
 
 export type SuggestionKind = 'split' | 'defer' | 'lazy-load' | 'collect-data' | 'keep'
 export type SuggestionPriority = 'high' | 'medium' | 'low'
@@ -82,8 +82,12 @@ function lazySuggestion(
     case 'keep':
       detail = `Engaged widget, but ${formatBytes(bytes)} is large. Load it ${timingText} to protect the initial load.`
       break
-    default:
+    case 'defer':
       return null
+    default: {
+      const exhaustive: never = widget.verdict
+      throw new Error(`foggle: unexpected verdict "${String(exhaustive)}"`)
+    }
   }
 
   return {
@@ -99,12 +103,12 @@ function lazySuggestion(
 }
 
 /**
- * Turns an attribution report into ranked, explainable actions. Uses only the
+ * Turns a widget audit into ranked, explainable actions. Uses only the
  * report's byte allocation and usage joins; thresholds are explicit so the
  * dashboard does not invent hidden policy.
  */
 export function suggestWidgets(
-  report: AttributionReport,
+  report: AuditReport,
   options: SuggestionOptions = {},
 ): Suggestion[] {
   const opts: Required<SuggestionOptions> = {
@@ -171,10 +175,8 @@ export function suggestWidgets(
     }
 
     // A deferred verdict already carries its loading strategy; no duplicate action.
-    if (widget.verdict !== 'defer') {
-      const lazy = lazySuggestion(widget, opts)
-      if (lazy) out.push(lazy)
-    }
+    const lazy = widget.verdict === 'defer' ? null : lazySuggestion(widget, opts)
+    if (lazy) out.push(lazy)
   }
 
   const priorityRank: Record<SuggestionPriority, number> = { high: 0, medium: 1, low: 2 }

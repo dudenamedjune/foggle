@@ -5,6 +5,8 @@ import {
   applyImpression,
   applyInteraction,
   createEmitter,
+  ranksEngagement,
+  rankingStatsFrom,
   createSource,
   historySource,
   localStorageSafe,
@@ -73,6 +75,19 @@ function errorMessage(error: unknown): string {
   return typeof error === 'string' ? error : 'unknown error'
 }
 
+function seedRemoteStats(
+  sync: FoggleStatsSync,
+  userId: string,
+  savedStats: StatsMap | undefined,
+): void {
+  if (!savedStats) return
+  try {
+    void Promise.resolve(sync.saveStats(userId, savedStats)).catch(() => undefined)
+  } catch {
+    // A failed seed leaves sync ready for the next local change.
+  }
+}
+
 export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const {
     config,
@@ -113,6 +128,9 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   // Stats start empty so server and first client render agree. Persisted stats
   // load after mount and may reorder; reserve space in the layout for that.
   const [stats, setStats] = useState<StatsMap>({})
+  // Engagement stats the order is resolved from. Only click and Enter
+  // interactions update them, so view impressions never change the order.
+  const [rankingStats, setRankingStats] = useState<StatsMap>({})
   const [previousOrder, setPreviousOrder] = useState<Record<string, string[]> | undefined>(undefined)
   const [hydrated, setHydrated] = useState(false)
   const syncReady = useRef(false)
@@ -124,6 +142,9 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     let alive = true
     const savedStats = store.get<StatsMap>(STORAGE_KEYS.stats)
     if (savedStats) setStats(savedStats)
+    const savedRankingStats = store.get<StatsMap>(STORAGE_KEYS.rankingStats)
+    const loadedRankingStats = savedRankingStats ?? (savedStats ? rankingStatsFrom(savedStats) : undefined)
+    if (loadedRankingStats) setRankingStats(loadedRankingStats)
     const savedProfile = store.get<Profile>(STORAGE_KEYS.profile)
     if (savedProfile?.order) setPreviousOrder(savedProfile.order)
 
@@ -136,21 +157,18 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       .then(() => sync.loadStats(userId))
       .then((remote) => {
         if (!alive) return
-        if (remote) {
-          // The synced snapshot is authoritative across devices.
-          setStats(remote)
-          store.set(STORAGE_KEYS.stats, remote)
+        if (!remote) {
           syncReady.current = true
-        } else {
-          syncReady.current = true
-          if (savedStats) {
-            try {
-              void Promise.resolve(sync.saveStats(userId, savedStats)).catch(() => undefined)
-            } catch {
-              // A failed seed leaves sync ready for the next local change.
-            }
-          }
+          seedRemoteStats(sync, userId, savedStats)
+          return
         }
+        // The synced snapshot is authoritative across devices.
+        setStats(remote)
+        store.set(STORAGE_KEYS.stats, remote)
+        // Synced stats mix every engagement type, so they seed ranking only
+        // when this device has no click/Enter snapshot yet.
+        if (!savedRankingStats) setRankingStats(rankingStatsFrom(remote))
+        syncReady.current = true
       })
       .catch(() => {
         if (alive) syncReady.current = true
@@ -160,6 +178,12 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       alive = false
     }
   }, [store, userId])
+
+  // Persist the engagement stats used for ranking once hydration has settled.
+  useEffect(() => {
+    if (!hydrated) return
+    store.set(STORAGE_KEYS.rankingStats, rankingStats)
+  }, [hydrated, rankingStats, store])
 
   // Persist local stats and mirror them to statsSync once hydration and the
   // initial remote load have settled.
@@ -176,8 +200,9 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   }, [hydrated, stats, store, userId])
 
   const resolved = useMemo(
-    () => profile ?? resolveProfile(config, { userId, stats, previousOrder, now: nowFn() }),
-    [profile, config, userId, stats, previousOrder, nowFn],
+    () =>
+      profile ?? resolveProfile(config, { userId, stats: rankingStats, previousOrder, now: nowFn() }),
+    [profile, config, userId, rankingStats, previousOrder, nowFn],
   )
 
   useEffect(() => {
@@ -281,8 +306,9 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     [config, emitter, nowFn, resolved, route, session, userId],
   )
 
-  // One emit path for interactions. Engagement types also move stats and rank;
-  // captured stream events (pointerdown, focusin, ...) are activity only.
+  // One emit path for interactions. Engagement types also move stats; only
+  // click and Enter also move the engagement stats that decide rank. Captured
+  // stream events (pointerdown, focusin, ...) are activity only.
   const emitInteraction = useCallback(
     (
       id: string,
@@ -292,7 +318,13 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       engage: boolean,
     ) => {
       const widget = config.widgets.find((w) => w.id === id)
-      if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn() }))
+      const ranks = ranksEngagement(engage, type, meta?.key)
+      if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn(), ranks }))
+      if (ranks) {
+        setRankingStats((current) =>
+          applyInteraction(current, id, { position, now: nowFn(), ranks: true }),
+        )
+      }
       emitter.emit({
         kind: 'interaction',
         widget: id,

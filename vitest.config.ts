@@ -7,13 +7,13 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@foggle\/core$/, replacement: alias('./packages/core/src/index.ts') },
-      { find: /^@foggle\/attribution$/, replacement: alias('./packages/attribution/src/index.ts') },
+      { find: /^@foggle\/audit$/, replacement: alias('./packages/audit/src/index.ts') },
       { find: /^foggle$/, replacement: alias('./packages/react/src/index.ts') },
     ],
   },
   esbuild: { jsx: 'automatic' },
   test: {
-    include: ['packages/*/test/**/*.test.{ts,tsx}'],
+    include: ['packages/*/test/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     environment: 'node',
   },
 })

@@ -8,11 +8,11 @@ foggle is two pieces that share one data contract.
 
 **1. A React runtime.** `<FoggleSlot>` renders widgets in a per-user order and load mode, inside fixed guards, and records impressions and interactions. `<FoggleProvider>` is optional: without it, a slot renders its component as-is, so you can adopt slots one at a time. It works with React Router, any other router, or none, because the History API is the default location source.
 
-**2. An attribution report.** `foggle-report` from `@foggle/attribution` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
+**2. A widget audit.** `foggle-report` from `@foggle/audit` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
 
 ## Why
 
-Widgets ship eagerly and grow. Personalisation can quietly reorder or hide things, and a report that stops at "this widget is heavy" rarely ships a fix.
+Widgets ship eagerly and grow. Personalisation can reorder or hide things without anyone noticing, and a report that stops at "this widget is heavy" rarely ships a fix.
 
 foggle takes a position on each:
 
@@ -53,7 +53,7 @@ import { beaconSink } from '@foggle/core'
 
 `statsSync` is an optional seam for a stats store. `loadWidget` resolves remote widgets by id; profiles carry ids, never URLs.
 
-`autoTrack` controls automatic interaction capture for slot content. It records clicks by default. Pass an object for more: `autoTrack={{ keyboard: true, events: ['submit', 'change'], detail: true, env: true, actions: { '.wallet-transfer': 'wallet.transfer.open' } }}` records Enter/Space on non-native controls plus any named native event types, and merges into the event's `meta` a widget descriptor (`widgetName`, `component`, `description`), an element descriptor (`source`, `element`, `role`, matched `action`) and coarse environment data (`userAgent`, `platform`, `language`, `viewport`, `url` without query or hash). Pass `false` to disable it. It never captures text content, input values or query strings, and manual `recordInteraction(type?, meta?)` from `useFoggleWidget` keeps working either way. Captured types that count as engagement (`click`, `dblclick`, `keydown`, `submit`, `change`) move stats and rank; every other type is recorded as activity only.
+`autoTrack` controls automatic interaction capture for slot content. It records clicks by default. Pass an object for more: `autoTrack={{ keyboard: true, events: ['submit', 'change'], detail: true, env: true, actions: { '.wallet-transfer': 'wallet.transfer.open' } }}` records Enter/Space on non-native controls plus any named native event types, and merges into the event's `meta` a widget descriptor (`widgetName`, `component`, `description`), an element descriptor (`source`, `element`, `role`, matched `action`) and coarse environment data (`userAgent`, `platform`, `language`, `viewport`, `url` without query or hash). Pass `false` to disable it. It never captures text content, input values or query strings, and manual `recordInteraction(type?, meta?)` from `useFoggleWidget` keeps working either way. Captured types that count as engagement (`click`, `dblclick`, `keydown`, `submit`, `change`) move stats; every other type is recorded as activity only. Ranking counts accessible activations of a call to action: a click, including the click a native button or link sends when Enter or Space activates it, and Enter on a non-native control. Space on a non-native control does not change rank. View impressions are recorded and never change rank.
 
 ## Try it
 
@@ -80,7 +80,7 @@ Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`
 
 - `packages/core`: zero-dependency ordering, guards, stats, events, vitals, sinks and location sources.
 - `packages/react`: `FoggleProvider`, `FoggleSlot`, hooks and the vitals observer. This is the `foggle` package.
-- `packages/attribution`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
+- `packages/audit`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
 - `demo/`: Northstar consumer-finance widget app, shared with the Studio.
 - `dashboard/`: live foggle Studio, recomputing the report from a real metafile and browser events.
 - `site/`: landing page.

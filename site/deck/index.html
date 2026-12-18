@@ -156,7 +156,7 @@
 <!-- 1 -->
 <section class="slide" data-title="Title">
   <div class="brandrow"><span class="brandmark">f</span><h1>foggle</h1></div>
-  <p class="sub" style="font-size: clamp(18px, 2.2vw, 34px); color: var(--ink);">Personalise the feed. Prove which widgets earn their bytes.</p>
+  <p class="sub" style="font-size: clamp(18px, 2.2vw, 34px); color: var(--ink);">Personalise the feed. Show which widgets get used.</p>
   <p class="sub">A React runtime that orders widgets per user inside fixed guards, and a report that turns bundle bytes and real usage into a verdict per widget.</p>
   <div class="cta-row">
     <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open the live Studio</a>
@@ -215,7 +215,7 @@
   <div class="chips">
     <span class="chip"><b>foggle</b> React runtime</span>
     <span class="chip"><b>@foggle/core</b> ordering, guards, events</span>
-    <span class="chip"><b>@foggle/attribution</b> report CLI</span>
+    <span class="chip"><b>@foggle/audit</b> report CLI</span>
   </div>
   <div class="pipe">
     <span>declared</span><i>→</i><span>holdout</span><i>→</i><span>pinned</span><i>→</i><span>locked</span><i>→</i><span>decayed score</span><i>→</i><span>exploration</span><i>→</i><span>exposure floor</span><i>→</i><span>rank bounds</span><i>→</i><span>stability</span><i>→</i><span>byte · concurrency</span><i>→</i><span class="end">assertProfile ✓</span>
@@ -329,7 +329,7 @@
   <ul class="lines">
     <li>Low engagement is a point estimate, not a confidence bound.</li>
     <li>MIT licensed; the packages are not on npm yet.</li>
-    <li class="dim">Stats stay device-local unless the statsSync seam is wired. Attribution sees only the metafile it is given.</li>
+    <li class="dim">Stats stay device-local unless the statsSync seam is wired. The widget audit sees only the metafile it is given.</li>
   </ul>
   <div class="foot"><span class="left">foggle</span></div>
   <aside class="notes"><b>Say:</b> lead with limits before the room finds them; it raises credibility rather than lowering it.</aside>
