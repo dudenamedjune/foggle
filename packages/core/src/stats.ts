@@ -33,7 +33,7 @@ export function applyImpression(
 export function applyInteraction(
   stats: StatsMap,
   id: string,
-  opts: { position?: number; dwellMs?: number; now?: number } = {},
+  opts: { position?: number; dwellMs?: number; now?: number; ranks?: boolean } = {},
 ): StatsMap {
   const current = statsFor(stats, id)
   const positions = { ...(current.positions ?? {}) }
@@ -49,7 +49,9 @@ export function applyInteraction(
       dwellMs: current.dwellMs + (opts.dwellMs ?? 0),
       positions,
       lastSeenAt: opts.now ?? current.lastSeenAt,
-      lastInteractionAt: opts.now ?? current.lastInteractionAt,
+      // Only click or Enter refresh the ranking timestamp, so a later Space,
+      // submit, change or dblclick cannot make an old click look fresh.
+      lastInteractionAt: opts.ranks ? (opts.now ?? current.lastInteractionAt) : current.lastInteractionAt,
     },
   }
 }
