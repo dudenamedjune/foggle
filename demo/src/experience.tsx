@@ -388,7 +388,7 @@ const EventRow = memo(function EventRow({ event }: { event: FoggleEvent }) {
 
 function ModeSegmented({ controller }: { controller: DemoController }) {
   return (
-    <div className="segmented" role="group" aria-label="Rendering mode">
+    <div className="segmented" role="group" aria-labelledby="demo-mode-label">
       {MODES.map((item) => {
         const active = controller.mode === item.id
         return (

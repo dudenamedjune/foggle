@@ -1,5 +1,7 @@
 import type { RankingConfig, StatsMap, WidgetConfig, WidgetStats } from './types.js'
 
+const MIN_PRIOR_STRENGTH = 0.001
+
 export const RANKING_DEFAULTS = {
   halfLifeDays: 14,
   priorStrength: 20,
@@ -43,7 +45,9 @@ export function decayedInteractions(
   const { halfLifeDays, priorStrength, priorRate } = { ...RANKING_DEFAULTS, ...config }
   const ageDays = stats.lastInteractionAt ? Math.max(0, now - stats.lastInteractionAt) / 86_400_000 : 0
   const decay = Math.pow(0.5, ageDays / Math.max(halfLifeDays, 0.001))
-  return (stats.interactions * decay + priorStrength * priorRate) / priorStrength
+  // A priorStrength of 0 would divide by zero; keep at least a tiny prior.
+  const strength = Math.max(priorStrength, MIN_PRIOR_STRENGTH)
+  return (stats.interactions * decay + strength * priorRate) / strength
 }
 
 /**
