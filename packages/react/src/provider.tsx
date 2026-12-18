@@ -312,9 +312,11 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     ) => {
       const widget = config.widgets.find((w) => w.id === id)
       const ranks = engage && isRankingEngagement(type, meta?.key)
-      if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn() }))
+      if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn(), ranks }))
       if (ranks) {
-        setRankingStats((current) => applyInteraction(current, id, { position, now: nowFn() }))
+        setRankingStats((current) =>
+          applyInteraction(current, id, { position, now: nowFn(), ranks: true }),
+        )
       }
       emitter.emit({
         kind: 'interaction',

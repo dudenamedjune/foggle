@@ -89,7 +89,11 @@ export interface WidgetStats {
   /** Impressions/interactions keyed by rendered position, for bias correction. */
   positions?: Record<number, { impressions: number; interactions: number }>
   lastSeenAt?: number
-  /** Time of the last click or Enter interaction; drives ranking decay. */
+  /**
+   * Time of the last ranking engagement (click or Enter); drives ranking
+   * decay. Recorded engagements that do not rank (Space, submit, change,
+   * dblclick) leave it unchanged.
+   */
   lastInteractionAt?: number
   /** Sessions since this widget was last shown; drives exposureFloor. */
   sessionsSinceShown?: number
