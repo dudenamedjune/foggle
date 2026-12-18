@@ -30,7 +30,7 @@ function events(): FoggleEvent[] {
   return list
 }
 
-describe('attribution', () => {
+describe('widget audit', () => {
   it('attributes bytes through the import closure', () => {
     const report = analyze({ metafile, widgets, minBytes: 1000 })
     expect(report.totals).toEqual({

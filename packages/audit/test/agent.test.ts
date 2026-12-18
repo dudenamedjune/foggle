@@ -178,7 +178,7 @@ describe('agent brief', () => {
   it('handles an empty report with a short no-suggestions brief', () => {
     const report = analyze({ metafile: { inputs: {}, outputs: {} }, widgets: [], now: 0 })
     const brief = renderAgentBrief(report, suggestWidgets(report), { generatedAt: 0 })
-    expect(brief).toContain('# foggle agent brief for attribution report')
+    expect(brief).toContain('# foggle agent brief for widget audit')
     expect(brief).toContain('## No suggestions')
     expect(brief).not.toContain('## Do now')
     expect(brief).not.toContain('## Rules for the agent')

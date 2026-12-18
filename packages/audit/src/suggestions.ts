@@ -1,5 +1,5 @@
 import type { LoadMode } from '@foggle/core'
-import type { AttributionReport, WidgetReport } from './types.js'
+import type { AuditReport, WidgetReport } from './types.js'
 
 export type SuggestionKind = 'split' | 'defer' | 'lazy-load' | 'collect-data' | 'keep'
 export type SuggestionPriority = 'high' | 'medium' | 'low'
@@ -99,12 +99,12 @@ function lazySuggestion(
 }
 
 /**
- * Turns an attribution report into ranked, explainable actions. Uses only the
+ * Turns a widget audit into ranked, explainable actions. Uses only the
  * report's byte allocation and usage joins; thresholds are explicit so the
  * dashboard does not invent hidden policy.
  */
 export function suggestWidgets(
-  report: AttributionReport,
+  report: AuditReport,
   options: SuggestionOptions = {},
 ): Suggestion[] {
   const opts: Required<SuggestionOptions> = {

@@ -2,7 +2,7 @@ import { correctedRates } from '@foggle/core'
 import type { FoggleEvent, PositionSample } from '@foggle/core'
 import { matchAny } from './match.js'
 import type {
-  AttributionReport,
+  AuditReport,
   EsbuildMetafile,
   Verdict,
   WidgetMapping,
@@ -179,7 +179,7 @@ function verdictFor(
   return { verdict: 'keep', reasons }
 }
 
-export function analyze(options: AnalyzeOptions): AttributionReport {
+export function analyze(options: AnalyzeOptions): AuditReport {
   const {
     metafile,
     widgets,

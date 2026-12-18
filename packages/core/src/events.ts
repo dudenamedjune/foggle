@@ -35,7 +35,7 @@ export interface EmitterOptions {
   now?: () => number
   random?: () => number
   maxBatch?: number
-  /** Attached to every event so beacons join the attribution report for this build. */
+  /** Attached to every event so beacons join the widget audit for this build. */
   buildId?: string
   /**
    * Consent gate. When false, events are neither buffered nor sent; anything

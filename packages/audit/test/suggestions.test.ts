@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { suggestWidgets } from '../src/suggestions.js'
-import type { AttributionReport, WidgetReport } from '../src/types.js'
+import type { AuditReport, WidgetReport } from '../src/types.js'
 
 function widget(
   overrides: Partial<WidgetReport> & {
@@ -23,7 +23,7 @@ function widget(
   }
 }
 
-function report(widgets: WidgetReport[], overrides: Partial<AttributionReport> = {}): AttributionReport {
+function report(widgets: WidgetReport[], overrides: Partial<AuditReport> = {}): AuditReport {
   const outputBytes = widgets.reduce((n, w) => n + w.allocatedBytes, 0)
   return {
     v: 1,
