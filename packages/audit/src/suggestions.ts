@@ -82,8 +82,12 @@ function lazySuggestion(
     case 'keep':
       detail = `Engaged widget, but ${formatBytes(bytes)} is large. Load it ${timingText} to protect the initial load.`
       break
-    default:
+    case 'defer':
       return null
+    default: {
+      const exhaustive: never = widget.verdict
+      throw new Error(`foggle: unexpected verdict "${String(exhaustive)}"`)
+    }
   }
 
   return {
