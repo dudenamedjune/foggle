@@ -237,6 +237,27 @@ const slotFallback = (
 )
 
 /* ------------------------------------------------------------------ */
+/* Mode nav (top of the demo, above the content it controls)           */
+/* ------------------------------------------------------------------ */
+
+function ModeNav() {
+  const controller = useDemoController()
+  return (
+    <section className="demo-mode-nav" aria-label="Demo mode">
+      <div className="demo-mode-nav-row">
+        <p className="demo-mode-nav-label" id="demo-mode-label">
+          Mode
+        </p>
+        <ModeSegmented controller={controller} />
+      </div>
+      <p className="demo-mode-nav-hint" aria-live="polite">
+        {MODE_HINTS[controller.mode]}
+      </p>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Controller subscription                                             */
 /* ------------------------------------------------------------------ */
 
@@ -493,12 +514,6 @@ function RuntimeInspector() {
       </section>
 
       <section className="inspector-section">
-        <p className="inspector-label">Mode</p>
-        <ModeSegmented controller={controller} />
-        <p className="inspector-hint">{MODE_HINTS[controller.mode]}</p>
-      </section>
-
-      <section className="inspector-section">
         <SwitchRow
           title="Collect events"
           sub="Consent gate for impressions, clicks, loads and vitals"
@@ -597,11 +612,9 @@ function PlainInspector() {
       </section>
 
       <section className="inspector-section">
-        <p className="inspector-label">Mode</p>
-        <ModeSegmented controller={controller} />
         <p className="inspector-hint">
-          Switch to Personalized or Holdout to mount the provider again. Events collected in
-          those modes stay in the list below until you reset.
+          Switch to Personalized or Holdout with the mode switcher at the top to mount the
+          provider again. Events collected in those modes stay in the list below until you reset.
         </p>
         <div className="inspector-actions">
           <Button variant="quiet" className="is-danger" onClick={controller.reset}>
@@ -695,6 +708,7 @@ const DemoSurface = memo(function DemoSurface({
   if (mode === 'plain') {
     return (
       <div className="demo-surface">
+        <ModeNav />
         {hero}
         <SummaryStrip />
         <div className={workspaceClass}>
@@ -711,6 +725,7 @@ const DemoSurface = memo(function DemoSurface({
 
   return (
     <div className="demo-surface">
+      <ModeNav />
       {hero}
       <FoggleProvider
         key={`${sessionKey}-${mode}-${consentEpoch}`}
