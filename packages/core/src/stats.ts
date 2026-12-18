@@ -64,6 +64,21 @@ export function isRankingEngagement(type: string, key?: unknown): boolean {
 }
 
 /**
+ * The provider's ranking decision for one captured event. Only recorded
+ * engagements (engage) of a ranking type update the ranking snapshot:
+ * click, or Enter on a non-native target. Activity events, Space, submit,
+ * change and dblclick never do.
+ */
+export function ranksEngagement(
+  engage: boolean,
+  type: string,
+  key?: unknown,
+): boolean {
+  if (!engage) return false
+  return isRankingEngagement(type, key)
+}
+
+/**
  * Engagement stats the order is resolved from, taken once from stored stats
  * when no ranking snapshot exists yet. Only interaction counts and their
  * timing are carried, so view impressions never move a widget.
