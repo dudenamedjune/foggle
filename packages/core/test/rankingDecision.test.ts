@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { decayedInteractions } from '../src/ranking.js'
 import { ranksEngagement } from '../src/stats.js'
+
+const NOW = 1_700_000_000_000
 
 describe('ranking engagement decision', () => {
   it('ranks a recorded click', () => {
@@ -22,5 +25,16 @@ describe('ranking engagement decision', () => {
     expect(ranksEngagement(false, 'click')).toBe(false)
     expect(ranksEngagement(false, 'keydown', 'Enter')).toBe(false)
     expect(ranksEngagement(false, 'pointerdown')).toBe(false)
+  })
+})
+
+describe('priorStrength clamp', () => {
+  it('returns a finite score when priorStrength is 0', () => {
+    const score = decayedInteractions(
+      { impressions: 0, interactions: 3, dwellMs: 0, lastInteractionAt: NOW },
+      NOW,
+      { priorStrength: 0 },
+    )
+    expect(Number.isFinite(score)).toBe(true)
   })
 })
