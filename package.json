@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -b",
     "lint": "node scripts/check-rules.mjs",
-    "typecheck": "tsc -b --pretty false && tsc --noEmit -p dashboard/tsconfig.json && node scripts/check-rules.mjs",
+    "typecheck": "tsc -b --pretty false && tsc --noEmit -p dashboard/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "report": "node packages/audit/dist/cli.js",

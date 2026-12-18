@@ -9,7 +9,11 @@ const SOURCE_ROOTS = [
   'packages/audit/src',
   'demo/src',
   'dashboard/src',
+  'scripts',
 ]
+
+const SOURCE_EXTENSIONS = /\.(?:ts|tsx|mjs)$/
+const EXCLUDED_FILES = /(?:\.d\.(?:ts|mts)|\.test\.(?:ts|tsx|mjs))$/
 
 const ASSIGN_OPS = new Set([
   ts.SyntaxKind.EqualsToken,
@@ -23,173 +27,320 @@ const ASSIGN_OPS = new Set([
   ts.SyntaxKind.QuestionQuestionEqualsToken,
 ])
 
-const SUPPRESSION_RE = /(?:\beslint-disable\b|\bbiome-ignore\b|@ts-ignore\b|@ts-expect-error\b|@ts-nocheck\b)/g
+const MUTATING_METHODS = new Set([
+  'push',
+  'pop',
+  'shift',
+  'unshift',
+  'splice',
+  'sort',
+  'reverse',
+  'fill',
+  'copyWithin',
+])
+
+const COMMENT_KINDS = new Set([
+  ts.SyntaxKind.SingleLineCommentTrivia,
+  ts.SyntaxKind.MultiLineCommentTrivia,
+])
+
+const SUPPRESSION_DIRECTIVE = /^(?:eslint-disable(?:-next-line|-line)?|biome-ignore|@ts-ignore|@ts-expect-error|@ts-nocheck)\b/
+
+const TRANSPARENT_WRAPPERS = new Set([
+  ts.SyntaxKind.ParenthesizedExpression,
+  ts.SyntaxKind.NonNullExpression,
+  ts.SyntaxKind.AsExpression,
+  ts.SyntaxKind.TypeAssertionExpression,
+  ts.SyntaxKind.SatisfiesExpression,
+])
+
+const EMPTY_SCOPE = Object.freeze({ params: new Set(), aliases: new Map() })
+
+function isSourceFile(name) {
+  return SOURCE_EXTENSIONS.test(name) && !EXCLUDED_FILES.test(name)
+}
 
 function walkSourceFiles(dir) {
   if (!fs.existsSync(dir)) return []
-  const out = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      out.push(...walkSourceFiles(full))
-      continue
-    }
-    if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
-      out.push(full)
-    }
-  }
-  return out
+    if (entry.isDirectory()) return walkSourceFiles(full)
+    return isSourceFile(entry.name) ? [full] : []
+  })
 }
 
+function childrenOf(node, sf) {
+  return node.getChildren(sf)
+}
+
+/** Root identifier of an access chain such as `a.b[0]!`, or null. */
 function rootIdentifier(expr) {
-  let current = expr
-  while (
+  const current = unwrap(expr)
+  if (ts.isIdentifier(current)) return current.text
+  if (
     ts.isPropertyAccessExpression(current) ||
-    ts.isElementAccessExpression(current) ||
-    ts.isNonNullExpression(current) ||
-    ts.isParenthesizedExpression(current)
+    ts.isElementAccessExpression(current)
   ) {
-    current = current.expression
+    return rootIdentifier(current.expression)
   }
-  return ts.isIdentifier(current) ? current.text : null
+  return null
 }
 
-function collectParamNames(fnNode, inherited) {
-  const next = new Set(inherited)
-  for (const param of fnNode.parameters) {
-    if (ts.isIdentifier(param.name)) next.add(param.name.text)
-  }
-  return next
+function unwrap(expr) {
+  if (TRANSPARENT_WRAPPERS.has(expr.kind)) return unwrap(expr.expression)
+  return expr
+}
+
+function bindingNames(name) {
+  if (ts.isIdentifier(name)) return [name.text]
+  if (!ts.isObjectBindingPattern(name) && !ts.isArrayBindingPattern(name)) return []
+  return name.elements.flatMap((element) =>
+    ts.isBindingElement(element) ? bindingNames(element.name) : [],
+  )
+}
+
+function enterFunction(fnNode, scope) {
+  const names = fnNode.parameters.flatMap((param) => bindingNames(param.name))
+  return { params: new Set([...scope.params, ...names]), aliases: new Map() }
+}
+
+/** Parameter a name refers to: itself when it is a parameter, else its alias target. */
+function parameterFor(name, scope) {
+  if (name === null) return null
+  if (scope.params.has(name)) return name
+  return scope.aliases.get(name) ?? null
+}
+
+function aliasTarget(node, scope) {
+  if (!ts.isVariableDeclaration(node) || !ts.isIdentifier(node.name) || !node.initializer) return null
+  const target = parameterFor(rootIdentifier(node.initializer), scope)
+  return target === null ? null : { alias: node.name.text, target }
+}
+
+function withAliases(node, scope, sf) {
+  const own = aliasTarget(node, scope)
+  const declared = own === null ? [] : [[own.alias, own.target]]
+  const inner = childrenOf(node, sf).flatMap((child) => collectAliases(child, scope, sf))
+  return [...declared, ...inner]
+}
+
+function collectAliases(node, scope, sf) {
+  if (ts.isFunctionLike(node) || isNestedScope(node)) return []
+  return withAliases(node, scope, sf)
+}
+
+/** Scope after a statement runs: aliases declared by it stay visible to later siblings. */
+function scopeAfter(statement, scope, sf) {
+  const added = collectAliases(statement, scope, sf)
+  if (added.length === 0) return scope
+  return { params: scope.params, aliases: new Map([...scope.aliases, ...added]) }
+}
+
+function isNestedScope(node) {
+  return ts.isBlock(node) || ts.isCaseClause(node) || ts.isDefaultClause(node)
+}
+
+function isStatementList(node) {
+  return ts.isSourceFile(node) || ts.isBlock(node) || ts.isSyntaxList(node) || ts.isModuleBlock(node) || ts.isCaseOrDefaultClause(node)
+}
+
+function scanTokens(scanner) {
+  const token = scanner.scan()
+  if (token === ts.SyntaxKind.EndOfFileToken) return []
+  return [{ kind: token, text: scanner.getTokenText(), pos: scanner.getTokenPos() }, ...scanTokens(scanner)]
+}
+
+function directiveInCommentLine(line) {
+  const body = line.replace(/^[\s*/]+/, '')
+  const match = SUPPRESSION_DIRECTIVE.exec(body)
+  return match === null ? [] : [match[0]]
+}
+
+function commentDirectives(comment) {
+  return comment.text.split('\n').flatMap((line, index) =>
+    directiveInCommentLine(line).map((directive) => ({ pos: comment.pos, lineOffset: index, directive })),
+  )
 }
 
 function checkSuppressions(filePath, sf, text) {
-  const violations = []
-  const re = new RegExp(SUPPRESSION_RE.source, 'g')
-  let match = re.exec(text)
-  while (match !== null) {
-    const line = sf.getLineAndCharacterOfPosition(match.index).line + 1
-    violations.push({
-      file: filePath,
-      line,
-      rule: 'no-lint-suppression',
-      message: `Avoid "${match[0]}". Fix the underlying issue instead of suppressing checks.`,
-    })
-    match = re.exec(text)
+  const variant = filePath.endsWith('.tsx') || filePath.endsWith('.jsx')
+    ? ts.LanguageVariant.JSX
+    : ts.LanguageVariant.Standard
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, variant, text)
+  const comments = scanTokens(scanner).filter((token) => COMMENT_KINDS.has(token.kind))
+  return comments.flatMap(commentDirectives).map(({ pos, lineOffset, directive }) => ({
+    file: filePath,
+    line: sf.getLineAndCharacterOfPosition(pos).line + 1 + lineOffset,
+    rule: 'no-lint-suppression',
+    message: `Avoid "${directive}" in comments. Fix the underlying issue instead of suppressing checks.`,
+  }))
+}
+
+function extendsError(node) {
+  const heritage = node.heritageClauses ?? []
+  return heritage.some(
+    (clause) =>
+      clause.token === ts.SyntaxKind.ExtendsKeyword &&
+      clause.types.some((type) => ts.isIdentifier(type.expression) && type.expression.text === 'Error'),
+  )
+}
+
+function isNeverType(type) {
+  return type !== undefined && type.kind === ts.SyntaxKind.NeverKeyword
+}
+
+function isNeverCheck(node) {
+  if (ts.isVariableDeclaration(node) || ts.isParameter(node)) return isNeverType(node.type)
+  if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) {
+    return isNeverType(node.type)
   }
-  return violations
+  return false
+}
+
+function containsNeverCheck(node, sf) {
+  if (isNeverCheck(node)) return true
+  return childrenOf(node, sf).some((child) => containsNeverCheck(child, sf))
+}
+
+function switchHasNeverDefault(node, sf) {
+  const defaults = node.caseBlock.clauses.filter(ts.isDefaultClause)
+  return defaults.some((clause) => containsNeverCheck(clause, sf))
+}
+
+function mutatingCallTarget(node) {
+  if (!ts.isCallExpression(node)) return null
+  const callee = unwrap(node.expression)
+  if (!ts.isPropertyAccessExpression(callee)) return objectAssignTarget(node, callee)
+  if (MUTATING_METHODS.has(callee.name.text)) {
+    return { root: rootIdentifier(callee.expression), what: `.${callee.name.text}()` }
+  }
+  return objectAssignTarget(node, callee)
+}
+
+function objectAssignTarget(node, callee) {
+  if (!ts.isPropertyAccessExpression(callee)) return null
+  if (!ts.isIdentifier(callee.expression) || callee.expression.text !== 'Object') return null
+  if (callee.name.text !== 'assign' || node.arguments.length === 0) return null
+  return { root: rootIdentifier(node.arguments[0]), what: 'Object.assign()' }
+}
+
+function incrementTarget(node) {
+  const isIncrement =
+    (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
+    (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)
+  if (!isIncrement) return null
+  return { root: rootIdentifier(node.operand), what: '++/--' }
+}
+
+function assignmentTarget(node) {
+  if (!ts.isBinaryExpression(node) || !ASSIGN_OPS.has(node.operatorToken.kind)) return null
+  return { root: rootIdentifier(node.left), what: 'assignment' }
+}
+
+function paramMutations(node, scope) {
+  return [assignmentTarget(node), incrementTarget(node), mutatingCallTarget(node)]
+    .filter((candidate) => candidate !== null)
+    .map((candidate) => ({ ...candidate, param: parameterFor(candidate.root, scope) }))
+    .filter((candidate) => candidate.param !== null)
 }
 
 /**
- * Checks a single TypeScript/TSX source file against the repo's standing code rules.
+ * Checks a single TypeScript/TSX/JS source file against the repo's standing code rules.
  * Returns an array of { file, line, rule, message } violations.
  */
 export function checkSource(filePath, text) {
   const kind = filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   const sf = ts.createSourceFile(filePath, text, ts.ScriptTarget.Latest, true, kind)
-  const violations = [...checkSuppressions(filePath, sf, text)]
   const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+  const violation = (node, rule, message) => ({ file: filePath, line: lineOf(node), rule, message })
 
-  function visit(node, ifDepth, params) {
-    if (ts.isIfStatement(node)) {
-      if (ifDepth > 0) {
-        violations.push({
-          file: filePath,
-          line: lineOf(node),
-          rule: 'no-nested-if',
-          message: 'Nested if statement. Use early returns, guard clauses, or extract a helper.',
-        })
-      }
-      visit(node.expression, ifDepth, params)
-      visit(node.thenStatement, ifDepth + 1, params)
-      if (!node.elseStatement) return
-      const elseDepth = ts.isIfStatement(node.elseStatement) ? ifDepth : ifDepth + 1
-      visit(node.elseStatement, elseDepth, params)
-      return
-    }
-
-    const nextIfDepth = ts.isFunctionLike(node) ? 0 : ifDepth
-    const nextParams = ts.isFunctionLike(node) ? collectParamNames(node, params) : params
-
-    if (ts.isBinaryExpression(node) && ASSIGN_OPS.has(node.operatorToken.kind)) {
-      const root = rootIdentifier(node.left)
-      if (root && nextParams.has(root)) {
-        violations.push({
-          file: filePath,
-          line: lineOf(node),
-          rule: 'no-param-mutation',
-          message: `Parameter "${root}" is mutated. Return a new value instead of mutating arguments.`,
-        })
-      }
-    }
-
-    if (ts.isDeleteExpression(node)) {
-      violations.push({
-        file: filePath,
-        line: lineOf(node),
-        rule: 'no-delete-operator',
-        message: 'Avoid the delete operator. Construct a new object without the omitted key.',
-      })
-    }
-
-    if (node.kind === ts.SyntaxKind.AnyKeyword) {
-      violations.push({
-        file: filePath,
-        line: lineOf(node),
-        rule: 'no-explicit-any',
-        message: 'Avoid explicit any. Use unknown with narrowing or a concrete type.',
-      })
-    }
-
-    if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) {
-      violations.push({
-        file: filePath,
-        line: lineOf(node),
-        rule: 'no-classes',
-        message: 'Prefer pure functions and plain objects over classes.',
-      })
-    }
-
-    if (ts.isSwitchStatement(node)) {
-      const hasDefault = node.caseBlock.clauses.some(ts.isDefaultClause)
-      if (!hasDefault) {
-        violations.push({
-          file: filePath,
-          line: lineOf(node),
-          rule: 'exhaustive-switch',
-          message: 'Switch statement is missing a default clause (use a never exhaustiveness check).',
-        })
-      }
-    }
-
-    ts.forEachChild(node, (child) => visit(child, nextIfDepth, nextParams))
+  function nestedIfViolation(node, ifDepth) {
+    if (!ts.isIfStatement(node) || ifDepth === 0) return []
+    return [violation(node, 'no-nested-if', 'Nested if statement. Use early returns, guard clauses, or extract a helper.')]
   }
 
-  visit(sf, 0, new Set())
-  return violations
+  function visitIf(node, ctx) {
+    const elseDepth = node.elseStatement && ts.isIfStatement(node.elseStatement)
+      ? ctx.ifDepth
+      : ctx.ifDepth + 1
+    const elseVisits = node.elseStatement
+      ? visit(node.elseStatement, { ...ctx, ifDepth: elseDepth })
+      : []
+    return [
+      ...nestedIfViolation(node, ctx.ifDepth),
+      ...visit(node.expression, ctx),
+      ...visit(node.thenStatement, { ...ctx, ifDepth: ctx.ifDepth + 1 }),
+      ...elseVisits,
+    ]
+  }
+
+  function nodeViolations(node, ctx) {
+    const paramHits = paramMutations(node, ctx.scope).map((hit) =>
+      violation(node, 'no-param-mutation', `Parameter "${hit.param}" is mutated (${hit.what}). Return a new value instead of mutating arguments.`),
+    )
+    const deleteHits = ts.isDeleteExpression(node)
+      ? [violation(node, 'no-delete-operator', 'Avoid the delete operator. Construct a new object without the omitted key.')]
+      : []
+    const anyHits = node.kind === ts.SyntaxKind.AnyKeyword
+      ? [violation(node, 'no-explicit-any', 'Avoid explicit any. Use unknown with narrowing or a concrete type.')]
+      : []
+    const isClass = ts.isClassDeclaration(node) || ts.isClassExpression(node)
+    const classHits = isClass && !extendsError(node)
+      ? [violation(node, 'no-classes', 'Prefer pure functions and plain objects over classes (classes extending Error are allowed).')]
+      : []
+    const switchHits = ts.isSwitchStatement(node) && !switchHasNeverDefault(node, sf)
+      ? [violation(node, 'exhaustive-switch', 'Switch default must contain a never check, e.g. `const exhaustive: never = value`.')]
+      : []
+    return [...paramHits, ...deleteHits, ...anyHits, ...classHits, ...switchHits]
+  }
+
+  function visitSequence(children, ctx) {
+    return children.reduce(
+      (acc, child) => ({
+        found: [...acc.found, ...visit(child, { ...ctx, scope: acc.scope })],
+        scope: scopeAfter(child, acc.scope, sf),
+      }),
+      { found: [], scope: ctx.scope },
+    ).found
+  }
+
+  function visit(node, ctx) {
+    if (ts.isIfStatement(node)) return visitIf(node, ctx)
+    const scope = ts.isFunctionLike(node) ? enterFunction(node, ctx.scope) : ctx.scope
+    const childCtx = {
+      ifDepth: ts.isFunctionLike(node) ? 0 : ctx.ifDepth,
+      scope,
+    }
+    const children = childrenOf(node, sf)
+    const childVisits = isStatementList(node)
+      ? visitSequence(children, childCtx)
+      : children.flatMap((child) => visit(child, childCtx))
+    return [...nodeViolations(node, childCtx), ...childVisits]
+  }
+
+  return [...checkSuppressions(filePath, sf, text), ...visit(sf, { ifDepth: 0, scope: EMPTY_SCOPE })]
 }
 
 export function checkRepo(repoRoot) {
   const files = SOURCE_ROOTS.flatMap((rel) => walkSourceFiles(path.join(repoRoot, rel))).sort()
-  const violations = []
-  for (const absPath of files) {
-    const relPath = path.relative(repoRoot, absPath)
-    const text = fs.readFileSync(absPath, 'utf8')
-    violations.push(...checkSource(relPath, text))
-  }
+  const violations = files.flatMap((absPath) =>
+    checkSource(path.relative(repoRoot, absPath), fs.readFileSync(absPath, 'utf8')),
+  )
   return { filesScanned: files.length, violations }
+}
+
+function report({ filesScanned, violations }) {
+  violations.forEach((v) => console.error(`${v.file}:${v.line} [${v.rule}] ${v.message}`))
+  if (violations.length === 0) {
+    console.log(`code rules: ${filesScanned} source files clean`)
+    return
+  }
+  console.error(`\n${violations.length} rule violation(s) across ${filesScanned} files.`)
+  process.exitCode = 1
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
 if (isMain) {
-  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  const { filesScanned, violations } = checkRepo(repoRoot)
-  if (violations.length > 0) {
-    for (const v of violations) {
-      console.error(`${v.file}:${v.line} [${v.rule}] ${v.message}`)
-    }
-    console.error(`\n${violations.length} rule violation(s) across ${filesScanned} files.`)
-    process.exit(1)
-  }
-  console.log(`code rules: ${filesScanned} source files clean`)
+  report(checkRepo(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')))
 }
