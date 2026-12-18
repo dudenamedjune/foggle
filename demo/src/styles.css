@@ -1564,28 +1564,32 @@ code {
 .demo-surface {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   color: var(--ink);
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.5;
 }
 
-/* Mode switcher sits first in the demo surface, framed as its own region. */
+/* Mode switcher: a frameless toolbar strip first in the demo surface, split from content by one hairline. */
 .demo-mode-nav {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--control-line);
-  border-radius: 14px;
-  background: var(--surface);
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 2px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .demo-mode-nav-row {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .demo-mode-nav-label {
@@ -1596,25 +1600,52 @@ code {
 }
 
 .demo-mode-nav .segmented {
-  flex: 1 1 auto;
-  max-width: 420px;
+  flex: none;
+  width: 336px;
+  max-width: 336px;
 }
 
 .demo-mode-nav-hint {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
   color: var(--muted);
+}
+
+/* Active segment reads by fill, weight and accent text, with no extra dark stroke. */
+.demo-mode-nav .segmented-button.is-active {
+  border-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--line);
+}
+
+@media (max-width: 720px) {
+  .demo-mode-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 0 0 8px;
+  }
+
+  .demo-mode-nav-row {
+    width: 100%;
+  }
+
+  .demo-mode-nav .segmented {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+  }
 }
 
 @media (max-width: 560px) {
   .demo-mode-nav-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .demo-mode-nav .segmented {
-    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
   }
 }
 
@@ -2635,7 +2666,7 @@ code {
 
 @media (max-width: 720px) {
   .demo-surface {
-    gap: 18px;
+    gap: 14px;
   }
 
   .demo-feed {
@@ -2771,5 +2802,38 @@ code {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* Mobile chrome polish: scroll cue on the nav strip and 44px touch targets. */
+@media (max-width: 960px) {
+  .ns-sidebar {
+    padding-right: 32px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent 100%);
+    scroll-padding-inline: 16px;
+  }
+
+  .ns-nav-item {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ns-topbar {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+
+  .ns-topbar-actions .ui-button {
+    min-height: 44px;
+  }
+
+  .ns-build-chip {
+    min-height: 28px;
+  }
+
+  .ns-main {
+    padding-top: 14px;
   }
 }
