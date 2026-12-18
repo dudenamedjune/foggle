@@ -8,7 +8,7 @@
     "typecheck": "tsc -b --pretty false && tsc --noEmit -p dashboard/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "report": "node packages/attribution/dist/cli.js",
+    "report": "node packages/audit/dist/cli.js",
     "fixture": "node scripts/build-fixture.mjs",
     "demo:build": "node demo/build.mjs",
     "demo": "node demo/build.mjs && node demo/serve.mjs",

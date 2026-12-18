@@ -20,7 +20,7 @@ export interface WidgetConfig {
   remote?: string
   /** When to fetch the remote. Defaults to "eager" for high criticality, else "visible". */
   loadMode?: LoadMode
-  /** Transferred bytes for this widget, from the attribution report. */
+  /** Transferred bytes for this widget, from the widget audit. */
   bytes?: number
   criticality?: 'low' | 'medium' | 'high'
   /** Bounds for personalisation. Positions are clamped into this range. */
@@ -47,7 +47,7 @@ export interface RankingConfig {
   /**
    * Deprecated for ranking and ignored by it: a widget ranks once it has one
    * click or Enter interaction, and view impressions never move rank.
-   * Attribution keeps its own minImpressions threshold.
+   * The widget audit keeps its own minImpressions threshold.
    */
   minImpressions?: number
   /** Max positional change per widget per week. */
@@ -128,7 +128,7 @@ export interface FoggleEvent {
   user?: string
   bucket?: 'treatment' | 'holdout'
   profile?: string
-  /** Build the event came from. Joins beacons to the attribution report. */
+  /** Build the event came from. Joins beacons to the widget audit. */
   buildId?: string
   /** 1 / probability the event was kept. Use to weight sampled events. */
   sampleRate?: number

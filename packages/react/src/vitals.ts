@@ -41,7 +41,7 @@ function widgetFor(target: unknown): string | undefined {
 
 /**
  * Observes Core Web Vitals in the browser and reports snapshots once the page
- * is hidden or unloaded. Attribution comes from the nearest
+ * is hidden or unloaded. The widget comes from the nearest
  * [data-foggle-widget] ancestor, which FoggleSlot sets.
  *
  * Returns a cleanup function. Safe to call where PerformanceObserver does not

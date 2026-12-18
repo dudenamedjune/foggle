@@ -1,16 +1,16 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { analyze, createAgentPlan, renderAgentBrief, suggestWidgets } from '@foggle/attribution'
+import { analyze, createAgentPlan, renderAgentBrief, suggestWidgets } from '@foggle/audit'
 import type {
-  AttributionReport,
+  AuditReport,
   EsbuildMetafile,
   Suggestion,
   SuggestionKind,
   Verdict,
   WidgetMapping,
   WidgetReport,
-} from '@foggle/attribution'
+} from '@foggle/audit'
 import type { FoggleEvent, FoggleEventKind } from '@foggle/core'
 import { WIDGET_LABELS } from '../../demo/src/config'
 import { DemoExperience } from '../../demo/src/experience'
@@ -155,7 +155,7 @@ const VIEW_META: Record<Tab, { label: string; title: string; subtitle: string }>
   suggestions: {
     label: 'Suggestions',
     title: 'Suggestions',
-    subtitle: 'Ranked actions derived live from the attribution report and current usage.',
+    subtitle: 'Ranked actions derived live from the widget audit and current usage.',
   },
   widgets: {
     label: 'Widgets',
@@ -870,7 +870,7 @@ function OverviewView({
   onOpenEvents,
   onNewSession,
 }: {
-  report: AttributionReport
+  report: AuditReport
   suggestions: Suggestion[]
   events: FoggleEvent[]
   consent: boolean
@@ -1392,7 +1392,7 @@ function SuggestionsView({
   onNewSession,
   onShowInWidgets,
 }: {
-  report: AttributionReport
+  report: AuditReport
   suggestions: Suggestion[]
   filter: SuggestionFilter
   onFilterChange: (filter: SuggestionFilter) => void
@@ -1881,7 +1881,7 @@ function WidgetsView({
   report,
   focusWidget,
 }: {
-  report: AttributionReport
+  report: AuditReport
   focusWidget: string | null
 }) {
   const totals = report.totals

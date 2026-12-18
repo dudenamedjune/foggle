@@ -86,7 +86,7 @@ describe('rank only on click or Enter', () => {
     expect(isRankingEngagement('dblclick')).toBe(false)
   })
 
-  it('still records impressions for attribution and telemetry', () => {
+  it('still records impressions for the widget audit and telemetry', () => {
     const once = applyImpression({}, 'b', 1, NOW)
     const twice = applyImpression(once, 'b', 1, NOW + 1)
     expect(twice.b.impressions).toBe(2)

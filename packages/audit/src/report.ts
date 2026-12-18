@@ -1,4 +1,4 @@
-import type { AttributionReport } from './types.js'
+import type { AuditReport } from './types.js'
 
 function kb(bytes: number): string {
   if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(2)} MB`
@@ -10,7 +10,7 @@ function pct(value: number | undefined): string {
   return value === undefined ? 'n/a' : `${(value * 100).toFixed(2)}%`
 }
 
-export function renderMarkdown(report: AttributionReport): string {
+export function renderMarkdown(report: AuditReport): string {
   const lines: string[] = []
   const { totals } = report
 

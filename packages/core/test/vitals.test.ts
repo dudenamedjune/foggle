@@ -26,7 +26,7 @@ describe('createVitalsTracker', () => {
     expect(createVitalsTracker().snapshot()).toEqual([])
   })
 
-  it('reports each metric with value, rating, and widget attribution', () => {
+  it('reports each metric with value, rating, and the owning widget', () => {
     const tracker = createVitalsTracker()
     tracker.ttfb(900)
     tracker.fcp(1000)

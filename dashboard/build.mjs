@@ -33,13 +33,13 @@ const widgetMap = [
 ]
 
 // 1. Generate a real esbuild metafile of the demo widget modules, in memory.
-const attribution = await build({
+const audit = await build({
   absWorkingDir: demoRoot,
   entryPoints: widgetEntryPoints,
   bundle: true,
   splitting: true,
   format: 'esm',
-  outdir: 'dist-attribution',
+  outdir: 'dist-audit',
   metafile: true,
   write: false,
   jsx: 'automatic',
@@ -47,7 +47,7 @@ const attribution = await build({
   logLevel: 'silent',
 })
 
-if (!attribution.metafile) {
+if (!audit.metafile) {
   throw new Error('esbuild did not return a metafile for the demo widgets')
 }
 
@@ -64,14 +64,14 @@ const result = await build({
   jsx: 'automatic',
   define: {
     'process.env.NODE_ENV': '"production"',
-    __DEMO_METAFILE__: JSON.stringify(JSON.stringify(attribution.metafile)),
+    __DEMO_METAFILE__: JSON.stringify(JSON.stringify(audit.metafile)),
     __DEMO_WIDGET_MAP__: JSON.stringify(JSON.stringify(widgetMap)),
     __DEMO_BUILD_ID__: JSON.stringify(buildId),
   },
   alias: {
     foggle: resolve(root, 'packages/react/src/index.ts'),
     '@foggle/core': resolve(root, 'packages/core/src/index.ts'),
-    '@foggle/attribution': resolve(root, 'packages/attribution/src/index.ts'),
+    '@foggle/audit': resolve(root, 'packages/audit/src/index.ts'),
   },
   logLevel: 'warning',
 })
@@ -80,5 +80,5 @@ copyFileSync(resolve(dashboard, 'index.html'), resolve(out, 'index.html'))
 
 const warnings = result.warnings?.length ?? 0
 console.log(
-  `foggle Studio built -> ${out} (${Object.keys(attribution.metafile.outputs).length} widget outputs, ${warnings} warning${warnings === 1 ? '' : 's'})`,
+  `foggle Studio built -> ${out} (${Object.keys(audit.metafile.outputs).length} widget outputs, ${warnings} warning${warnings === 1 ? '' : 's'})`,
 )
