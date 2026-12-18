@@ -1,3 +1,5 @@
+"use client";
+
 import { createVitalsTracker } from '@foggle/core'
 import type { VitalSnapshot, VitalsTracker } from '@foggle/core'
 

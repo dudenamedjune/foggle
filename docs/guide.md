@@ -39,11 +39,21 @@ spec/MVP.md            the contract
 
 ## Install and test
 
+Install the published package:
+
+```bash
+npm install foggle
+```
+
+Work in this repo:
+
 ```bash
 pnpm install
 pnpm test        # vitest, no browser needed
 pnpm typecheck   # tsc -b
 ```
+
+Repo development still imports the workspace packages `@foggle/core` and `@foggle/audit`. Published apps import `foggle/core` and `foggle/audit`.
 
 ## Use it
 
@@ -59,7 +69,7 @@ Add a provider to switch on ordering and impression tracking:
 
 ```tsx
 import { FoggleProvider, FoggleSlot } from 'foggle'
-import { beaconSink } from '@foggle/core'
+import { beaconSink } from 'foggle/core'
 
 <FoggleProvider
   config={config}
@@ -194,7 +204,7 @@ Generate a demo metafile with `pnpm fixture`, then run the report against
 foggle emits an **agent brief**: a deterministic Markdown work order built from
 the report and `suggestWidgets`, written for a coding agent to read and execute.
 `renderAgentBrief(report, suggestions, { lazyBytes, intentBytes, notes })` is
-exported from `@foggle/audit`; `createAgentPlan(...)` is the JSON
+exported from `foggle/audit`; `createAgentPlan(...)` is the JSON
 companion (`{ v: 1, thresholds, report, suggestions }`).
 
 ```bash
@@ -282,7 +292,7 @@ has 3 effective impressions, low corrected CTR turns it into a high-priority
 `MIN_BYTES`.
 
 Ranked suggestions are derived live by `suggestWidgets(report)` in
-`@foggle/audit`:
+`foggle/audit`:
 
 | Suggestion | Priority | Rule |
 | --- | --- | --- |
@@ -350,4 +360,13 @@ stops "personalisation" from turning into "hide things from people".
 
 ## License
 
-MIT. The packages are not on npm yet.
+MIT.
+
+To publish `0.1.0` from this repo:
+
+```bash
+npm login
+pnpm pack:npm
+cd dist-npm
+pnpm publish
+```

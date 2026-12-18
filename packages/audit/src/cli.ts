@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { createAgentPlan, renderAgentBrief } from './agent.js'
 import { analyze } from './analyze.js'
@@ -18,6 +18,9 @@ function write(path: string, content: string): void {
   mkdirSync(dirname(target), { recursive: true })
   writeFileSync(target, content)
 }
+
+const USAGE =
+  'usage: foggle-report --metafile meta.json --map widgets.json [--events events.json] [--out report.json] [--markdown report.md] [--brief agent-brief.md] [--plan plan.json] [--build buildId] [--min-bytes 20000] [--min-impressions 100] [--min-ctr 0.02] [--lazy-bytes 100000] [--intent-bytes 150000] [--help]\n'
 
 export function runCli(argv: string[]): number {
   // pnpm forwards a literal `--` before script flags, so accept both
@@ -40,13 +43,17 @@ export function runCli(argv: string[]): number {
       'lazy-bytes': { type: 'string', default: '100000' },
       'intent-bytes': { type: 'string', default: '150000' },
       infra: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
     },
   })
 
+  if (values.help) {
+    process.stdout.write(USAGE)
+    return 0
+  }
+
   if (!values.metafile || !values.map) {
-    process.stderr.write(
-      'usage: foggle-report --metafile meta.json --map widgets.json [--events events.json] [--out report.json] [--markdown report.md] [--brief agent-brief.md] [--plan plan.json] [--build buildId] [--min-bytes 20000] [--min-impressions 100] [--min-ctr 0.02] [--lazy-bytes 100000] [--intent-bytes 150000]\n',
-    )
+    process.stderr.write(USAGE)
     return 2
   }
 
@@ -112,9 +119,17 @@ export function runCli(argv: string[]): number {
   return 0
 }
 
-const isMain =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+function invokedAsCli(): boolean {
+  const entry = process.argv[1]
+  if (entry === undefined) return false
+  try {
+    return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+const isMain = invokedAsCli()
 
 if (isMain) {
   try {
