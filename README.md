@@ -8,7 +8,7 @@ foggle is two pieces that share one data contract.
 
 **1. A React runtime.** `<FoggleSlot>` renders widgets in a per-user order and load mode, inside fixed guards, and records impressions and interactions. `<FoggleProvider>` is optional: without it, a slot renders its component as-is, so you can adopt slots one at a time. It works with React Router, any other router, or none, because the History API is the default location source.
 
-**2. A widget audit.** `foggle-report` from `@foggle/audit` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
+**2. A widget audit.** `foggle-report` from `foggle/audit` reads an esbuild metafile and maps bundle bytes to widgets. It joins usage from your events, gives each widget a verdict (`keep`, `split`, `defer` or `insufficient-data`), and turns those verdicts into ranked suggestions plus a deterministic agent brief for a coding agent.
 
 ## Why
 
@@ -22,6 +22,14 @@ foggle takes a position on each:
 - Profiles resolve on device. No server is required.
 - Evidence is deterministic and thresholds are explicit. No hidden policy.
 - Defer is a loading decision, not a Module Federation mandate. `loadWidget` is a seam you can wire to any loader.
+
+## Install
+
+```bash
+npm install foggle
+```
+
+React 18 or newer is an optional peer dependency. Import the React runtime from `foggle` or `foggle/react`. Import the pure TypeScript core from `foggle/core`. Import the widget audit from `foggle/audit`. The `foggle-report` binary ships with the package.
 
 ## Use it
 
@@ -37,7 +45,7 @@ Add a provider to switch on ordering, guards, tracking and consent:
 
 ```tsx
 import { FoggleProvider, FoggleSlot } from 'foggle'
-import { beaconSink } from '@foggle/core'
+import { beaconSink } from 'foggle/core'
 
 <FoggleProvider
   config={config}
@@ -78,9 +86,11 @@ Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`
 
 ## What's in the repo
 
-- `packages/core`: zero-dependency ordering, guards, stats, events, vitals, sinks and location sources.
-- `packages/react`: `FoggleProvider`, `FoggleSlot`, hooks and the vitals observer. This is the `foggle` package.
-- `packages/audit`: esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI.
+The published `foggle` package is assembled from three workspace packages. Those workspace names stay in this repo for development.
+
+- `packages/core` (`@foggle/core`): zero-dependency ordering, guards, stats, events, vitals, sinks and location sources. Published as `foggle/core`.
+- `packages/react` (`foggle`): `FoggleProvider`, `FoggleSlot`, hooks and the vitals observer. Published as `foggle` and `foggle/react`.
+- `packages/audit` (`@foggle/audit`): esbuild metafile to report, suggestions, agent brief and the `foggle-report` CLI. Published as `foggle/audit`.
 - `demo/`: Northstar consumer-finance widget app, shared with the Studio.
 - `dashboard/`: live foggle Studio, recomputing the report from a real metafile and browser events.
 - `site/`: landing page.
@@ -89,7 +99,18 @@ Generate a demo metafile with `pnpm fixture` (`fixtures/generated/metafile.json`
 
 ## Status and limits
 
-This is the v0.1 working slice. Profiles and stats stay device-local unless you inject `statsSync`. No server, collector, warehouse, hosted dashboard or Module Federation runtime ships here; `loadWidget` and `statsSync` are seams. Agent briefs are work orders for a person to review. Packages are licensed under MITNC-1.0 (source-available) and not on npm yet.
+This is the v0.1 working slice. Profiles and stats stay device-local unless you inject `statsSync`. No server, collector, warehouse, hosted dashboard or Module Federation runtime ships here; `loadWidget` and `statsSync` are seams. Agent briefs are work orders for a person to review. The package is licensed under MITNC-1.0 (source-available).
+
+## Publish from this repo
+
+Build the staging directory, then publish that directory.
+
+```bash
+npm login
+pnpm pack:npm
+cd dist-npm
+pnpm publish
+```
 
 ## Go deeper
 

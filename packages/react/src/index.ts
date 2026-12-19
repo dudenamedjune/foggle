@@ -1,3 +1,5 @@
+"use client";
+
 export { FoggleProvider } from './provider.js'
 export type { FoggleProviderProps } from './provider.js'
 export { resolveAutoTrack } from './autoTrack.js'
