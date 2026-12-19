@@ -8,7 +8,9 @@
 
 Put what people actually use first, cut dead weight, and load every asset only when it's needed.
 
-[Live Studio](https://dudenamedjune.github.io/foggle/studio/) · [Demo](https://dudenamedjune.github.io/foggle/demo/) · [How](https://dudenamedjune.github.io/foggle/engineers/) · [Docs](https://dudenamedjune.github.io/foggle/docs/) · [Deck](https://dudenamedjune.github.io/foggle/deck/)
+[Live Studio](https://dudenamedjune.github.io/foggle/studio/) · [Demo](https://dudenamedjune.github.io/foggle/demo/) · [How](https://dudenamedjune.github.io/foggle/engineers/) · [Docs](https://dudenamedjune.github.io/foggle/docs/) · [Deck](https://dudenamedjune.github.io/foggle/deck/) · [npm](https://www.npmjs.com/package/foggle)
+
+[![npm version](https://img.shields.io/npm/v/foggle.svg)](https://www.npmjs.com/package/foggle)
 
 </div>
 
