@@ -586,7 +586,7 @@ pre code {
 }
 
 @media (max-width: 899px) {
-  .hero { padding: 16px 0 40px; }
+  .hero { padding: 16px 0 20px; }
   .hero .eyebrow { margin-bottom: 10px; }
   .hero-title { font-size: clamp(30px, 8.2vw, 40px); }
   .hero-sub {
@@ -597,6 +597,8 @@ pre code {
   .hero-cta { margin-top: 16px; }
   .trust-row { margin-top: 12px; }
   .prompt-bar { margin-top: 12px; padding: 10px; }
+  .prompt-text { margin-top: 6px; line-height: 1.4; }
+  .prompt-help { margin-top: 6px; }
 }
 
 .trust-row {

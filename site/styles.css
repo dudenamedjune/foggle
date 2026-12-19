@@ -536,7 +536,7 @@ code { font-family: var(--mono); }
 }
 
 @media (max-width: 899px) {
-  .hero { padding: 16px 0 40px; }
+  .hero { padding: 16px 0 20px; }
   .hero-engineers { padding-bottom: 20px; }
   .hero .eyebrow { margin-bottom: 10px; }
   .hero-title {
@@ -551,6 +551,8 @@ code { font-family: var(--mono); }
   .hero-cta { margin-top: 16px; }
   .trust { margin-top: 12px; }
   .prompt-bar { margin-top: 12px; padding: 10px; }
+  .prompt-text { margin-top: 6px; line-height: 1.4; }
+  .prompt-help { margin-top: 6px; }
 }
 
 @media (max-width: 640px) {
