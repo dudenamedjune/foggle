@@ -59,17 +59,30 @@ class FakeTarget implements InteractionTarget {
 
 describe('resolveAutoTrack', () => {
   it('keeps the original behavior by default: clicks only, no context', () => {
-    expect(resolveAutoTrack()).toEqual({ events: ['click'], detail: false, env: false, actions: {} })
+    expect(resolveAutoTrack()).toEqual({
+      events: ['click'],
+      detail: false,
+      env: false,
+      actions: {},
+      dwell: false,
+    })
     expect(resolveAutoTrack(true)).toEqual({
       events: ['click'],
       detail: false,
       env: false,
       actions: {},
+      dwell: false,
     })
   })
 
   it('disables every capture when false', () => {
-    expect(resolveAutoTrack(false)).toEqual({ events: [], detail: false, env: false, actions: {} })
+    expect(resolveAutoTrack(false)).toEqual({
+      events: [],
+      detail: false,
+      env: false,
+      actions: {},
+      dwell: false,
+    })
   })
 
   it('merges clicks, keyboard and explicit event types without duplicates', () => {
@@ -78,12 +91,14 @@ describe('resolveAutoTrack', () => {
       detail: false,
       env: false,
       actions: {},
+      dwell: false,
     })
     expect(resolveAutoTrack({ clicks: false })).toEqual({
       events: [],
       detail: false,
       env: false,
       actions: {},
+      dwell: false,
     })
   })
 
@@ -96,6 +111,12 @@ describe('resolveAutoTrack', () => {
   it('passes the action map through', () => {
     const actions = { '.wallet-transfer': 'wallet.transfer.open' }
     expect(resolveAutoTrack({ actions }).actions).toBe(actions)
+  })
+
+  it('keeps dwell capture off unless it is opted in', () => {
+    expect(resolveAutoTrack().dwell).toBe(false)
+    expect(resolveAutoTrack({ dwell: true }).dwell).toBe(true)
+    expect(resolveAutoTrack({ dwell: false }).dwell).toBe(false)
   })
 })
 

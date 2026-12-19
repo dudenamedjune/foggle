@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -92,26 +93,45 @@ function isCompiledArtifact(name) {
   return COMPILED_SUFFIXES.some((suffix) => name.endsWith(suffix))
 }
 
+function isSymlink(path) {
+  return existsSync(path) && lstatSync(path).isSymbolicLink()
+}
+
 function listFiles(dir) {
-  if (!existsSync(dir)) return []
+  if (!existsSync(dir) || isSymlink(dir)) return []
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name)
+    if (entry.isSymbolicLink()) return []
     if (entry.isDirectory()) return listFiles(full)
     return [full]
   })
 }
 
+export function cleanCompiledOutputs(repoRoot) {
+  PACKAGE_SLICES.forEach((slice) => {
+    rmSync(join(repoRoot, 'packages', slice, 'dist'), { recursive: true, force: true })
+    rmSync(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'), { force: true })
+  })
+}
+
 function compileWorkspace(repoRoot) {
+  cleanCompiledOutputs(repoRoot)
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
 
 function assertCompiledSlice(sliceDir, slice) {
+  if (isSymlink(sliceDir)) {
+    throw new Error(`refusing symlink compiled output for ${slice}: ${sliceDir}`)
+  }
   const indexJs = join(sliceDir, 'index.js')
   if (existsSync(indexJs)) return
   throw new Error(`missing compiled output for ${slice}: ${indexJs}`)
 }
 
 function copyCompiledSlice(sourceDir, destDir) {
+  if (isSymlink(sourceDir)) {
+    throw new Error(`refusing symlink compiled output: ${sourceDir}`)
+  }
   mkdirSync(destDir, { recursive: true })
   listFiles(sourceDir)
     .filter((file) => isCompiledArtifact(basename(file)))

@@ -51,3 +51,104 @@ export function useDwell(
     return () => clearTimeout(timer)
   }, [active, dwellMs])
 }
+
+/**
+ * Live visibility for dwell capture. Unlike useInView, this goes false when
+ * the element leaves the viewport.
+ */
+export function useLiveInView(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+): boolean {
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    if (!enabled) return
+    const element = ref.current
+    if (!element) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        setInView(entry.isIntersecting && entry.intersectionRatio >= 0.5)
+      },
+      { threshold: [0.5, 1] },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [enabled, ref])
+
+  return inView
+}
+
+function pageHidden(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden'
+}
+
+/**
+ * Accumulates visible dwell and flushes elapsed milliseconds when tracking
+ * stops. When `enabled` is false, no listeners or timers are attached.
+ */
+export function useContinuousDwell(
+  enabled: boolean,
+  active: boolean,
+  onFlush: (elapsedMs: number) => void,
+): void {
+  const flushRef = useRef(onFlush)
+  flushRef.current = onFlush
+  const startedAt = useRef<number | undefined>(undefined)
+  const accumulated = useRef(0)
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const now = () =>
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()
+
+    const pause = () => {
+      if (startedAt.current === undefined) return
+      accumulated.current += Math.max(0, now() - startedAt.current)
+      startedAt.current = undefined
+    }
+
+    const resume = () => {
+      if (!active || pageHidden()) return
+      if (startedAt.current !== undefined) return
+      startedAt.current = now()
+    }
+
+    const flush = () => {
+      pause()
+      const elapsed = accumulated.current
+      accumulated.current = 0
+      if (elapsed > 0) flushRef.current(elapsed)
+    }
+
+    const onVisibility = () => {
+      if (pageHidden()) {
+        flush()
+        return
+      }
+      resume()
+    }
+
+    if (active && !pageHidden()) resume()
+    if (!active) flush()
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibility)
+    }
+    return () => {
+      flush()
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
+    }
+  }, [enabled, active])
+}

@@ -5,7 +5,7 @@ import type { ComponentType, ReactNode } from 'react'
 import type { LoadMode, Profile, WidgetConfig } from '@foggle/core'
 import { useFoggleRuntime } from './context.js'
 import type { FoggleRuntime } from './context.js'
-import { useDwell, useInView } from './hooks.js'
+import { useContinuousDwell, useDwell, useInView, useLiveInView } from './hooks.js'
 import {
   PASSIVE_EVENTS,
   describeEnvironment,
@@ -221,6 +221,9 @@ function SlotItem(props: SlotItemProps): ReactNode {
   const [intent, setIntent] = useState(false)
   const [idle, setIdle] = useState(false)
   const inView = useInView(ref, allowed)
+  const liveInView = useLiveInView(ref, allowed && runtime.autoTrack.dwell)
+  const runtimeRef = useRef(runtime)
+  runtimeRef.current = runtime
 
   useEffect(() => {
     if (loadMode !== 'idle' || typeof window === 'undefined') return
@@ -250,12 +253,15 @@ function SlotItem(props: SlotItemProps): ReactNode {
     runtime.recordImpression(id, position)
   })
 
+  const dwellActive = allowed && liveInView && status === 'ready'
+  useContinuousDwell(runtime.autoTrack.dwell, dwellActive, (elapsedMs) => {
+    runtimeRef.current.recordSignal(id, 'dwell', elapsedMs)
+  })
+
   const autoTrack = runtime.autoTrack
   // Native listeners are attached once per event set. Volatile values (the
   // runtime, the resolved position, the loaded component) are read through
   // refs so a profile re-resolution does not resubscribe or drop events.
-  const runtimeRef = useRef(runtime)
-  runtimeRef.current = runtime
   const autoTrackRef = useRef(autoTrack)
   autoTrackRef.current = autoTrack
   const positionRef = useRef(position)

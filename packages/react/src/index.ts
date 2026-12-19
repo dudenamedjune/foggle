@@ -10,7 +10,7 @@ export { useFoggleWidget } from './useFoggleWidget.js'
 export type { FoggleWidgetState } from './useFoggleWidget.js'
 export { useFoggleRuntime } from './context.js'
 export type { FoggleRuntime } from './context.js'
-export { useDwell, useInView } from './hooks.js'
+export { useContinuousDwell, useDwell, useInView, useLiveInView } from './hooks.js'
 export { observeVitals } from './vitals.js'
 
 export type {
@@ -27,5 +27,9 @@ export type {
   VitalRating,
   VitalSnapshot,
   WidgetConfig,
+  WidgetScorer,
   WidgetStats,
+  ScoreContext,
+  SignalRule,
+  CadenceConfig,
 } from '@foggle/core'
