@@ -1,14 +1,16 @@
-<p align="center">
-  <img src="site/brand/foggle-icon-a.png" width="56" height="56" alt="foggle">
-</p>
+<div align="center">
 
-# foggle
+<img src="site/brand/foggle-mascot-v2-c.png" width="120" alt="Foggy, the Foggle mascot">
 
-Make it sticky. Keep it fast.
+<h1><img src="site/brand/foggle-icon-a.png" width="32" height="32" alt="" align="absmiddle" /> foggle</h1>
+
+**Make it sticky. Keep it fast.**
 
 Put what people actually use first, cut dead weight, and load every asset only when it's needed.
 
 [Live Studio](https://dudenamedjune.github.io/foggle/studio/) · [Demo](https://dudenamedjune.github.io/foggle/demo/) · [How](https://dudenamedjune.github.io/foggle/engineers/) · [Docs](https://dudenamedjune.github.io/foggle/docs/) · [Deck](https://dudenamedjune.github.io/foggle/deck/)
+
+</div>
 
 foggle is slot-based widget personalization for React, plus a build report that shows which widgets are worth splitting or deferring. `<FoggleSlot>` renders widgets in a per-user order and load mode inside fixed guards. `<FoggleProvider>` is optional, so you can adopt slots one at a time.
 
