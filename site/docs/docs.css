@@ -193,16 +193,10 @@ pre code {
 }
 
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 26px;
   height: 26px;
-  border-radius: 7px;
-  background: var(--navy);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 720;
-  line-height: 1;
+  flex: none;
 }
 
 .brand-name {

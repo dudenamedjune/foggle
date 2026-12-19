@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 //
 //   /           site/ landing (serve.mjs excluded)
 //   /docs/      site/docs/ plus the repo guide at /docs/guide.md
+//   /deck/      site/deck/ public product deck
+//   /engineers/ site/engineers/ architecture and audit page
+//   /brand/     site/brand/ Icon A, Foggy v2-C, and favicon files
 //   /light/     site-light/ landing
 //   /demo/      demo/dist (Northstar demo app)
 //   /studio/    dashboard/dist (foggle Studio)

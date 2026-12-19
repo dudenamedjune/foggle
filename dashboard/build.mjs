@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
@@ -77,6 +77,7 @@ const result = await build({
 })
 
 copyFileSync(resolve(dashboard, 'index.html'), resolve(out, 'index.html'))
+cpSync(resolve(root, 'site/brand'), resolve(out, 'brand'), { recursive: true })
 
 const warnings = result.warnings?.length ?? 0
 console.log(
