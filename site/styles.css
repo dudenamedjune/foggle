@@ -1322,6 +1322,42 @@ details[open] .faq-icon { transform: rotate(45deg); }
  * ------------------------------------------------------------------- */
 .cta { padding-bottom: 96px; }
 
+.run-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.foggy-mascot {
+  display: block;
+  width: 120px;
+  height: 120px;
+  flex: none;
+}
+
+@media (max-width: 639px) {
+  .run-intro {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .run-intro .section-head {
+    align-self: stretch;
+  }
+
+  .foggy-mascot {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .foggy-float { animation: foggy-float 4s ease-in-out infinite; }
+  @keyframes foggy-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+}
+
 .run-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
