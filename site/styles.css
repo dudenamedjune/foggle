@@ -313,7 +313,7 @@ code { font-family: var(--mono); }
  * ------------------------------------------------------------------- */
 .hero {
   position: relative;
-  padding: 48px 0 40px;
+  padding: 48px 0 56px;
   overflow: hidden;
 }
 
@@ -375,6 +375,10 @@ code { font-family: var(--mono); }
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.04;
+}
+
+.hero-engineers {
+  padding-bottom: 28px;
 }
 
 .hero-engineers .hero-title {
@@ -441,7 +445,8 @@ code { font-family: var(--mono); }
 }
 
 @media (max-width: 899px) {
-  .hero { padding: 16px 0 28px; }
+  .hero { padding: 16px 0 40px; }
+  .hero-engineers { padding-bottom: 20px; }
   .hero .eyebrow { margin-bottom: 10px; }
   .hero-title {
     font-size: clamp(30px, 8.4vw, 40px);
@@ -470,7 +475,9 @@ code { font-family: var(--mono); }
 /* ---------------------------------------------------------------------
  * Product frame (dark window, light Studio mock)
  * ------------------------------------------------------------------- */
-.frame-wrap { margin-top: 40px; }
+.engineers-preview {
+  padding: 8px 0 40px;
+}
 
 .frame-figure { position: relative; }
 
@@ -1426,6 +1433,8 @@ details[open] .faq-icon { transform: rotate(45deg); }
  * ------------------------------------------------------------------- */
 .cta { padding-bottom: 96px; }
 
+#loop.section { padding-top: 56px; }
+
 .loop-grid { margin-top: 28px; }
 
 .loop-more {
@@ -1635,5 +1644,7 @@ details[open] .faq-icon { transform: rotate(45deg); }
 /* Short viewports: keep sections from feeling tall on small screens */
 @media (max-width: 640px) {
   .section { padding: 64px 0; }
+  #loop.section { padding-top: 48px; }
+  .engineers-preview { padding: 4px 0 28px; }
   .code, .term-pre { font-size: 11.5px; }
 }
