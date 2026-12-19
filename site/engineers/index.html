@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>foggle for engineers - Deterministic widget ranking and bundle audit.</title>
+  <title>foggle How - Deterministic widget ranking and bundle audit.</title>
   <meta name="description" content="How foggle resolves per-user widget order inside fixed guards, joins esbuild metafiles to real usage, and outputs a deterministic brief for coding agents.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0a0a">
@@ -41,7 +41,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a href="./" aria-current="page">For Engineers</a>
+        <a href="./" aria-current="page">How</a>
         <a href="../deck/">Deck</a>
         <a href="../#faq">FAQ</a>
         <a href="../docs/">Docs</a>
@@ -79,13 +79,121 @@
     <section class="hero hero-engineers" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-inner">
-        <p class="eyebrow">For Engineers · Architecture &amp; Audit</p>
+        <p class="eyebrow">How · Architecture &amp; Audit</p>
         <h1 class="hero-title" id="hero-title">Deterministic widget ranking and bundle audit.</h1>
         <p class="hero-sub">How foggle resolves per-user widget order inside fixed guards, joins esbuild metafiles to real usage, and outputs a deterministic brief for coding agents.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="../studio/">Open Studio</a>
           <a class="btn btn-secondary btn-lg" href="../docs/">Read API Docs</a>
         </div>
+      </div>
+    </section>
+
+    <section class="engineers-preview" aria-label="foggle Studio preview">
+      <div class="container frame-wrap">
+        <figure class="frame-figure">
+          <div class="frame" role="group" aria-label="foggle Studio overview for the Northstar demo build">
+            <div class="frame-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="frame-title">foggle studio · northstar · build northstar-2026.12</span>
+            </div>
+            <div class="frame-body">
+              <div class="mock">
+                <div class="mock-tabs" aria-hidden="true">
+                  <span class="mock-tab is-active">Overview</span>
+                  <span class="mock-tab">Suggestions</span>
+                  <span class="mock-tab">Widgets</span>
+                  <span class="mock-tab">Events</span>
+                </div>
+
+                <div class="mock-metrics">
+                  <div class="mtile">
+                    <p class="mtile-label">Widget bytes</p>
+                    <p class="mtile-value">9.9 kB</p>
+                    <p class="mtile-sub">48% of output</p>
+                  </div>
+                  <div class="mtile">
+                    <p class="mtile-label">Events</p>
+                    <p class="mtile-value">39</p>
+                    <p class="mtile-sub">this browser session</p>
+                  </div>
+                  <div class="mtile">
+                    <p class="mtile-label">Interaction rate</p>
+                    <p class="mtile-value">6.67%</p>
+                    <p class="mtile-sub">weighted by position</p>
+                  </div>
+                  <div class="mtile">
+                    <p class="mtile-label">Support remote</p>
+                    <p class="mtile-value">Ready</p>
+                    <p class="mtile-sub">loads on intent</p>
+                  </div>
+                </div>
+
+                <div class="mock-cols">
+                  <div class="mock-sugs">
+                    <article class="msug">
+                      <header class="msug-head">
+                        <span class="vpill vp-split"><svg class="icon" aria-hidden="true"><use href="#i-split"/></svg>Split first</span>
+                        <span class="mprio" aria-label="High priority"><svg class="prio" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.4" y="6.4" width="3.2" height="4.6" rx="1"/><rect x="7.4" y="1.4" width="3.2" height="9.6" rx="1"/></svg>High priority</span>
+                        <span class="mrank" aria-hidden="true">#1</span>
+                      </header>
+                      <p class="msug-title">Split tip.survey from its bundle</p>
+                      <p class="msug-detail">Still co-bundled with quick.tip. Until it has its own chunk, loading it lazily saves nothing.</p>
+                      <footer class="msug-foot"><code>tip.survey</code><span>2.1 kB allocated</span></footer>
+                    </article>
+
+                    <article class="msug">
+                      <header class="msug-head">
+                        <span class="vpill vp-defer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Defer</span>
+                        <span class="mprio" aria-label="High priority"><svg class="prio" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.4" y="6.4" width="3.2" height="4.6" rx="1"/><rect x="7.4" y="1.4" width="3.2" height="9.6" rx="1"/></svg>High priority</span>
+                        <span class="mrank" aria-hidden="true">#2</span>
+                      </header>
+                      <p class="msug-title">Defer promo.carousel</p>
+                      <p class="msug-detail">Weak usage: 0.82% corrected CTR across 1180 effective impressions. Keep the feature; load it on hover or focus.</p>
+                      <div class="mchips">
+                        <span class="mchip"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>On intent</span>
+                        <span class="mchip mchip-save"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg>Up to 3.9 kB deferred</span>
+                      </div>
+                      <footer class="msug-foot"><code>promo.carousel</code><span>3.9 kB allocated</span></footer>
+                    </article>
+
+                    <article class="msug">
+                      <header class="msug-head">
+                        <span class="vpill vp-lazy"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Lazy load</span>
+                        <span class="mprio" aria-label="Medium priority"><svg class="prio" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.4" y="6.4" width="3.2" height="4.6" rx="1"/><rect x="7.4" y="1.4" width="3.2" height="9.6" rx="1" opacity="0.35"/></svg>Medium priority</span>
+                        <span class="mrank" aria-hidden="true">#3</span>
+                      </header>
+                      <p class="msug-title">Load wallet.balance lazily</p>
+                      <p class="msug-detail">Engaged widget, but 6.0 kB is large. Load it on intent to protect the initial path.</p>
+                      <div class="mchips">
+                        <span class="mchip"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>On intent</span>
+                      </div>
+                      <footer class="msug-foot"><code>wallet.balance</code><span>6.0 kB allocated</span></footer>
+                    </article>
+                  </div>
+
+                  <aside class="morder">
+                    <header class="morder-head">
+                      <span class="morder-title">Under the hood</span>
+                      <code>home.feed</code>
+                    </header>
+                    <ol class="morder-list">
+                      <li><span class="mrank-b" aria-hidden="true">1</span><span class="mname">Rewards</span><code class="mtag">ranked</code></li>
+                      <li><span class="mrank-b" aria-hidden="true">2</span><span class="mname">Wallet balance</span><code class="mtag">ranked</code></li>
+                      <li><span class="mrank-b" aria-hidden="true">3</span><span class="mname">Spending insights</span><code class="mtag">guard:stability</code></li>
+                      <li><span class="mrank-b" aria-hidden="true">4</span><span class="mname">Support</span><code class="mtag mtag-intent">load · intent</code></li>
+                    </ol>
+                    <footer class="morder-foot">
+                      <span class="morder-ok"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Guards passed</span>
+                      <span class="morder-user">user …7f1</span>
+                    </footer>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="frame-caption">Example report from the bundled Northstar demo build</figcaption>
+        </figure>
       </div>
     </section>
 
