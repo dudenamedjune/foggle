@@ -29,4 +29,12 @@ await build({
 })
 
 copyFileSync(resolve(demo, 'index.html'), resolve(out, 'index.html'))
+
+const brandOut = resolve(out, 'brand')
+mkdirSync(brandOut, { recursive: true })
+const demoFaviconFiles = ['foggle-icon-a.svg', 'foggle-icon-a.png', 'foggle-icon-a-64.png']
+demoFaviconFiles.forEach((name) => {
+  copyFileSync(resolve(root, 'site/brand', name), resolve(brandOut, name))
+})
+
 console.log(`demo built -> ${out}`)
