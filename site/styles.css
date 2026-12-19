@@ -837,6 +837,11 @@ code { font-family: var(--mono); }
 
 .section-head { max-width: 780px; }
 
+#why .section-head,
+#agent-brief .section-head {
+  margin-bottom: 32px;
+}
+
 .section-head h2 {
   margin-top: 14px;
   font-size: clamp(28px, 3.6vw, 42px);
@@ -860,7 +865,7 @@ code { font-family: var(--mono); }
 .plan-list code,
 .privacy-copy code {
   font-size: 0.85em;
-  padding: 1px 5px;
+  padding: 2px 6px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -915,7 +920,7 @@ code { font-family: var(--mono); }
 }
 
 .chips li {
-  padding: 3px 9px;
+  padding: 4px 9px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: #16161a;
@@ -1012,7 +1017,7 @@ code { font-family: var(--mono); }
 
 .code-tag {
   margin-left: auto;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
   border-radius: 5px;
   font-family: var(--mono);
@@ -1154,7 +1159,7 @@ code { font-family: var(--mono); }
 .vrule { font-size: 13px; line-height: 1.6; color: var(--text-2); }
 .vrule code {
   font-size: 0.85em;
-  padding: 0 4px;
+  padding: 1px 5px;
   background: #16161b;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -1398,7 +1403,7 @@ code { font-family: var(--mono); }
 }
 .faq-q code {
   font-size: 0.88em;
-  padding: 1px 5px;
+  padding: 2px 6px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 5px;
