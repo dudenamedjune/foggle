@@ -1,6 +1,6 @@
 # foggle
 
-Slot-based widget personalisation for React, plus a build report that says
+Slot-based widget personalization for React, plus a build report that says
 which widgets are worth splitting or deferring.
 
 foggle is two things that share one data contract:
@@ -57,7 +57,7 @@ Repo development still imports the workspace packages `@foggle/core` and `@foggl
 
 ## Use it
 
-Drop a slot in. No provider, no config, no behaviour change:
+Drop a slot in. No provider, no config, no behavior change:
 
 ```tsx
 import { FoggleSlot } from 'foggle'
@@ -98,7 +98,7 @@ The profile carries widget ids only, never remote URLs. The loader maps ids to
 allowlisted remotes. Each load attempt emits one `load` event with `remoteStatus`
 and `loadMs`; a rejection also emits an `error` event with the failure message.
 
-## Personalisation
+## Personalization
 
 Ranking reads named signals stored on each widget. The default rules count `click` and `enter`, with a linear curve and a 14 day half-life. Override them on `ranking.signals`:
 
@@ -114,13 +114,39 @@ ranking: {
 }
 ```
 
-`measure` is `count`, `rate` per impression, or `value`. `curve` is `linear`, `log`, `sqrt`, or `cap`. A widget can set `ranking.weight`, `ranking.baseline`, and its own `ranking.signals`. Set `positionBias: true` to correct impression rates with the examination curve.
+`measure` is `count`, `rate` per impression, or `value`. `curve` is `linear`, `log`, `sqrt`, or `cap`. Each signal rule may also set `halfLifeDays`. A widget can set `ranking.weight`, `ranking.baseline`, and its own `ranking.signals`. Set `positionBias: true` to correct impression rates with the examination curve.
 
 `cadence.mode` defaults to `session`. The provider resolves the order once after hydration and holds it for the rest of the session while it keeps recording stats. `live` re-resolves as qualifying signals arrive. `interval` re-resolves only after `cooldownMs`. `minAgeMs`, `minSignals`, `minImpressions`, `hysteresis`, and `maxMove` gate movement. `Profile.reorderedAt` stores the last actual order change.
 
 `recordSignal(widgetId, signal, value?, meta?)` on the runtime, and `recordSignal(signal, value?, meta?)` from `useFoggleWidget`, write any signal name. `autoTrack={{ dwell: true }}` records continuous visible dwell in milliseconds. Dwell capture is off by default.
 
 `<FoggleProvider scoreWidget={(ctx) => number}>` replaces the default score. A non-finite return falls back to `ctx.defaultScore`. Pinned widgets, locked widgets, rank bounds, exposure, `maxMove`, cooldown, byte budget, and `assertProfile` still run after the hook.
+
+## Auto-tracking
+
+`autoTrack` on `FoggleProvider` controls automatic interaction capture for slot content. The default records clicks. Pass `false` to disable capture. Manual `recordInteraction(type?, meta?)` from `useFoggleWidget` keeps working either way.
+
+Pass an object for more:
+
+```tsx
+<FoggleProvider
+  autoTrack={{
+    keyboard: true,
+    events: ['submit', 'change'],
+    detail: true,
+    env: true,
+    actions: { '.wallet-transfer': 'wallet.transfer.open' },
+  }}
+>
+```
+
+- `keyboard` records Enter/Space on non-native controls. Native buttons and links already emit a click.
+- `events` adds named native event types.
+- `detail` merges a widget descriptor (`widgetName`, `component`, `description`) and an element descriptor (`source`, `element`, `role`, matched `action`) into the event `meta`.
+- `env` merges coarse environment data (`userAgent`, `platform`, `language`, `viewport`, `url` without query or hash).
+- `actions` maps a selector to an action name. `data-action` on the element wins.
+
+Capture never includes text content, input values, or query strings. Engagement types (`click`, `dblclick`, `keydown`, `submit`, `change`) move stats. Every other captured type is recorded as activity only. Ranking counts accessible activations of a call to action: a click, including the click a native button or link sends when Enter or Space activates it, and Enter on a non-native control. Space on a non-native control does not change rank. View impressions are recorded and never change rank.
 
 ## Events, consent, and vitals
 
@@ -363,9 +389,9 @@ The demo and Studio share one palette and target WCAG 2.2 AA contrast:
   text at full opacity.
 
 Contrast was audited in the browser against computed styles across every
-Studio tab and the demo's interactive states (wallet panels, help centre and
+Studio tab and the demo's interactive states (wallet panels, help center and
 chat, promo CTA, survey answer/change, redeemed state, remote failure,
-consent off). Tests cover behaviour, not pixels; re-run a contrast check if
+consent off). Tests cover behavior, not pixels; re-run a contrast check if
 you change the tokens.
 
 ## What the guards do
@@ -380,7 +406,7 @@ A resolved profile is rejected by `assertProfile` unless:
 - under-exposed widgets are forced back into view.
 
 Ordering, exposure and loading are separate decisions. That separation is what
-stops "personalisation" from turning into "hide things from people".
+stops "personalization" from turning into "hide things from people".
 
 ## License
 
