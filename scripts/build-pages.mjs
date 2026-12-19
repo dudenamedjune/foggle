@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 // bundles first so no stale dist can leak into the deploy.
 //
 //   /           site/ landing (serve.mjs excluded)
+//   /agent.md   site/agent.md, instructions for coding agents
 //   /docs/      site/docs/ plus the repo guide at /docs/guide.md
 //   /deck/      site/deck/ public product deck
 //   /engineers/ site/engineers/ architecture and audit page
