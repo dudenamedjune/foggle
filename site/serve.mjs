@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
 
 // Serves the assembled Pages bundle (publish/), which is the same tree the
-// GitHub Pages workflow deploys: landing at /, docs at /docs/, light at
-// /light/, demo at /demo/ and Studio at /studio/. Run `pnpm site` to assemble
-// the bundle first; re-run it after editing site files.
+// GitHub Pages workflow deploys: landing at /, docs at /docs/, deck at /deck/,
+// engineers at /engineers/, light at /light/, demo at /demo/ and Studio at
+// /studio/. Run `pnpm site` to assemble the bundle first; re-run it after
+// editing site files.
 const root = resolve(fileURLToPath(new URL('../publish', import.meta.url)))
 const port = Number(process.env.PORT ?? 5175)
 
