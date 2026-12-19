@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>foggle · product deck</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214.5%22%20fill%3D%22%234c8dff%22/%3E%20%3Crect%20x%3D%221.1%22%20y%3D%221.1%22%20width%3D%2261.8%22%20height%3D%2261.8%22%20rx%3D%2213.4%22%20fill%3D%22none%22%20stroke%3D%22%233a7bf0%22%20stroke-width%3D%222.2%22/%3E%20%3Cpath%20d%3D%22M32%2029.5h0%22%20stroke%3D%22%23fff%22/%3E%20%3Cpath%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20d%3D%22%20M13%2022.5h38a5%205%200%200%201%205%205v9.5a9%209%200%200%201-9%209h-7.2a5.2%205.2%200%200%201-4.9-3.5%203.05%203.05%200%200%200-5.8%200A5.2%205.2%200%200%201%2024.2%2046H17a9%209%200%200%201-9-9v-9.5a5%205%200%200%201%205-5z%20M14.5%2028h11a1.5%201.5%200%200%201%201.5%201.5V36a4.5%204.5%200%200%201-4.5%204.5h-5A4.5%204.5%200%200%201%2013%2036v-6.5A1.5%201.5%200%200%201%2014.5%2028z%20M38.5%2028h11a1.5%201.5%200%200%201%201.5%201.5V36a4.5%204.5%200%200%201-4.5%204.5h-5A4.5%204.5%200%200%201%2037%2036v-6.5a1.5%201.5%200%200%201%201.5-1.5z%22/%3E%20%3Ccircle%20cx%3D%2217.2%22%20cy%3D%2231.6%22%20r%3D%221.9%22%20fill%3D%22%23fff%22/%3E%20%3Ccircle%20cx%3D%2241.2%22%20cy%3D%2231.6%22%20r%3D%221.9%22%20fill%3D%22%23fff%22/%3E%20%3C/svg%3E">
 <style>
@@ -17,25 +17,45 @@
     --ok: #4ade80;
     --amber: #fbbf24;
     --rose: #fb7185;
+    --bar-h: 0px;
   }
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    overflow-x: hidden;
+  }
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     overflow: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
   }
   .slide {
     display: none;
     position: absolute;
     inset: 0;
-    padding: 6vh 6.8vw 9.2vh;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 6vh clamp(24px, 5.2vw, 6.8vw) 9.2vh;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .slide.active { display: flex; }
+  .slide-inner {
+    width: 100%;
+    min-width: 0;
+    margin: auto 0;
+  }
 
   .kicker-row {
     display: flex;
@@ -139,6 +159,7 @@
     display: flex;
     flex-direction: column;
     gap: 1vh;
+    min-width: 0;
   }
   .card.highlight {
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -206,9 +227,15 @@
     letter-spacing: 0.1em;
   }
 
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 2.8vh;
+  }
   table.comp {
     border-collapse: collapse;
-    margin-top: 2.8vh;
     width: 100%;
     font-size: clamp(12px, 1.05vw, 16px);
   }
@@ -247,6 +274,7 @@
     border-radius: 10px;
     background: #0d0e11;
     padding: 1.15vh 0.9vw;
+    min-width: 0;
   }
   .stat-box .val {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -279,10 +307,12 @@
     gap: 2.5vw;
     width: 100%;
   }
+  .cover-copy, .ask-copy { min-width: 0; }
   .cover-art, .ask-art {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-width: 0;
   }
   .mascot-hero {
     width: clamp(260px, 31vw, 480px);
@@ -360,15 +390,16 @@
 
   .foot {
     position: fixed;
-    left: 6.8vw;
-    right: 6.8vw;
-    bottom: 2.8vh;
+    left: clamp(24px, 5.2vw, 6.8vw);
+    right: clamp(24px, 5.2vw, 6.8vw);
+    bottom: calc(2.8vh + env(safe-area-inset-bottom));
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: clamp(11px, 0.95vw, 14px);
     color: #52525b;
     pointer-events: none;
+    z-index: 11;
   }
   .foot .left {
     position: absolute;
@@ -384,11 +415,38 @@
     opacity: 0.82;
     flex-shrink: 0;
   }
-  .dots {
+  .deck-bar {
     position: fixed;
-    left: 50%;
-    bottom: 2.8vh;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    padding: 0 clamp(24px, 5.2vw, 6.8vw) calc(2.8vh + env(safe-area-inset-bottom));
+  }
+  .deck-bar .dots,
+  .deck-bar .count,
+  .deck-bar .nav-btn { pointer-events: auto; }
+  .nav-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #14161c;
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+  .dots {
     display: flex;
     gap: 8px;
     z-index: 10;
@@ -405,9 +463,9 @@
   }
   .dots button.on { background: var(--accent); transform: scale(1.25); }
   .count {
-    position: fixed;
-    right: 6.8vw;
-    bottom: 2.8vh;
+    position: absolute;
+    right: clamp(24px, 5.2vw, 6.8vw);
+    bottom: calc(2.8vh + env(safe-area-inset-bottom));
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
     font-size: clamp(11px, 0.95vw, 14px);
     color: #52525b;
@@ -420,7 +478,7 @@
     bottom: 0;
     background: #141418;
     border-top: 1px solid var(--line);
-    padding: 1.8vh 6.8vw 2.4vh;
+    padding: 1.8vh 6.8vw calc(2.4vh + env(safe-area-inset-bottom));
     font-size: clamp(12.5px, 1.05vw, 15.5px);
     color: #d4d4d8;
     line-height: 1.5;
@@ -429,20 +487,199 @@
   body.notes-on div.notes { display: block; }
   body.notes-on .slide { padding-bottom: 16vh; }
   body.notes-on .foot,
-  body.notes-on .dots,
-  body.notes-on .count { bottom: 12vh; }
+  body.notes-on .count { bottom: calc(12vh + env(safe-area-inset-bottom)); }
+  body.notes-on .deck-bar { padding-bottom: calc(12vh + env(safe-area-inset-bottom)); }
   div.notes b { color: var(--accent-ink); font-weight: 600; margin-right: 0.5em; }
   .slide aside.notes { display: none; }
-  @media (max-width: 900px) {
-    .cover-grid, .ask-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+  @media (min-width: 680px) {
+    .slide {
+      justify-content: flex-start;
+      padding: max(20px, env(safe-area-inset-top)) clamp(24px, 5.2vw, 6.8vw) calc(8.4vh + env(safe-area-inset-bottom));
+    }
+    .slide-inner { margin: auto 0; }
+    .cover-grid {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+      gap: clamp(16px, 2.5vw, 36px);
+    }
+    .ask-grid {
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.62fr);
+      gap: clamp(16px, 2.5vw, 36px);
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .foot { display: flex; }
+    .nav-btn { display: none; }
+    .deck-bar {
+      pointer-events: none;
+      justify-content: center;
+      background: transparent;
+      border-top: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      min-height: 0;
+      padding: 0 clamp(24px, 5.2vw, 6.8vw) calc(2.8vh + env(safe-area-inset-bottom));
+    }
+    .dots {
+      flex: none;
+      max-width: none;
+      flex-wrap: nowrap;
+    }
+    .count {
+      position: absolute;
+      right: clamp(24px, 5.2vw, 6.8vw);
+      bottom: calc(2.8vh + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (min-width: 720px) {
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 680px) and (max-width: 719px) {
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 960px) {
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 680px) and (max-width: 1113px) {
     table.comp td:first-child { white-space: normal; }
-    .cta-row { gap: 10px; width: 100%; }
+    table.comp td, table.comp th {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+  }
+
+  @media (min-width: 680px) and (max-height: 740px) {
+    .slide {
+      padding: max(14px, env(safe-area-inset-top)) clamp(24px, 5.2vw, 6.8vw) calc(52px + env(safe-area-inset-bottom));
+    }
+    h1 { font-size: clamp(34px, 8.4vh, 72px); }
+    h2, h2.wide { font-size: clamp(22px, 4.6vh, 40px); max-width: none; }
+    .sub, .motto { font-size: clamp(13px, 2.3vh, 18px); margin-top: clamp(8px, 1.6vh, 16px); }
+    .sub-sm { font-size: clamp(12px, 2vh, 15px); margin-top: clamp(8px, 1.4vh, 14px); }
+    .kicker-row { margin-bottom: clamp(6px, 1.2vh, 12px); }
+    .brandrow { margin-bottom: clamp(8px, 1.4vh, 16px); }
+    .grid-2, .grid-3, .grid-4 { margin-top: clamp(10px, 1.8vh, 20px); gap: clamp(8px, 1.2vw, 16px); }
+    .card { padding: clamp(10px, 1.8vh, 16px) clamp(10px, 1.3vw, 16px); gap: clamp(6px, 1.1vh, 10px); }
+    .card h3 { font-size: clamp(14px, 2.4vh, 19px); }
+    .card p, .card ul li { font-size: clamp(12px, 2vh, 15.5px); }
+    .table-wrap { margin-top: clamp(10px, 1.8vh, 18px); }
+    table.comp { font-size: clamp(11px, 1.8vh, 15px); }
+    table.comp td, table.comp th { padding: clamp(6px, 1.2vh, 12px) clamp(6px, 0.9vw, 12px); }
+    .cta-row { margin-top: clamp(10px, 1.8vh, 20px); }
+    .mascot-hero { width: clamp(132px, 32vh, 280px); }
+    .mascot-cameo { width: clamp(112px, 26vh, 220px); }
+    .stat-box { padding: clamp(6px, 1.2vh, 10px) clamp(6px, 0.8vw, 10px); }
+    .stat-box .val { font-size: clamp(13px, 2.2vh, 18px); }
+  }
+
+  @media (max-width: 679px) {
+    .slide {
+      justify-content: flex-start;
+      padding: max(20px, env(safe-area-inset-top)) 20px calc(76px + env(safe-area-inset-bottom));
+    }
+    .slide-inner { margin: 0; }
+    h2, h2.wide { max-width: none; }
+    .cover-grid, .ask-grid { grid-template-columns: 1fr; gap: 18px; }
+    .mascot-hero { width: clamp(168px, 42vw, 240px); }
+    .mascot-cameo { width: clamp(132px, 34vw, 190px); }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 14px 14px; }
+    table.comp {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 0;
+    }
+    table.comp td:first-child { white-space: normal; }
+    table.comp td, table.comp th {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      padding: 10px 8px;
+    }
+    :root { --bar-h: 60px; }
+    .cta-row { gap: 10px; width: 100%; flex-direction: column; align-items: stretch; }
+    .cta-row .btn { width: 100%; white-space: normal; text-align: center; }
+    .foot { display: none; }
+    .foot .left { display: none; }
+    .nav-btn { display: inline-flex; }
+    .deck-bar {
+      pointer-events: auto;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: calc(60px + env(safe-area-inset-bottom));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--line);
+    }
+    .dots {
+      flex: 1;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-width: calc(100% - 148px);
+    }
+    .dots button {
+      width: 8px;
+      height: 8px;
+    }
+    .count {
+      position: static;
+      flex-shrink: 0;
+      min-width: 3.4em;
+      text-align: right;
+    }
+    .stat-row {
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 8px;
+    }
+    .stat-box { padding: 8px 8px; }
+    .stat-box .val { font-size: 13px; }
+    .stat-box .lbl { font-size: 10px; }
+    .table-wrap table.comp { min-width: 0; width: 100%; }
+    body.notes-on .deck-bar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    body.notes-on .slide { padding-bottom: calc(76px + 28vh + env(safe-area-inset-bottom)); }
+    div.notes { bottom: calc(60px + env(safe-area-inset-bottom)); padding-bottom: 12px; }
+  }
+
+  @media (max-width: 430px) {
+    h1 { font-size: clamp(36px, 10.4vw, 44px); }
+    h2, h2.wide { font-size: clamp(22px, 6.1vw, 28px); }
+    .sub, .motto, .card p, .card ul li { font-size: clamp(14px, 3.8vw, 16px); }
+    .mascot-hero { width: clamp(150px, 46vw, 190px); }
+    .mascot-cameo { width: clamp(120px, 36vw, 150px); }
+    .brandrow { gap: 10px; margin-bottom: 12px; }
+    .brandmark-svg { width: 42px; height: 42px; }
+    .kicker-row { margin-bottom: 10px; }
+    .grid-2, .grid-3, .grid-4 { margin-top: 14px; }
+    .table-wrap { margin-top: 14px; }
+  }
+
+  @media (max-width: 679px) and (max-height: 740px) {
+    .kicker-row { margin-bottom: 8px; }
+    .sub, .sub-sm, .motto { margin-top: 10px; }
+    .grid-2, .grid-3, .grid-4 { margin-top: 12px; gap: 10px; }
+    .card { padding: 12px 12px; gap: 8px; }
+    .table-wrap { margin-top: 12px; }
+    .cta-row { margin-top: 14px; }
+    .mascot-hero { width: clamp(120px, 22vh, 200px); }
+    .mascot-cameo { width: clamp(100px, 18vh, 160px); }
+    h2, h2.wide { font-size: clamp(22px, 3.4vh, 34px); }
+  }
+
+  @media (min-width: 1200px) and (min-height: 741px) {
+    .slide { padding: 6vh clamp(24px, 5.2vw, 6.8vw) 9.2vh; }
   }
 </style>
 </head>
 <body>
 
 <section class="slide" data-title="Title">
+  <div class="slide-inner">
   <div class="cover-grid">
     <div class="cover-copy">
       <div class="brandrow">
@@ -530,11 +767,13 @@
 </svg>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Most teams ship features every week without knowing what actually keeps users coming back. Foggle reads the observed user journey from your app, shows what drives retention, and helps coding agents ship approved improvements.</aside>
 </section>
 
 <section class="slide" data-title="The problem">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">The problem</p></div>
   <h2 class="wide">Teams ship faster than ever, while legacy analytics tools drain engineering time and stop at charts.</h2>
   <div class="grid-3">
@@ -554,11 +793,13 @@
       <p>Charts end up in slide decks and meetings. Nothing connects real user behavior back to the codebase to fix the experience.</p>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Shipping code is no longer the bottleneck. Legacy analytics tools consume engineering time and leave teams with static charts instead of better products.</aside>
 </section>
 
 <section class="slide" data-title="Why now">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Why now</p></div>
   <h2 class="wide">Coding agents made shipping code cheap. Knowing what keeps users coming back is the new bottleneck.</h2>
   <div class="grid-3">
@@ -578,11 +819,13 @@
       <p>Modern products need real engagement insight without shipping personal user data to third-party trackers.</p>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Coding agents flipped the constraint from writing code to knowing which code matters. Foggle turns real user behavior into the signal that guides every next change.</aside>
 </section>
 
 <section class="slide" data-title="The solution">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">The solution</p></div>
   <h2 class="wide">Foggle turns the observed user journey into human-approved code improvements.</h2>
   <div class="grid-4">
@@ -608,11 +851,13 @@
     </div>
   </div>
   <p class="sub-sm">Faster load times, smaller bundles, and lower hosting costs follow naturally from keeping what users love and trimming what they skip.</p>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> This is the closed loop. Foggle observes the user journey, audits what sticks, writes a deterministic brief, and hands coding agents a focused change for a human-approved pull request.</aside>
 </section>
 
 <section class="slide" data-title="Product and privacy">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Product and privacy</p></div>
   <h2 class="wide">Built for on-device privacy today, with encrypted team sync next.</h2>
   <div class="grid-2">
@@ -636,11 +881,13 @@
       </ul>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Today, the SDK, Foggle audit, and live Studio run completely on device with zero PII leaving the browser. Next, encrypted team sync uses ephemeral AI-computed cohorts and post-quantum Kyber encryption.</aside>
 </section>
 
 <section class="slide" data-title="Who it is for">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Who it is for</p></div>
   <h2 class="wide">Start with vibe-coding builders and startups, then expand into enterprise teams.</h2>
   <div class="grid-2">
@@ -656,13 +903,16 @@
     </div>
   </div>
   <p class="sub-sm">Product engineers can drop Foggle into an existing React app, keep guards in place, and review every suggested change before it ships.</p>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Foggle is built first for vibe-coding builders and startups who want product judgment without enterprise overhead. Enterprise product teams are the next audience, once the same loop needs to run across more people.</aside>
 </section>
 
 <section class="slide" data-title="How it compares">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">How it compares</p></div>
   <h2 class="wide">Existing tools measure, flag, or lint. None close the loop to better code.</h2>
+  <div class="table-wrap">
   <table class="comp">
     <thead>
       <tr>
@@ -699,11 +949,14 @@
       </tr>
     </tbody>
   </table>
+  </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Analytics tools give you charts, flag tools give you manual tests, and lint tools ignore user value. Foggle connects what users return for directly to approved pull requests.</aside>
 </section>
 
 <section class="slide" data-title="How adoption works">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">How adoption works</p></div>
   <h2 class="wide">Bottom-up adoption that grows from free local use into team workflows.</h2>
   <div class="grid-2">
@@ -726,11 +979,13 @@
       </ul>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Builders adopt Foggle free on device with zero backend setup. Teams grow into shared workflows when they want cross-user journeys, encrypted sync, and approved pull request handoff.</aside>
 </section>
 
 <section class="slide" data-title="Working today">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Working today</p></div>
   <h2 class="wide">Working code you can test in the browser right now.</h2>
   <div class="grid-2">
@@ -755,11 +1010,13 @@
       <div class="card-foot">Simulated demo data for product walkthrough only. No fabricated customer metrics.</div>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> You can inspect the working code and try the live Studio right now. The Northstar numbers are illustrative demo data, not customer traction.</aside>
 </section>
 
 <section class="slide" data-title="Architecture and privacy">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Architecture and privacy</p></div>
   <h2 class="wide">A simple two-part architecture designed to keep user data private.</h2>
   <div class="grid-2">
@@ -784,11 +1041,13 @@
       <p>When team sync launches, Foggle will combine ephemeral AI-computed cohorts with NIST post-quantum Kyber encryption so teams learn across users without storing PII.</p>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Architecture</span></span></div>
   <aside class="notes"><b>Say:</b> The architecture is intentionally simple and privacy-first. Today everything stays on device, and planned cloud sync uses ephemeral cohorts plus post-quantum Kyber encryption.</aside>
 </section>
 
 <section class="slide" data-title="Roadmap and v0.1 scope">
+  <div class="slide-inner">
   <div class="kicker-row"><p class="kicker">Roadmap and honest v0.1 scope</p></div>
   <h2 class="wide">Honest about v0.1 limits today and clear on the roadmap ahead.</h2>
   <div class="grid-2">
@@ -811,11 +1070,13 @@
       </ul>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Roadmap</span></span></div>
   <aside class="notes"><b>Say:</b> Being transparent about v0.1 scope builds trust. Every next step builds on the working code that already runs in the browser today.</aside>
 </section>
 
 <section class="slide" data-title="Try it">
+  <div class="slide-inner">
   <div class="ask-grid">
     <div class="ask-copy">
       <div class="kicker-row"><p class="kicker">Try it</p></div>
@@ -904,12 +1165,17 @@
 </svg>
     </div>
   </div>
+  </div>
   <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Leave this slide up. The hosted Studio recomputes the report live from a real metafile joined to this browser's events. Arrows move, N toggles these notes, and the dots jump.</aside>
 </section>
 
-<div class="dots" role="tablist" aria-label="Slides"></div>
-<p class="count"></p>
+<div class="deck-bar">
+  <button type="button" class="nav-btn nav-prev" aria-label="Previous slide">‹</button>
+  <div class="dots" role="tablist" aria-label="Slides"></div>
+  <p class="count"></p>
+  <button type="button" class="nav-btn nav-next" aria-label="Next slide">›</button>
+</div>
 <div class="notes"></div>
 
 <script>
@@ -917,6 +1183,8 @@
   const dotsBox = document.querySelector('.dots')
   const count = document.querySelector('.count')
   const notesPanel = document.querySelector('div.notes')
+  const prevBtn = document.querySelector('.nav-prev')
+  const nextBtn = document.querySelector('.nav-next')
   let index = 0
 
   slides.forEach((slide, k) => {
@@ -934,15 +1202,38 @@
   function show(n) {
     index = Math.max(0, Math.min(slides.length - 1, n))
     slides.forEach((slide, k) => slide.classList.toggle('active', k === index))
-    dots.forEach((dot, k) => dot.classList.toggle('on', k === index))
+    dots.forEach((dot, k) => {
+      dot.classList.toggle('on', k === index)
+      if (k === index) dot.setAttribute('aria-current', 'true')
+      else dot.removeAttribute('aria-current')
+    })
     count.textContent = `${index + 1} / ${slides.length}`
     notesPanel.textContent = ''
     const note = slides[index].querySelector('.notes')
     if (note) notesPanel.innerHTML = note.innerHTML
+    slides[index].scrollTop = 0
+    prevBtn.disabled = index === 0
+    nextBtn.disabled = index === slides.length - 1
     history.replaceState(null, '', '#' + (index + 1))
   }
 
   function toggleNotes() { document.body.classList.toggle('notes-on') }
+
+  function allowClickAdvance() {
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    return window.innerWidth > 679 && coarse === false
+  }
+
+  prevBtn.addEventListener('click', (event) => {
+    event.stopPropagation()
+    show(index - 1)
+    prevBtn.blur()
+  })
+  nextBtn.addEventListener('click', (event) => {
+    event.stopPropagation()
+    show(index + 1)
+    nextBtn.blur()
+  })
 
   addEventListener('keydown', (event) => {
     const interactive = event.target.closest('a, button')
@@ -958,17 +1249,29 @@
   })
 
   addEventListener('click', (event) => {
-    if (event.target.closest('a, button, .dots, .notes')) return
+    if (allowClickAdvance() === false) return
+    if (event.target.closest('a, button, .dots, .notes, .deck-bar, .table-wrap')) return
     show(index + 1)
   })
 
   let touchX = null
-  addEventListener('touchstart', (event) => { touchX = event.touches[0].clientX }, { passive: true })
+  let touchY = null
+  let touchIgnore = false
+  addEventListener('touchstart', (event) => {
+    const touch = event.touches[0]
+    touchX = touch.clientX
+    touchY = touch.clientY
+    touchIgnore = event.target.closest('.table-wrap') === null ? false : true
+  }, { passive: true })
   addEventListener('touchend', (event) => {
-    if (touchX === null) return
+    if (touchX === null || touchY === null) return
     const dx = event.changedTouches[0].clientX - touchX
-    if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1))
+    const dy = event.changedTouches[0].clientY - touchY
+    const shouldSwipe = touchIgnore === false && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4
     touchX = null
+    touchY = null
+    touchIgnore = false
+    if (shouldSwipe) show(index + (dx < 0 ? 1 : -1))
   }, { passive: true })
 
   function initialSlide() {
