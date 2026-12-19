@@ -9,6 +9,7 @@ import {
   applySignal,
   createEmitter,
   mergeLegacyRankingStats,
+  sanitizeStatsMap,
   ranksEngagement,
   signalNameForInteraction,
   createSource,
@@ -96,18 +97,20 @@ function seedRemoteStats(
   }
 }
 
-function statsHaveSignals(stats: StatsMap | undefined): boolean {
-  if (!stats) return false
-  return Object.values(stats).some((entry) => entry.signals !== undefined)
+function statsHaveSignals(stats: unknown): boolean {
+  const clean = sanitizeStatsMap(stats)
+  return Object.values(clean).some((entry) => entry.signals !== undefined)
 }
 
-function hydrateStats(
-  savedStats: StatsMap | undefined,
-  savedRankingStats: StatsMap | undefined,
+export function hydrateStats(
+  savedStats: unknown,
+  savedRankingStats: unknown,
 ): StatsMap | undefined {
-  if (!savedStats && !savedRankingStats) return undefined
-  if (statsHaveSignals(savedStats)) return savedStats
-  return mergeLegacyRankingStats(savedStats ?? {}, savedRankingStats)
+  if (savedStats == null && savedRankingStats == null) return undefined
+  const cleanStats = sanitizeStatsMap(savedStats)
+  const cleanRanking = sanitizeStatsMap(savedRankingStats)
+  if (statsHaveSignals(cleanStats)) return cleanStats
+  return mergeLegacyRankingStats(cleanStats, cleanRanking)
 }
 
 function intervalReady(

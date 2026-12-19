@@ -4,13 +4,36 @@ export function emptyStats(): WidgetStats {
   return { impressions: 0, interactions: 0, dwellMs: 0, positions: {} }
 }
 
+export function isWidgetStats(entry: unknown): entry is WidgetStats {
+  return entry !== null && typeof entry === 'object' && !Array.isArray(entry)
+}
+
+export function sanitizeStatsMap(stats: unknown): StatsMap {
+  if (!stats || typeof stats !== 'object' || Array.isArray(stats)) return {}
+  const next: StatsMap = {}
+  for (const [id, entry] of Object.entries(stats as Record<string, unknown>)) {
+    if (!isWidgetStats(entry)) continue
+    next[id] = entry
+  }
+  return next
+}
+
 export function statsFor(stats: StatsMap, id: string): WidgetStats {
-  return stats[id] ?? emptyStats()
+  if (!Object.hasOwn(stats, id)) return emptyStats()
+  const entry = stats[id]
+  if (!isWidgetStats(entry)) return emptyStats()
+  return entry
 }
 
 function withFirstSeen(stats: WidgetStats, now: number): WidgetStats {
   if (stats.firstSeenAt !== undefined) return stats
   return { ...stats, firstSeenAt: now }
+}
+
+/** Finite numbers are kept. Any other value falls back to 1. */
+export function signalValue(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  return 1
 }
 
 function nextSignal(current: SignalStats | undefined, value: number, now: number): SignalStats {
@@ -24,7 +47,8 @@ function nextSignal(current: SignalStats | undefined, value: number, now: number
 
 /**
  * Records one named signal on a widget. Count increments by 1. Value adds
- * `opts.value` (default 1). firstSeenAt is set on the first signal if unset.
+ * `opts.value` when it is a finite number, otherwise 1. firstSeenAt is set
+ * on the first signal if unset.
  */
 export function applySignal(
   stats: StatsMap,
@@ -34,7 +58,7 @@ export function applySignal(
 ): StatsMap {
   const current = statsFor(stats, id)
   const now = opts.now ?? Date.now()
-  const value = opts.value ?? 1
+  const value = opts.value === undefined ? 1 : signalValue(opts.value)
   const previous = current.signals?.[signal]
   const signals = { ...(current.signals ?? {}), [signal]: nextSignal(previous, value, now) }
   const dwellMs = signal === 'dwell' ? current.dwellMs + Math.max(0, value) : current.dwellMs
@@ -165,24 +189,27 @@ export function ranksEngagement(
 }
 
 function statsHaveSignals(stats: StatsMap): boolean {
-  return Object.values(stats).some((entry) => entry.signals !== undefined)
+  return Object.values(stats).some((entry) => isWidgetStats(entry) && entry.signals !== undefined)
 }
 
 /**
  * Seeds click signals from a legacy ranking snapshot when stored stats have
  * no signals map yet. Impression counts stay on the full stats snapshot.
+ * Null, primitive, and non-object entries are dropped.
  */
 export function mergeLegacyRankingStats(
   stats: StatsMap,
   rankingStats: StatsMap | undefined,
 ): StatsMap {
-  if (!rankingStats) return stats
-  if (statsHaveSignals(stats)) return stats
-  const ids = new Set([...Object.keys(stats), ...Object.keys(rankingStats)])
+  const cleanStats = sanitizeStatsMap(stats)
+  const cleanRanking = rankingStats === undefined ? undefined : sanitizeStatsMap(rankingStats)
+  if (!cleanRanking) return cleanStats
+  if (statsHaveSignals(cleanStats)) return cleanStats
+  const ids = new Set([...Object.keys(cleanStats), ...Object.keys(cleanRanking)])
   const next: StatsMap = {}
   for (const id of ids) {
-    const current = stats[id] ?? emptyStats()
-    const ranking = rankingStats[id]
+    const current = statsFor(cleanStats, id)
+    const ranking = Object.hasOwn(cleanRanking, id) ? cleanRanking[id] : undefined
     if (!ranking || ranking.interactions <= 0) {
       next[id] = current
       continue

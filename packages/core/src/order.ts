@@ -178,6 +178,47 @@ function previousStamp(
   return previous.reorderedAt ?? previous.createdAt
 }
 
+function isExactPermutation(
+  previous: unknown,
+  declared: readonly WidgetConfig[],
+): previous is string[] {
+  if (!Array.isArray(previous)) return false
+  if (previous.length !== declared.length) return false
+  if (!previous.every((id) => typeof id === 'string')) return false
+  const expected = new Set(declared.map((widget) => widget.id))
+  if (expected.size !== declared.length) return false
+  const seen = new Set<string>()
+  for (const id of previous) {
+    if (!expected.has(id) || seen.has(id)) return false
+    seen.add(id)
+  }
+  return seen.size === declared.length
+}
+
+function cooldownInvariantsHold(
+  declared: readonly WidgetConfig[],
+  previous: readonly string[],
+): boolean {
+  const pinned = declared.filter((widget) => widget.alwaysShow)
+  for (let i = 0; i < pinned.length; i++) {
+    if (previous[i] !== pinned[i].id) return false
+  }
+  for (let i = 0; i < declared.length; i++) {
+    const widget = declared[i]
+    if (widget.neverPersonalize && !widget.alwaysShow && previous.indexOf(widget.id) !== i) {
+      return false
+    }
+  }
+  const byId = new Map(declared.map((widget) => [widget.id, widget]))
+  for (let i = 0; i < previous.length; i++) {
+    const widget = byId.get(previous[i])
+    if (!widget) return false
+    if (widget.rank?.min !== undefined && i < widget.rank.min) return false
+    if (widget.rank?.max !== undefined && i > widget.rank.max) return false
+  }
+  return true
+}
+
 function cooldownOrder(
   declared: readonly WidgetConfig[],
   previousProfile: Pick<Profile, 'order' | 'reorderedAt' | 'createdAt'> | undefined,
@@ -187,7 +228,8 @@ function cooldownOrder(
 ): SlotResolution | undefined {
   if (!inCooldown(previousProfile, slot, now, cooldownMs)) return undefined
   const previous = slot ? previousProfile?.order[slot] : undefined
-  if (!previous || previous.length !== declared.length) return undefined
+  if (!isExactPermutation(previous, declared)) return undefined
+  if (!cooldownInvariantsHold(declared, previous)) return undefined
   return {
     ids: [...previous],
     reasons: Object.fromEntries(previous.map((id) => [id, 'guard:cooldown'])),
@@ -223,6 +265,43 @@ function isEligible(
   return qualifyingSignalCount(current, rules) >= cadence.minSignals
 }
 
+function deepFreeze<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value
+  if (Object.isFrozen(value)) return value
+  Object.values(value as object).forEach((child) => {
+    deepFreeze(child)
+  })
+  return Object.freeze(value)
+}
+
+function snapshot<T>(value: T): T {
+  return deepFreeze(structuredClone(value))
+}
+
+function customScore(
+  scorer: NonNullable<ResolveInput['scoreWidget']>,
+  widget: WidgetConfig,
+  input: ResolveInput,
+  now: number,
+  config: FoggleConfig,
+  fallback: number,
+): number {
+  try {
+    const custom = scorer({
+      widget: snapshot(widget),
+      stats: input.stats?.[widget.id] === undefined ? undefined : snapshot(input.stats[widget.id]),
+      allStats: snapshot(input.stats ?? {}),
+      now,
+      config: snapshot(config),
+      defaultScore: fallback,
+    })
+    if (!Number.isFinite(custom)) return fallback
+    return custom
+  } catch {
+    return fallback
+  }
+}
+
 function scoreOne(
   widget: WidgetConfig,
   input: ResolveInput,
@@ -235,16 +314,7 @@ function scoreOne(
   if (!eligible) return { score: priorScore(widget), eligible: false }
   const fallback = defaultScoreWidget(widget, input.stats, now, ranking)
   if (!input.scoreWidget) return { score: fallback, eligible: true }
-  const custom = input.scoreWidget({
-    widget,
-    stats: input.stats?.[widget.id],
-    allStats: input.stats ?? {},
-    now,
-    config,
-    defaultScore: fallback,
-  })
-  if (!Number.isFinite(custom)) return { score: fallback, eligible: true }
-  return { score: custom, eligible: true }
+  return { score: customScore(input.scoreWidget, widget, input, now, config, fallback), eligible: true }
 }
 
 function hysteresisAllows(
@@ -384,10 +454,12 @@ function personalise(
     ...ranking,
     maxMovePerWeek: maxMove,
   })
+  const rebound = enforceBounds(declared, stabilised.ids)
   const mergedReasons: Record<string, string> = {
     ...reasons,
     ...bounded.reasons,
     ...stabilised.reasons,
+    ...rebound.reasons,
   }
 
   for (const w of free) {
@@ -397,7 +469,7 @@ function personalise(
     }
   }
 
-  return { ids: stabilised.ids, reasons: mergedReasons }
+  return { ids: rebound.ids, reasons: mergedReasons }
 }
 
 function enforceBounds(

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -164,6 +164,30 @@ describe('npm staging package', () => {
     expect(existsSync(join(repoRoot, 'packages/audit/dist/stale-leak.js'))).toBe(false)
     expect(existsSync(join(repoRoot, 'packages/core/dist'))).toBe(false)
     expect(existsSync(join(repoRoot, 'packages/core/tsconfig.tsbuildinfo'))).toBe(false)
+  })
+
+  it('excludes a symlink inside a slice dist when staging without compile', () => {
+    const repoRoot = fixtureRepo()
+    const secret = join(repoRoot, 'secret.js')
+    writeFileSync(secret, 'export const leaked = true\n')
+    symlinkSync(secret, join(repoRoot, 'packages/core/dist/stale-link.js'))
+    const stageDir = join(repoRoot, 'out')
+    stageNpmPackage({ repoRoot, stageDir, compile: false })
+    expect(existsSync(join(stageDir, 'dist/core/stale-link.js'))).toBe(false)
+    expect(existsSync(join(stageDir, 'dist/core/index.js'))).toBe(true)
+  })
+
+  it('refuses a symlinked slice dist directory', () => {
+    const repoRoot = fixtureRepo()
+    const realDist = join(repoRoot, 'packages/core/dist')
+    const linked = join(repoRoot, 'linked-core-dist')
+    mkdirSync(linked, { recursive: true })
+    writeFileSync(join(linked, 'index.js'), 'export const core = true\n')
+    rmSync(realDist, { recursive: true, force: true })
+    symlinkSync(linked, realDist)
+    expect(() =>
+      stageNpmPackage({ repoRoot, stageDir: join(repoRoot, 'out'), compile: false }),
+    ).toThrow(/symlink/)
   })
 
   it('hard-fails when the React entry is missing the use client directive', () => {

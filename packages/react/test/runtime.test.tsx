@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { memoryStorage } from '@foggle/core'
 import type { FoggleConfig } from '@foggle/core'
-import { FoggleProvider } from '../src/provider.js'
+import { FoggleProvider, hydrateStats } from '../src/provider.js'
 import { useFoggleWidget } from '../src/useFoggleWidget.js'
 import { useFoggleRuntime } from '../src/context.js'
 
@@ -50,5 +50,19 @@ describe('recordSignal runtime surface', () => {
       </FoggleProvider>,
     )
     expect(html).toContain('data-runtime-signal="yes"')
+  })
+})
+
+describe('FoggleProvider hydration', () => {
+  it('drops null and primitive stats entries without throwing', () => {
+    expect(() => hydrateStats({ w1: null, w2: 4 }, undefined)).not.toThrow()
+    expect(hydrateStats({ w1: null, w2: 4 }, undefined)).toEqual({})
+    expect(hydrateStats('corrupt', ['also-corrupt'])).toEqual({})
+    expect(
+      hydrateStats(
+        { a: { impressions: 3, interactions: 0, dwellMs: 0 } },
+        { a: null, b: 1 },
+      )?.a.impressions,
+    ).toBe(3)
   })
 })
