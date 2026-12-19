@@ -529,22 +529,43 @@ function EventDetail({ event }: { event: FoggleEvent }) {
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
+function EmptyStateMark({ mascot, icon }: { mascot: boolean; icon: IconName }) {
+  if (mascot) {
+    return (
+      <img
+        className="studio-empty-foggy"
+        src="./brand/foggle-mascot-v2-c.svg"
+        width={64}
+        height={64}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+      />
+    )
+  }
+  return (
+    <span className="studio-empty-icon" aria-hidden="true">
+      <Icon name={icon} size={18} />
+    </span>
+  )
+}
+
 function EmptyState({
   icon = 'events',
+  mascot = false,
   title,
   children,
   action,
 }: {
   icon?: IconName
+  mascot?: boolean
   title: string
   children: ReactNode
   action?: ReactNode
 }) {
   return (
     <div className="studio-empty">
-      <span className="studio-empty-icon" aria-hidden="true">
-        <Icon name={icon} size={18} />
-      </span>
+      <EmptyStateMark mascot={mascot} icon={icon} />
       <div className="studio-empty-copy">
         <strong>{title}</strong>
         <p>{children}</p>
@@ -644,9 +665,14 @@ function Sidebar({
   return (
     <aside className="studio-sidebar">
       <div className="studio-brand">
-        <span className="studio-brand-mark" aria-hidden="true">
-          f
-        </span>
+        <img
+          className="studio-brand-mark"
+          src="./brand/foggle-icon-a.svg"
+          width={30}
+          height={30}
+          alt=""
+          aria-hidden="true"
+        />
         <span className="studio-brand-name">foggle</span>
         <span className="studio-brand-pill">Studio</span>
       </div>
@@ -1248,6 +1274,7 @@ function OverviewView({
         </header>
         {recent.length === 0 ? (
           <EmptyState
+            mascot
             title="No events yet"
             action={
               <button type="button" className="studio-btn studio-btn-primary" onClick={onOpenDemo}>
@@ -2131,7 +2158,10 @@ function EventsView({ events }: { events: FoggleEvent[] }) {
 
         {displayed.length === 0 ? (
           <div className="studio-panel-pad">
-            <EmptyState title={events.length === 0 ? 'No events yet' : 'Nothing matches this filter'}>
+            <EmptyState
+              mascot={events.length === 0}
+              title={events.length === 0 ? 'No events yet' : 'Nothing matches this filter'}
+            >
               {events.length === 0
                 ? 'Open the live demo and scroll the feed. Impressions land after a widget stays half-visible for a second; clicks, remote loads and vitals follow. Event capture must be on.'
                 : 'No events of this kind have been captured in this browser yet. Pick another filter or reset the demo to start fresh.'}
