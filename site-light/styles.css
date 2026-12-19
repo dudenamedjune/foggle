@@ -575,7 +575,8 @@ pre code {
   }
 
   .hero-copy .hero-cta,
-  .hero-copy .trust-row { justify-content: flex-start; }
+  .hero-copy .trust-row,
+  .hero-copy .prompt-bar { justify-content: flex-start; }
 
   .foggy-hero {
     order: 0;
@@ -596,9 +597,7 @@ pre code {
   }
   .hero-cta { margin-top: 16px; }
   .trust-row { margin-top: 12px; }
-  .prompt-bar { margin-top: 12px; padding: 10px; }
-  .prompt-text { margin-top: 6px; line-height: 1.4; }
-  .prompt-help { margin-top: 6px; }
+  .prompt-bar { margin-top: 12px; }
 }
 
 .trust-row {
@@ -628,59 +627,28 @@ pre code {
 }
 
 .prompt-bar {
-  align-self: stretch;
-  width: 100%;
-  max-width: 640px;
-  margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--canvas);
-  box-shadow: var(--shadow-xs);
-  text-align: left;
-}
-
-.prompt-kicker {
-  color: var(--text-3);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.prompt-text {
-  margin-top: 8px;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.prompt-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 10px;
+  justify-content: center;
+  gap: 8px 16px;
+  width: 100%;
+  margin-top: 16px;
 }
 
 .prompt-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 148px;
+  display: inline-grid;
+  place-items: center;
   min-height: 44px;
-  padding: 10px 14px;
+  max-width: 100%;
+  padding: 10px 16px;
   border: 1px solid var(--control-line);
   border-radius: var(--radius-sm);
   background: var(--canvas);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
   cursor: pointer;
 }
 
@@ -689,16 +657,25 @@ pre code {
   border-color: var(--ink);
 }
 
+.prompt-copy-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
 .prompt-copy-btn .icon {
   width: 15px;
   height: 15px;
 }
 
-.prompt-copy-label {
-  display: inline-block;
-  min-width: 6.6em;
-  text-align: left;
-}
+.prompt-copy-done { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-idle { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
 
 .prompt-agent-link {
   display: inline-flex;
@@ -709,13 +686,6 @@ pre code {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.prompt-help {
-  margin-top: 8px;
-  color: var(--text-3);
-  font-size: 12.5px;
-  line-height: 1.45;
 }
 
 /* --------------------------------------------------------------------------
@@ -1595,7 +1565,7 @@ pre code {
     justify-content: center;
   }
 
-  .prompt-copy-btn { width: 100%; }
+  .prompt-bar { justify-content: center; }
 
   .trust-row {
     gap: 8px 14px;

@@ -36,6 +36,7 @@
     <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></symbol>
     <symbol id="i-close" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></symbol>
     <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 20 20"><path d="M10 2.8 11.5 8.5 17.2 10 11.5 11.5 10 17.2 8.5 11.5 2.8 10 8.5 8.5z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
   </svg>
 
@@ -92,16 +93,17 @@
           </div>
           <p class="trust" aria-label="At a glance">No backend required<span class="tsep" aria-hidden="true">·</span>Private on-device data<span class="tsep" aria-hidden="true">·</span>Works with any coding agent<span class="tsep" aria-hidden="true">·</span>You approve every change</p>
           <div class="prompt-bar" id="quickstart">
-            <p class="prompt-kicker">Give this to your coding agent</p>
-            <p class="prompt-text">Read https://dudenamedjune.github.io/foggle/agent.md and integrate Foggle into my app step by step.</p>
-            <div class="prompt-actions">
-              <button class="prompt-copy-btn" type="button" data-copy-prompt="Read https://dudenamedjune.github.io/foggle/agent.md and integrate Foggle into my app step by step." aria-live="polite">
-                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
-                <span class="prompt-copy-label">Copy prompt</span>
-              </button>
-              <a class="prompt-agent-link" href="./agent.md">View agent.md</a>
-            </div>
-            <p class="prompt-help">Paste into Cursor, Claude Code, Codex, or any coding agent.</p>
+            <button class="prompt-copy-btn" type="button" data-copy-prompt="Read https://dudenamedjune.github.io/foggle/agent.md and integrate Foggle into my app step by step." aria-live="polite" aria-label="Give this to your coding agent">
+              <span class="prompt-copy-face prompt-copy-idle">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+                Give this to your coding agent
+              </span>
+              <span class="prompt-copy-face prompt-copy-done">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                Copied
+              </span>
+            </button>
+            <a class="prompt-agent-link" href="./agent.md">View agent.md</a>
           </div>
         </div>
         <img class="foggy-mascot foggy-hero foggy-float" src="./brand/foggle-mascot-v2-c.svg" width="120" height="120" alt="" aria-hidden="true">
