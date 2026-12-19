@@ -318,12 +318,14 @@
     gap: 12px;
     margin-top: 2.8vh;
     align-items: center;
+    max-width: 100%;
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 44px;
+    max-width: 100%;
     padding: 11px 18px;
     border: 1px solid transparent;
     border-radius: 10px;
@@ -332,6 +334,7 @@
     line-height: 1;
     letter-spacing: -0.01em;
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
@@ -433,6 +436,7 @@
   @media (max-width: 900px) {
     .cover-grid, .ask-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     table.comp td:first-child { white-space: normal; }
+    .cta-row { gap: 10px; width: 100%; }
   }
 </style>
 </head>
@@ -448,10 +452,6 @@
       <h2 class="wide" style="font-size: clamp(25px, 2.8vw, 43px); color: var(--ink); font-weight: 650;">Is your product actually sticky?</h2>
       <p class="sub">How do you capture real user engagement? How do you know you are building the right thing? Foggle lifts the observed user journey straight from your app and turns it into human-approved code changes that keep users coming back.</p>
       <p class="motto">Make it work. <span>Make it right.</span> Make it fast.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
-        <a class="btn btn-quiet" href="https://github.com/dudenamedjune/foggle" target="_blank" rel="noopener">GitHub repo</a>
-      </div>
     </div>
     <div class="cover-art">
       <svg class="mascot-hero" role="img" aria-label="Foggy mascot wearing glowing sky-blue goggles" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
@@ -742,10 +742,6 @@
         <li>The live browser Studio lets builders test Foggle with zero install.</li>
         <li>On-device personalization and guardrails run cleanly with zero external backend.</li>
       </ul>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
-        <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/demo/" target="_blank" rel="noopener">Open the demo</a>
-      </div>
     </div>
     <div class="card">
       <div class="card-label amber">Illustrative demo · Not customer traction</div>
@@ -827,6 +823,7 @@
       <p class="sub">Open the live Studio, inspect the working code, and walk the observed user journey from engagement to a human-approved pull request.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
+        <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/demo/" target="_blank" rel="noopener">Open the demo</a>
         <a class="btn btn-quiet" href="https://github.com/dudenamedjune/foggle" target="_blank" rel="noopener">View GitHub repo</a>
       </div>
     </div>
