@@ -575,7 +575,8 @@ pre code {
   }
 
   .hero-copy .hero-cta,
-  .hero-copy .trust-row { justify-content: flex-start; }
+  .hero-copy .trust-row,
+  .hero-copy .prompt-bar { justify-content: flex-start; }
 
   .foggy-hero {
     order: 0;
@@ -586,7 +587,7 @@ pre code {
 }
 
 @media (max-width: 899px) {
-  .hero { padding: 16px 0 40px; }
+  .hero { padding: 16px 0 20px; }
   .hero .eyebrow { margin-bottom: 10px; }
   .hero-title { font-size: clamp(30px, 8.2vw, 40px); }
   .hero-sub {
@@ -596,6 +597,7 @@ pre code {
   }
   .hero-cta { margin-top: 16px; }
   .trust-row { margin-top: 12px; }
+  .prompt-bar { margin-top: 12px; }
 }
 
 .trust-row {
@@ -623,6 +625,57 @@ pre code {
   color: var(--green);
   stroke-width: 2;
 }
+
+.prompt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.prompt-copy-btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.prompt-copy-btn:hover {
+  background: var(--inset);
+  border-color: var(--ink);
+}
+
+.prompt-copy-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.prompt-copy-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prompt-copy-done { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-idle { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
 
 /* --------------------------------------------------------------------------
    Sections
@@ -1500,6 +1553,8 @@ pre code {
     flex: 1 1 auto;
     justify-content: center;
   }
+
+  .prompt-bar { justify-content: center; }
 
   .trust-row {
     gap: 8px 14px;

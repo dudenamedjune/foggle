@@ -30,6 +30,7 @@
     <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5l8 4.5v9.5l-8 4.5-8-4.5V7z"/><path d="M12 21V12M4 7l8 5 8-5"/></symbol>
     <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M6 4l12 6.5-5.2 1.8L11 17.5z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="10" height="10" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.2 13.8 10.2 20.8 12 13.8 13.8 12 20.8 10.2 13.8 3.2 12 10.2 10.2z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -92,6 +93,18 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Works with any coding agent</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>You approve every change</li>
           </ul>
+          <div class="prompt-bar" id="quickstart">
+            <button class="prompt-copy-btn" type="button" data-copy-prompt="Read https://dudenamedjune.github.io/foggle/agent.md and integrate Foggle into my app step by step." aria-live="polite" aria-label="Give this to your coding agent">
+              <span class="prompt-copy-face prompt-copy-idle">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg>
+                Give this to your coding agent
+              </span>
+              <span class="prompt-copy-face prompt-copy-done">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+                Copied
+              </span>
+            </button>
+          </div>
         </div>
         <img class="foggy-mascot foggy-hero foggy-float" src="../brand/foggle-mascot-v2-c.svg" width="120" height="120" alt="" aria-hidden="true">
       </div>

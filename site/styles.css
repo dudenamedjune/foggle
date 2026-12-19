@@ -419,6 +419,57 @@ code { font-family: var(--mono); }
 }
 .tsep { margin: 0 10px; }
 
+.prompt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.prompt-copy-btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #14161c;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.prompt-copy-btn:hover {
+  background: #1b1e27;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.prompt-copy-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.prompt-copy-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prompt-copy-done { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-idle { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
+
 @media (min-width: 900px) {
   .hero-stage {
     display: grid;
@@ -433,6 +484,7 @@ code { font-family: var(--mono); }
   }
 
   .hero-copy .hero-cta { justify-content: flex-start; }
+  .hero-copy .prompt-bar { justify-content: flex-start; }
   .hero-copy .hero-title { max-width: 12em; }
   .hero-copy .hero-sub { margin-left: 0; }
 
@@ -445,7 +497,7 @@ code { font-family: var(--mono); }
 }
 
 @media (max-width: 899px) {
-  .hero { padding: 16px 0 40px; }
+  .hero { padding: 16px 0 20px; }
   .hero-engineers { padding-bottom: 20px; }
   .hero .eyebrow { margin-bottom: 10px; }
   .hero-title {
@@ -459,6 +511,7 @@ code { font-family: var(--mono); }
   }
   .hero-cta { margin-top: 16px; }
   .trust { margin-top: 12px; }
+  .prompt-bar { margin-top: 12px; }
 }
 
 @media (max-width: 640px) {
@@ -470,6 +523,7 @@ code { font-family: var(--mono); }
   .hero-cta .btn { width: 100%; }
   .trust { line-height: 1.7; }
   .tsep { margin: 0 6px; }
+  .prompt-bar { justify-content: center; }
 }
 
 /* ---------------------------------------------------------------------
