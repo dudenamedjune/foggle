@@ -880,6 +880,11 @@ code { font-family: var(--mono); }
   width: 20px;
   height: 20px;
   color: var(--text-2);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .cell h3 {
