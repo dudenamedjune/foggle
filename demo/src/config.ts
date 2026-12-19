@@ -39,6 +39,7 @@ export const BASE_CONFIG: FoggleConfig = {
     // Enter, and view impressions never change the order.
     maxMovePerWeek: 3,
     halfLifeDays: 14,
+    cadence: { mode: 'live' },
   },
   guards: {
     aboveFoldMaxBytes: 84_000,

@@ -13,6 +13,7 @@ export interface FoggleWidgetState {
   bucket: 'treatment' | 'holdout' | undefined
   route: string | undefined
   recordInteraction: (type?: string, meta?: Record<string, unknown>) => void
+  recordSignal: (signal: string, value?: number, meta?: Record<string, unknown>) => void
 }
 
 export function useFoggleWidget(id: string): FoggleWidgetState {
@@ -30,5 +31,7 @@ export function useFoggleWidget(id: string): FoggleWidgetState {
     route: runtime?.route,
     recordInteraction: (type = 'click', meta?: Record<string, unknown>) =>
       runtime?.recordInteraction(id, type, position, meta),
+    recordSignal: (signal: string, value?: number, meta?: Record<string, unknown>) =>
+      runtime?.recordSignal(id, signal, value, meta),
   }
 }
