@@ -470,19 +470,6 @@ code { font-family: var(--mono); }
 
 .prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
 
-.prompt-agent-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent);
-  font-size: 14px;
-  text-decoration: underline;
-  text-decoration-color: rgba(77, 141, 255, 0.4);
-  text-underline-offset: 3px;
-}
-
-.prompt-agent-link:hover { text-decoration-color: var(--accent); }
-
 @media (min-width: 900px) {
   .hero-stage {
     display: grid;

@@ -677,17 +677,6 @@ pre code {
 
 .prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
 
-.prompt-agent-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--accent-ink);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* --------------------------------------------------------------------------
    Sections
    -------------------------------------------------------------------------- */
