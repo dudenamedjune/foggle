@@ -65,7 +65,8 @@ import { FoggleSlot } from 'foggle'
 <FoggleSlot id="promo.carousel" component={PromoCarousel} />
 ```
 
-Add a provider to switch on ordering and impression tracking:
+Add a provider to switch on guards and impression tracking. Personalization
+(reordering) stays off until you pass `rollout: { enabled: true }`:
 
 ```tsx
 import { FoggleProvider, FoggleSlot } from 'foggle'
@@ -99,6 +100,13 @@ allowlisted remotes. Each load attempt emits one `load` event with `remoteStatus
 and `loadMs`; a rejection also emits an `error` event with the failure message.
 
 ## Personalization
+
+Personalization is off by default. When `rollout` is omitted, or
+`rollout.enabled` is false, `resolveProfile()` keeps widgets in declared order
+and sets `bucket` to `holdout`. Load-mode guards still run on every slot.
+Telemetry (`impression`, `interaction`, `load`, and the rest) and `foggle/audit`
+work unchanged. To opt into personalization and reordering, pass
+`rollout: { enabled: true }` in `FoggleConfig`.
 
 Ranking reads named signals stored on each widget. The default rules count `click` and `enter`, with a linear curve and a 14 day half-life. Override them on `ranking.signals`:
 
@@ -412,7 +420,7 @@ stops "personalization" from turning into "hide things from people".
 
 MIT.
 
-To publish `0.1.0` from this repo:
+To publish `0.2.0` from this repo:
 
 ```bash
 npm login

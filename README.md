@@ -14,7 +14,7 @@ Put what people actually use first, cut dead weight, and load every asset only w
 
 </div>
 
-foggle is slot-based widget personalization for React, plus a build report that shows which widgets are worth splitting or deferring. `<FoggleSlot>` renders widgets in a per-user order and load mode inside fixed guards. `<FoggleProvider>` is optional, so you can adopt slots one at a time.
+foggle is slot-based widget personalization for React, plus a build report that shows which widgets are worth splitting or deferring. `<FoggleSlot>` renders widgets in a per-user order and load mode inside fixed guards. `<FoggleProvider>` is optional, so you can adopt slots one at a time. Personalization is off by default: omit `rollout` to keep the declared order, apply load guards, and keep telemetry. Pass `rollout: { enabled: true }` to turn reordering on.
 
 ## Install
 

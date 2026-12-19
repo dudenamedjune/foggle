@@ -120,6 +120,7 @@ export interface GuardsConfig {
 }
 
 export interface RolloutConfig {
+  /** Enable personalization/reordering. Defaults to false (opt-in). */
   enabled?: boolean
   /** Share of users kept on the declared order (0..1). */
   holdout?: number

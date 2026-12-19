@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { assertProfile, resolveProfile } from '../src/order.js'
+import { hashUnit } from '../src/hash.js'
+import { assertProfile, isHoldout, resolveProfile } from '../src/order.js'
 import type { FoggleConfig, Profile, StatsMap, WidgetConfig } from '../src/types.js'
 
 const NOW = 1_700_000_000_000
@@ -134,7 +135,7 @@ describe('resolveProfile', () => {
   it('produces profiles that satisfy the guard invariants', () => {
     const cases: Array<Partial<FoggleConfig>> = [
       {},
-      { rollout: { holdout: 1 } },
+      { rollout: { enabled: true, holdout: 1 } },
       { guards: { aboveFoldMaxBytes: 15_000 } },
       { guards: { maxConcurrentRemotes: 0 } },
     ]
@@ -142,6 +143,77 @@ describe('resolveProfile', () => {
       const { cfg, profile } = resolve(patch, stats({ c: [100, 30] }))
       expect(assertProfile(cfg, profile)).toBe(true)
     }
+  })
+})
+
+describe('rollout.enabled default', () => {
+  const engaged = stats({ a: [100, 1], b: [100, 1], c: [100, 30] })
+
+  function omittedRollout(patch: Partial<FoggleConfig> = {}): FoggleConfig {
+    return {
+      version: 1,
+      widgets: patch.widgets ?? widgets(),
+      ranking: { explorationRate: 0, minImpressions: 10, maxMovePerWeek: 10, ...patch.ranking },
+      guards: { aboveFoldMaxBytes: 1_000_000, maxConcurrentRemotes: 10, ...patch.guards },
+      ...patch,
+    }
+  }
+
+  it('keeps the declared order when rollout is omitted, even with interactions', () => {
+    const cfg = omittedRollout()
+    const profile = resolveProfile(cfg, { userId: 'user-1', now: NOW, stats: engaged })
+    expect(profile.bucket).toBe('holdout')
+    expect(profile.order.home).toEqual(['a', 'b', 'c'])
+    expect(profile.reasons.a).toBe('holdout')
+    expect(profile.reasons.b).toBe('holdout')
+    expect(profile.reasons.c).toBe('holdout')
+    expect(assertProfile(cfg, profile)).toBe(true)
+  })
+
+  it('still applies load-mode guards when rollout is omitted', () => {
+    const cfg = omittedRollout({ guards: { aboveFoldMaxBytes: 15_000, maxConcurrentRemotes: 10 } })
+    const profile = resolveProfile(cfg, { userId: 'user-1', now: NOW, stats: engaged })
+    expect(profile.bucket).toBe('holdout')
+    expect(profile.order.home).toEqual(['a', 'b', 'c'])
+    expect(profile.load.a).toBe('eager')
+    expect(profile.load.b).toBe('visible')
+    expect(profile.reasons.b).toBe('guard:byte-budget')
+    expect(assertProfile(cfg, profile)).toBe(true)
+  })
+
+  it('reorders when rollout.enabled is true', () => {
+    const cfg = omittedRollout({ rollout: { enabled: true, holdout: 0, seed: 'test' } })
+    const profile = resolveProfile(cfg, { userId: 'user-1', now: NOW, stats: engaged })
+    expect(profile.bucket).toBe('treatment')
+    expect(profile.order.home[0]).toBe('c')
+    expect(profile.reasons.c).toBe('ranked')
+  })
+
+  it('still buckets holdout users when rollout.enabled is true', () => {
+    const cfg = omittedRollout({ rollout: { enabled: true, holdout: 1, seed: 'test' } })
+    const profile = resolveProfile(cfg, { userId: 'user-1', now: NOW, stats: engaged })
+    expect(profile.bucket).toBe('holdout')
+    expect(profile.order.home).toEqual(['a', 'b', 'c'])
+  })
+
+  it('assigns some users to holdout and others to treatment', () => {
+    const cfg = omittedRollout({ rollout: { enabled: true, holdout: 0.5, seed: 'test' } })
+    const holdoutUser = Array.from({ length: 200 }, (_, index) => `user-${index}`).find(
+      (userId) => hashUnit('bucket', userId, 'test') < 0.5,
+    )
+    const treatmentUser = Array.from({ length: 200 }, (_, index) => `user-${index}`).find(
+      (userId) => hashUnit('bucket', userId, 'test') >= 0.5,
+    )
+    expect(holdoutUser).toBeDefined()
+    expect(treatmentUser).toBeDefined()
+    expect(isHoldout(cfg, holdoutUser!)).toBe(true)
+    expect(isHoldout(cfg, treatmentUser!)).toBe(false)
+    expect(resolveProfile(cfg, { userId: holdoutUser!, now: NOW, stats: engaged }).bucket).toBe(
+      'holdout',
+    )
+    expect(resolveProfile(cfg, { userId: treatmentUser!, now: NOW, stats: engaged }).bucket).toBe(
+      'treatment',
+    )
   })
 })
 

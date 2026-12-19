@@ -142,7 +142,7 @@
         </div>
 
         <h3>2. Add a provider</h3>
-        <p>The provider resolves the profile, applies guards, tracks impressions and interactions, and flushes events to your sinks.</p>
+        <p>The provider resolves the profile, applies guards, tracks impressions and interactions, and flushes events to your sinks. Personalization is off by default. Pass <code>rollout: { enabled: true }</code> to turn reordering on. Omitting <code>rollout</code> keeps the declared order, still applies load guards, and still records telemetry.</p>
         <div class="code-card">
           <div class="code-head"><span>app/root.tsx</span><button class="copy-btn" type="button" data-copy="import { FoggleProvider, FoggleSlot } from 'foggle'
 
@@ -166,7 +166,7 @@
           <div><dt>Widget</dt><dd>One configured UI unit with a stable id such as <code>promo.carousel</code>. It belongs to one slot and has a declared order.</dd></div>
           <div><dt>Slot</dt><dd>A named place in the page, such as <code>home.feed</code>. A container slot renders every widget assigned to it. A single slot renders one widget by id.</dd></div>
           <div><dt>Profile</dt><dd>The resolved per-user order, load modes and reasons for one slot set. It is deterministic for a given user, config, stats and week.</dd></div>
-          <div><dt>Holdout</dt><dd>A share of users who always receive the declared order. Guards still apply. Events and vitals keep flowing, so you can compare.</dd></div>
+          <div><dt>Holdout</dt><dd>A share of users who always receive the declared order. Guards still apply. Events and vitals keep flowing, so you can compare. When personalization is off, every user is treated as holdout.</dd></div>
           <div><dt>Stats</dt><dd>Per-widget impressions, interactions, dwell and per-position counts. Device-local unless you inject <code>statsSync</code>.</dd></div>
         </dl>
         <p>The pipeline for one slot is: declared order, holdout, pinned, locked, decayed score, exploration, exposure floor, rank bounds, stability clamp, then byte and concurrency load guards. <code>assertProfile</code> re-checks the result before it is delivered.</p>
@@ -273,7 +273,8 @@
               <tr><td><code>ranking.explorationRate</code></td><td>see <code>RANKING_DEFAULTS</code></td><td>Probability of one exploratory move per week.</td></tr>
               <tr><td><code>guards.aboveFoldMaxBytes</code></td><td><code>120000</code></td><td>Eager byte budget per slot.</td></tr>
               <tr><td><code>guards.maxConcurrentRemotes</code></td><td><code>3</code></td><td>Eager remotes per slot.</td></tr>
-              <tr><td><code>rollout.holdout</code></td><td><code>0</code></td><td>Share kept on declared order, 0 to 1.</td></tr>
+              <tr><td><code>rollout.enabled</code></td><td><code>false</code></td><td>Enable personalization and reordering. Off by default. Pass <code>true</code> to opt in.</td></tr>
+              <tr><td><code>rollout.holdout</code></td><td><code>0</code></td><td>Share kept on declared order, 0 to 1. Used when personalization is enabled.</td></tr>
               <tr><td><code>rollout.seed</code></td><td><code>'foggle'</code></td><td>Hashing seed for the holdout bucket.</td></tr>
               <tr><td><code>privacy.redact</code></td><td><code>[]</code></td><td>Fields stripped before events reach sinks, such as <code>'url.query'</code>.</td></tr>
             </tbody>

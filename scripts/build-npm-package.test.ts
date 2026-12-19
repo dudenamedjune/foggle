@@ -125,7 +125,7 @@ describe('npm staging package', () => {
     expect(readFileSync(join(stageDir, 'README.md'), 'utf8')).toBe('# foggle\n')
     expect(readFileSync(join(stageDir, 'LICENSE'), 'utf8')).toBe('MIT\n')
     expect(manifest.name).toBe('foggle')
-    expect(manifest.version).toBe('0.1.0')
+    expect(manifest.version).toBe('0.2.0')
     expect(manifest.bin['foggle-report']).toBe('./dist/audit/cli.js')
     expect(manifest.exports['./audit']).toEqual({
       types: './dist/audit/index.d.ts',

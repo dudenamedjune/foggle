@@ -12,6 +12,7 @@ const config: FoggleConfig = {
     { id: 'b', slot: 'home', order: 1 },
   ],
   ranking: { explorationRate: 0 },
+  rollout: { enabled: true },
 }
 
 const profile: Profile = {

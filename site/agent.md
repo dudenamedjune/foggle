@@ -98,7 +98,10 @@ build.
 
 ### Step 4: Add `<FoggleProvider>`
 
-Turn on per-user ranking and guards. Keep the same slots.
+Turn on guards, tracking, and per-user ranking. Keep the same slots.
+Personalization is off by default. Pass `rollout: { enabled: true }` to turn
+reordering on. Omitting `rollout` keeps the declared order, still applies load
+guards, and still records telemetry.
 
 Write an explicit widget list. Put the guards on the widgets and the config:
 

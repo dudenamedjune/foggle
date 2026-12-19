@@ -40,7 +40,7 @@ split or defer.
 
 ## 4. Packages
 
-The published npm package is `foggle` `0.1.0`. Consumers import `foggle` or
+The published npm package is `foggle` `0.2.0`. Consumers import `foggle` or
 `foggle/react` for the React runtime, `foggle/core` for the pure TypeScript
 core, and `foggle/audit` for the widget audit. This repo still builds three
 workspace packages for development.
@@ -234,7 +234,11 @@ it used: `minBytes`, `minImpressions`, and `minCtr` (default 0.02).
 For each slot, in this order:
 
 1. **Declared order**. Sort by `order`, tie-break by id.
-2. **Holdout**. If the user hashes into the holdout, stop: declared order.
+2. **Holdout**. Personalization is off unless `rollout.enabled` is true.
+   When `rollout` is omitted, `rollout.enabled` defaults to false, the user is
+   treated as holdout, and the declared order is kept. Load guards still run.
+   If `rollout.enabled` is true and the user hashes into the holdout, stop:
+   declared order.
 3. **Pinned**. `alwaysShow` widgets take the front, in declared order.
 4. **Locked**. `neverPersonalize` widgets keep their declared index.
 5. **Score**. Eligible widgets use the configured signal rules, or a

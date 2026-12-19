@@ -89,7 +89,7 @@ export interface ResolveInput {
 }
 
 export function isHoldout(config: FoggleConfig, userId: string): boolean {
-  const rollout = { enabled: true, holdout: 0, seed: 'foggle', ...config.rollout }
+  const rollout = { enabled: false, holdout: 0, seed: 'foggle', ...config.rollout }
   if (!rollout.enabled) return true
   return hashUnit('bucket', userId, rollout.seed) < rollout.holdout
 }
