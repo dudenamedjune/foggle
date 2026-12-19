@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>foggle · Pre-Seed Investor Deck</title>
+<title>foggle · product deck</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214.5%22%20fill%3D%22%234c8dff%22/%3E%20%3Crect%20x%3D%221.1%22%20y%3D%221.1%22%20width%3D%2261.8%22%20height%3D%2261.8%22%20rx%3D%2213.4%22%20fill%3D%22none%22%20stroke%3D%22%233a7bf0%22%20stroke-width%3D%222.2%22/%3E%20%3Cpath%20d%3D%22M32%2029.5h0%22%20stroke%3D%22%23fff%22/%3E%20%3Cpath%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20d%3D%22%20M13%2022.5h38a5%205%200%200%201%205%205v9.5a9%209%200%200%201-9%209h-7.2a5.2%205.2%200%200%201-4.9-3.5%203.05%203.05%200%200%200-5.8%200A5.2%205.2%200%200%201%2024.2%2046H17a9%209%200%200%201-9-9v-9.5a5%205%200%200%201%205-5z%20M14.5%2028h11a1.5%201.5%200%200%201%201.5%201.5V36a4.5%204.5%200%200%201-4.5%204.5h-5A4.5%204.5%200%200%201%2013%2036v-6.5A1.5%201.5%200%200%201%2014.5%2028z%20M38.5%2028h11a1.5%201.5%200%200%201%201.5%201.5V36a4.5%204.5%200%200%201-4.5%204.5h-5A4.5%204.5%200%200%201%2037%2036v-6.5a1.5%201.5%200%200%201%201.5-1.5z%22/%3E%20%3Ccircle%20cx%3D%2217.2%22%20cy%3D%2231.6%22%20r%3D%221.9%22%20fill%3D%22%23fff%22/%3E%20%3Ccircle%20cx%3D%2241.2%22%20cy%3D%2231.6%22%20r%3D%221.9%22%20fill%3D%22%23fff%22/%3E%20%3C/svg%3E">
 <style>
   :root {
@@ -50,20 +50,6 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-  }
-  .pill-tag {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.3vh 0.72vw;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: clamp(10px, 0.8vw, 12.5px);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--accent-ink);
   }
 
   h1 {
@@ -126,8 +112,6 @@
     border-radius: 50%;
     background: var(--accent);
   }
-  ul.lines.compact { margin-top: 2.2vh; gap: 1.35vh; }
-  ul.lines.compact li { font-size: clamp(14px, 1.24vw, 19px); max-width: 60ch; }
 
   .grid-2 {
     display: grid;
@@ -222,31 +206,6 @@
     letter-spacing: 0.1em;
   }
 
-  .stage-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25vw;
-    margin-top: 2vh;
-  }
-  .stage-box {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #0d0e11;
-    padding: 1.6vh 1.3vw;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65vh;
-  }
-  .stage-box.accent {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    background: color-mix(in srgb, var(--accent) 6%, #0d0e11);
-  }
-  .stage-box p {
-    font-size: clamp(12px, 0.98vw, 15px);
-    color: #d4d4d8;
-    line-height: 1.46;
-  }
-
   table.comp {
     border-collapse: collapse;
     margin-top: 2.8vh;
@@ -276,25 +235,6 @@
     background: color-mix(in srgb, var(--accent) 9%, transparent);
   }
   table.comp tr.us td:first-child { color: var(--accent-ink); font-weight: 700; }
-
-  .founder-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9vh 0.95vw;
-    margin-top: 2.2vh;
-  }
-  .founder-input {
-    display: inline-flex;
-    align-items: center;
-    border: 1px dashed color-mix(in srgb, var(--amber) 65%, transparent);
-    background: color-mix(in srgb, var(--amber) 10%, transparent);
-    color: var(--amber);
-    border-radius: 8px;
-    padding: 0.72vh 0.98vw;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: clamp(10.5px, 0.94vw, 14.5px);
-    font-weight: 600;
-  }
 
   .stat-row {
     display: grid;
@@ -375,24 +315,45 @@
   .cta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.95vw;
+    gap: 12px;
     margin-top: 2.8vh;
     align-items: center;
   }
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45em;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
     border-radius: 10px;
-    padding: 1.1vh 1.3vw;
-    font-size: clamp(12.5px, 1.04vw, 16px);
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
     text-decoration: none;
-    transition: transform .15s ease, background .15s ease;
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
   .btn:hover { transform: translateY(-1px); }
-  .btn-primary { background: var(--ink); color: var(--bg); }
-  .btn-quiet { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+  .btn-primary {
+    background: #4c8dff;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(76, 141, 255, 0.28), 0 8px 22px rgba(76, 141, 255, 0.2);
+  }
+  .btn-primary:hover {
+    background: #6aa0ff;
+    box-shadow: 0 0 0 1px rgba(106, 160, 255, 0.42), 0 10px 28px rgba(76, 141, 255, 0.32);
+  }
+  .btn-quiet {
+    background: #14161c;
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .btn-quiet:hover {
+    background: #1b1e27;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
 
   .foot {
     position: fixed;
@@ -448,7 +409,7 @@
     font-size: clamp(11px, 0.95vw, 14px);
     color: #52525b;
   }
-  .notes {
+  div.notes {
     display: none;
     position: fixed;
     left: 0;
@@ -456,38 +417,40 @@
     bottom: 0;
     background: #141418;
     border-top: 1px solid var(--line);
-    padding: 1.8vh 6.8vw;
+    padding: 1.8vh 6.8vw 2.4vh;
     font-size: clamp(12.5px, 1.05vw, 15.5px);
     color: #d4d4d8;
     line-height: 1.5;
     z-index: 20;
   }
-  body.notes-on .notes { display: block; }
-  .notes b { color: var(--accent-ink); font-weight: 600; margin-right: 0.5em; }
-  aside.notes { display: none !important; }
+  body.notes-on div.notes { display: block; }
+  body.notes-on .slide { padding-bottom: 16vh; }
+  body.notes-on .foot,
+  body.notes-on .dots,
+  body.notes-on .count { bottom: 12vh; }
+  div.notes b { color: var(--accent-ink); font-weight: 600; margin-right: 0.5em; }
+  .slide aside.notes { display: none; }
+  @media (max-width: 900px) {
+    .cover-grid, .ask-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    table.comp td:first-child { white-space: normal; }
+  }
 </style>
 </head>
 <body>
 
-<!-- 1 -->
 <section class="slide" data-title="Title">
   <div class="cover-grid">
     <div class="cover-copy">
       <div class="brandrow">
         <svg class="brandmark-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg>
         <h1>foggle</h1>
-        <span class="pill-tag">Pre-Seed</span>
       </div>
       <h2 class="wide" style="font-size: clamp(25px, 2.8vw, 43px); color: var(--ink); font-weight: 650;">Is your product actually sticky?</h2>
       <p class="sub">How do you capture real user engagement? How do you know you are building the right thing? Foggle lifts the observed user journey straight from your app and turns it into human-approved code changes that keep users coming back.</p>
       <p class="motto">Make it work. <span>Make it right.</span> Make it fast.</p>
-      <div class="founder-row" style="margin-top: 2vh;">
-        <span class="founder-input">[FOUNDER INPUT: Final company/product name (working title: Foggle)]</span>
-      </div>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
         <a class="btn btn-quiet" href="https://github.com/dudenamedjune/foggle" target="_blank" rel="noopener">GitHub repo</a>
-        <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/" target="_blank" rel="noopener">dudenamedjune.github.io/foggle</a>
       </div>
     </div>
     <div class="cover-art">
@@ -567,11 +530,10 @@
 </svg>
     </div>
   </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Most teams ship features every week without knowing what actually keeps users coming back. Foggle reads the observed user journey from your app, shows what drives retention, and helps coding agents ship approved improvements.</aside>
 </section>
 
-<!-- 2 -->
 <section class="slide" data-title="The problem">
   <div class="kicker-row"><p class="kicker">The problem</p></div>
   <h2 class="wide">Teams ship faster than ever, while legacy analytics tools drain engineering time and stop at charts.</h2>
@@ -592,11 +554,10 @@
       <p>Charts end up in slide decks and meetings. Nothing connects real user behavior back to the codebase to fix the experience.</p>
     </div>
   </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Shipping code is no longer the bottleneck. Legacy analytics tools consume engineering time and leave teams with static charts instead of better products.</aside>
 </section>
 
-<!-- 3 -->
 <section class="slide" data-title="Why now">
   <div class="kicker-row"><p class="kicker">Why now</p></div>
   <h2 class="wide">Coding agents made shipping code cheap. Knowing what keeps users coming back is the new bottleneck.</h2>
@@ -617,11 +578,10 @@
       <p>Modern products need real engagement insight without shipping personal user data to third-party trackers.</p>
     </div>
   </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
   <aside class="notes"><b>Say:</b> Coding agents flipped the constraint from writing code to knowing which code matters. Foggle turns real user behavior into the signal that guides every next change.</aside>
 </section>
 
-<!-- 4 -->
 <section class="slide" data-title="The solution">
   <div class="kicker-row"><p class="kicker">The solution</p></div>
   <h2 class="wide">Foggle turns the observed user journey into human-approved code improvements.</h2>
@@ -629,37 +589,36 @@
     <div class="card">
       <div class="step-num">01 · OBSERVE</div>
       <h3>Lift the user journey</h3>
-      <p>Foggle reads real engagement straight from your app without brittle manual tracking plans.</p>
+      <p>Foggle reads real engagement straight from your app and records the observed user journey without brittle manual tracking plans.</p>
     </div>
     <div class="card">
-      <div class="step-num">02 · ISOLATE</div>
-      <h3>Spot what sticks</h3>
-      <p>A Foggle audit separates the features users return for from the dead weight they ignore.</p>
+      <div class="step-num">02 · AUDIT</div>
+      <h3>Run a Foggle audit</h3>
+      <p>A Foggle audit separates the features users return for from the dead weight they ignore, then weighs each one against the code it ships.</p>
     </div>
     <div class="card">
-      <div class="step-num">03 · PERSONALIZE</div>
-      <h3>Adapt for each user</h3>
-      <p>The Foggle SDK tailors the experience on each device so every customer gets what matters most.</p>
+      <div class="step-num">03 · BRIEF</div>
+      <h3>Write a deterministic brief</h3>
+      <p>The same report and thresholds always produce the same brief, so a coding agent gets a clear work order instead of a dashboard screenshot.</p>
     </div>
     <div class="card highlight">
       <div class="step-num">04 · SHIP</div>
-      <h3>Deliver via coding agents</h3>
-      <p>Foggle turns audit findings into clear briefs for coding agents so teams review and merge approved pull requests.</p>
+      <h3>Merge a human-approved PR</h3>
+      <p>Teams review the brief, approve the pull request, and the next report checks whether the change actually helped.</p>
     </div>
   </div>
   <p class="sub-sm">Faster load times, smaller bundles, and lower hosting costs follow naturally from keeping what users love and trimming what they skip.</p>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> This is the closed loop. Foggle observes the user journey, isolates what drives retention, personalizes the experience per user, and hands coding agents focused briefs for human-approved pull requests.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> This is the closed loop. Foggle observes the user journey, audits what sticks, writes a deterministic brief, and hands coding agents a focused change for a human-approved pull request.</aside>
 </section>
 
-<!-- 5 -->
-<section class="slide" data-title="What works today">
-  <div class="kicker-row"><p class="kicker">Product</p></div>
+<section class="slide" data-title="Product and privacy">
+  <div class="kicker-row"><p class="kicker">Product and privacy</p></div>
   <h2 class="wide">Built for on-device privacy today, with encrypted team sync next.</h2>
   <div class="grid-2">
     <div class="card highlight">
       <div class="card-label ok">Live today · v0.1</div>
-      <h3>Zero-backend SDK, audit CLI, and live Studio</h3>
+      <h3>On-device SDK, audit CLI, and live Studio</h3>
       <ul>
         <li>The Foggle SDK adapts feature order and loading right inside the browser.</li>
         <li>A Foggle audit connects feature usage to code weight and produces an actionable agent brief.</li>
@@ -677,47 +636,32 @@
       </ul>
     </div>
   </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> We separate what is already live from what comes next. Today, the SDK, Foggle audit, and live Studio run completely on device with zero PII leaving the browser. Next, we add encrypted team sync using ephemeral AI-computed cohorts and post-quantum Kyber encryption.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> Today, the SDK, Foggle audit, and live Studio run completely on device with zero PII leaving the browser. Next, encrypted team sync uses ephemeral AI-computed cohorts and post-quantum Kyber encryption.</aside>
 </section>
 
-<!-- 6 -->
-<section class="slide" data-title="Market and strategy">
-  <div class="kicker-row"><p class="kicker">Market &amp; strategy</p></div>
+<section class="slide" data-title="Who it is for">
+  <div class="kicker-row"><p class="kicker">Who it is for</p></div>
   <h2 class="wide">Start with vibe-coding builders and startups, then expand into enterprise teams.</h2>
   <div class="grid-2">
     <div class="card highlight">
-      <div class="card-label">Primary wedge</div>
+      <div class="card-label">Primary audience</div>
       <h3>Vibe-coding builders and startups</h3>
       <p>Small teams shipping fast with AI ask two questions every day: are we building the right thing, and how do we decide as fast as big tech without hiring an analytics team?</p>
     </div>
     <div class="card">
-      <div class="card-label">Expansion market</div>
-      <h3>Enterprise product organizations</h3>
-      <p>Large companies spend heavily on fragmented analytics and experimentation stacks that still stop at dashboards. Foggle replaces that overhead with one closed loop.</p>
+      <div class="card-label">Secondary audience</div>
+      <h3>Enterprise product teams</h3>
+      <p>Large companies spend heavily on fragmented analytics and experimentation stacks that still stop at dashboards. Foggle gives those teams one closed loop from engagement to approved code.</p>
     </div>
   </div>
-  <div class="stage-strip">
-    <div class="stage-box">
-      <div class="card-label ok">Today</div>
-      <p>Working v0.1 SDK, Foggle audit CLI, and live browser Studio ready to test.</p>
-    </div>
-    <div class="stage-box">
-      <div class="card-label">Next proof</div>
-      <p>Public npm launch, cross-user journey analytics, and measurable retention lift with early design partners.</p>
-    </div>
-    <div class="stage-box accent">
-      <div class="card-label">Destination</div>
-      <p>The Vercel of product performance, personalization, and delivery.</p>
-    </div>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> We win bottom-up with startups and vibe-coding builders who want big-tech product judgment without enterprise overhead. Over time, Foggle becomes the Vercel of product performance, personalization, and delivery.</aside>
+  <p class="sub-sm">Product engineers can drop Foggle into an existing React app, keep guards in place, and review every suggested change before it ships.</p>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> Foggle is built first for vibe-coding builders and startups who want product judgment without enterprise overhead. Enterprise product teams are the next audience, once the same loop needs to run across more people.</aside>
 </section>
 
-<!-- 7 -->
-<section class="slide" data-title="Competition">
-  <div class="kicker-row"><p class="kicker">Competition</p></div>
+<section class="slide" data-title="How it compares">
+  <div class="kicker-row"><p class="kicker">How it compares</p></div>
   <h2 class="wide">Existing tools measure, flag, or lint. None close the loop to better code.</h2>
   <table class="comp">
     <thead>
@@ -742,29 +686,28 @@
         <td>Adapts per user on device and connects stickiness directly to coding agents.</td>
       </tr>
       <tr>
-        <td>Performance tools<br><span style="font-weight:400;color:var(--muted);font-size:0.88em;">Lighthouse, bundlers</span></td>
-        <td>Flag heavy files and slow page loads.</td>
+        <td>Lint and performance tools<br><span style="font-weight:400;color:var(--muted);font-size:0.88em;">Lighthouse, bundlers, linters</span></td>
+        <td>Flag heavy files, slow loads, and code smells.</td>
         <td>Cannot see which features users actually return for.</td>
         <td>Weighs every feature against real retention so teams cut only dead weight.</td>
       </tr>
       <tr class="us">
         <td>Foggle</td>
         <td>Observed user journeys, per-user adaptation, and Foggle audits.</td>
-        <td>Early v0.1; encrypted cloud sync is next.</td>
+        <td>Early v0.1. Encrypted cloud sync is next.</td>
         <td>Closes the loop from real user engagement to human-approved pull requests.</td>
       </tr>
     </tbody>
   </table>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> Analytics tools give you charts, flag tools give you manual tests, and performance tools ignore user value. Foggle connects what users return for directly to approved pull requests.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> Analytics tools give you charts, flag tools give you manual tests, and lint tools ignore user value. Foggle connects what users return for directly to approved pull requests.</aside>
 </section>
 
-<!-- 8 -->
-<section class="slide" data-title="Business model and GTM">
-  <div class="kicker-row"><p class="kicker">Business model &amp; GTM</p></div>
-  <h2 class="wide">Bottom-up adoption that grows from free local use into paid team workflows.</h2>
+<section class="slide" data-title="How adoption works">
+  <div class="kicker-row"><p class="kicker">How adoption works</p></div>
+  <h2 class="wide">Bottom-up adoption that grows from free local use into team workflows.</h2>
   <div class="grid-2">
-    <div class="card">
+    <div class="card highlight">
       <div class="card-label ok">Free · Local-first adoption</div>
       <h3>Zero friction for individual builders</h3>
       <ul>
@@ -773,37 +716,36 @@
         <li>Organic adoption spreads through GitHub, npm, and AI-builder communities.</li>
       </ul>
     </div>
-    <div class="card highlight">
-      <div class="card-label">Paid · Team cloud</div>
-      <h3>Monetize team scale and automation</h3>
+    <div class="card">
+      <div class="card-label">Next · Team workflows</div>
+      <h3>Grow into shared product work</h3>
       <ul>
-        <li>Cross-user journey analytics and privacy-preserving encrypted cloud sync.</li>
-        <li>Automated coding-agent pull requests with human approval workflows.</li>
-        <li>Team dashboards, retention benchmarks, and enterprise privacy controls.</li>
+        <li>Cross-user journey views help a team see what keeps people coming back.</li>
+        <li>Privacy-preserving encrypted cloud sync keeps those signals off personal profiles.</li>
+        <li>Coding-agent pull requests stay behind human approval workflows.</li>
       </ul>
     </div>
   </div>
-  <div class="founder-row">
-    <span class="founder-input">[FOUNDER INPUT: Pricing &amp; target ACV]</span>
-    <span class="founder-input">[FOUNDER INPUT: Initial GTM channel &amp; design-partner wedge]</span>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> Builders adopt Foggle free on device with zero backend setup. Teams upgrade to paid cloud when they want cross-user journeys, encrypted sync, and automated PR workflows.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> Builders adopt Foggle free on device with zero backend setup. Teams grow into shared workflows when they want cross-user journeys, encrypted sync, and approved pull request handoff.</aside>
 </section>
 
-<!-- 9 -->
-<section class="slide" data-title="Current proof">
-  <div class="kicker-row"><p class="kicker">Current proof</p></div>
-  <h2 class="wide">Working code you can test today, before raising a dollar.</h2>
+<section class="slide" data-title="Working today">
+  <div class="kicker-row"><p class="kicker">Working today</p></div>
+  <h2 class="wide">Working code you can test in the browser right now.</h2>
   <div class="grid-2">
     <div class="card highlight">
       <div class="card-label ok">Shipped · Live now</div>
       <h3>End-to-end v0.1 in the open</h3>
       <ul>
         <li>The Foggle SDK and audit CLI are live on GitHub today.</li>
-        <li>The live browser Studio lets investors and builders test Foggle with zero install.</li>
+        <li>The live browser Studio lets builders test Foggle with zero install.</li>
         <li>On-device personalization and guardrails run cleanly with zero external backend.</li>
       </ul>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
+        <a class="btn btn-quiet" href="https://dudenamedjune.github.io/foggle/demo/" target="_blank" rel="noopener">Open the demo</a>
+      </div>
     </div>
     <div class="card">
       <div class="card-label amber">Illustrative demo · Not customer traction</div>
@@ -813,92 +755,79 @@
         <div class="stat-box"><div class="val">3 features</div><div class="lbl">Flagged to trim</div></div>
         <div class="stat-box"><div class="val">1 brief</div><div class="lbl">Ready for agents</div></div>
       </div>
-      <p>Our synthetic Northstar demo shows how a Foggle audit spots heavy, ignored features and writes a clean brief for a coding agent.</p>
+      <p>The synthetic Northstar demo shows how a Foggle audit spots heavy, ignored features and writes a clean brief for a coding agent.</p>
       <div class="card-foot">Simulated demo data for product walkthrough only. No fabricated customer metrics.</div>
     </div>
   </div>
-  <div class="founder-row">
-    <span class="founder-input">[FOUNDER INPUT: Any design partner or waitlist signals]</span>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> We are honest about being pre-seed. You can inspect the working code and try the live Studio right now, and our Northstar demo clearly illustrates how a Foggle audit works on a sample app.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> You can inspect the working code and try the live Studio right now. The Northstar numbers are illustrative demo data, not customer traction.</aside>
 </section>
 
-<!-- 10 -->
-<section class="slide" data-title="Team">
-  <div class="kicker-row"><p class="kicker">Team</p></div>
-  <h2 class="wide">Built by an engineer who owned analytics SDKs at massive scale.</h2>
+<section class="slide" data-title="Architecture and privacy">
+  <div class="kicker-row"><p class="kicker">Architecture and privacy</p></div>
+  <h2 class="wide">A simple two-part architecture designed to keep user data private.</h2>
   <div class="grid-2">
-    <div class="card highlight">
-      <div class="card-label">Founder · June Lara</div>
-      <h3>Analytics infrastructure, frontend craft, and applied AI</h3>
+    <div class="card">
+      <div class="card-label">Part 1 · In the app</div>
+      <h3>On-device personalization engine</h3>
+      <p>The Foggle SDK observes how a user interacts with features, ranks what they actually return for, and enforces strict safety guardrails so core flows never break.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Part 2 · In the workflow</div>
+      <h3>Foggle audit and agent handoff</h3>
+      <p>The Foggle CLI compares real engagement against feature weight, highlights what to keep or trim, and writes a clear change brief for a coding agent and human reviewer.</p>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top: 1.8vh;">
+    <div class="card">
+      <div class="card-label ok">Today · On device</div>
+      <p>All personalization and event storage happen locally in the browser. Zero personal data leaves the user's device, and Foggle never stitches identity across apps.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Planned · Encrypted cloud sync</div>
+      <p>When team sync launches, Foggle will combine ephemeral AI-computed cohorts with NIST post-quantum Kyber encryption so teams learn across users without storing PII.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Architecture</span></span></div>
+  <aside class="notes"><b>Say:</b> The architecture is intentionally simple and privacy-first. Today everything stays on device, and planned cloud sync uses ephemeral cohorts plus post-quantum Kyber encryption.</aside>
+</section>
+
+<section class="slide" data-title="Roadmap and v0.1 scope">
+  <div class="kicker-row"><p class="kicker">Roadmap and honest v0.1 scope</p></div>
+  <h2 class="wide">Honest about v0.1 limits today and clear on the roadmap ahead.</h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label amber">Current v0.1 limits</div>
+      <h3>What is intentionally scoped down right now</h3>
       <ul>
-        <li>June was the sole owner of Intuit's Node.js and Swift/iOS analytics SDKs across QuickBooks, TurboTax, and Credit Karma.</li>
-        <li>She worked on Intuit's clickstream team, solving high-volume event collection bottlenecks across millions of sessions.</li>
-        <li>She is a frontend expert and applied AI engineer who has built production agent skill-sync systems.</li>
+        <li>Data lives on each device today. Cross-user team insights wait for encrypted cloud sync.</li>
+        <li>Early audit recommendations are directional estimates until teams collect larger sample sizes.</li>
+        <li>Every coding-agent pull request requires human review and approval by design.</li>
       </ul>
     </div>
-    <div class="card">
-      <div class="card-label">Earned insight</div>
-      <h3>Why June is building Foggle</h3>
-      <p>Large enterprises routinely spend tens of millions of dollars a year on analytics teams and tooling, yet those teams still stop at dashboards instead of improving the product.</p>
-      <p>June built Foggle to give every startup and builder a direct, privacy-first path from real user engagement to better code.</p>
-    </div>
-  </div>
-  <div class="founder-row">
-    <span class="founder-input">[FOUNDER INPUT: Co-founders or key advisors, if any]</span>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> June lived this problem firsthand at Intuit, owning core analytics SDKs across QuickBooks, TurboTax, and Credit Karma and working on high-volume clickstream systems. She is combining that infrastructure background with frontend and AI agent engineering.</aside>
-</section>
-
-<!-- 11 -->
-<section class="slide" data-title="Pre-seed plan">
-  <div class="kicker-row"><p class="kicker">Pre-seed plan</p></div>
-  <h2 class="wide">Three milestones from working prototype to proven retention lift.</h2>
-  <div class="grid-3">
-    <div class="card">
-      <div class="card-label ok">M1 · Launch &amp; journeys</div>
-      <h3>Publish to npm and ship journey analytics</h3>
-      <p>Release Foggle publicly for vibe-coding builders and startups, and turn real app usage into clear stickiness views.</p>
-    </div>
-    <div class="card">
-      <div class="card-label">M2 · Sync &amp; proof</div>
-      <h3>Launch encrypted sync with design partners</h3>
-      <p>Ship privacy-first cloud sync with ephemeral cohorts and Kyber encryption, and prove measurable retention lift with early teams.</p>
-    </div>
     <div class="card highlight">
-      <div class="card-label">M3 · Scale &amp; automate</div>
-      <h3>Automate approved pull requests</h3>
-      <p>Connect team stickiness signals directly to coding-agent PR workflows and open the paid team tier.</p>
+      <div class="card-label">Roadmap</div>
+      <h3>How the product matures from here</h3>
+      <ul>
+        <li>Public npm release, onboarding docs, and observed user journey views.</li>
+        <li>Encrypted cloud sync with ephemeral cohorts, Kyber encryption, and design-partner case studies.</li>
+        <li>Automated coding-agent pull requests, team dashboards, and shared team workflows.</li>
+      </ul>
     </div>
   </div>
-  <div class="founder-row">
-    <span class="founder-input">[FOUNDER INPUT: Raise amount &amp; runway]</span>
-    <span class="founder-input">[FOUNDER INPUT: Use of funds split]</span>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> This pre-seed round funds three clear milestones: public npm launch with journey analytics, encrypted cloud sync with early design partners, and automated pull-request workflows that unlock paid team adoption.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Roadmap</span></span></div>
+  <aside class="notes"><b>Say:</b> Being transparent about v0.1 scope builds trust. Every next step builds on the working code that already runs in the browser today.</aside>
 </section>
 
-<!-- 12 -->
-<section class="slide" data-title="The ask">
+<section class="slide" data-title="Try it">
   <div class="ask-grid">
     <div class="ask-copy">
-      <div class="kicker-row"><p class="kicker">The ask</p></div>
-      <h2 class="wide">Back the loop from user behavior to better code.</h2>
-      <div class="founder-row" style="margin-top: 2.2vh;">
-        <span class="founder-input">[FOUNDER INPUT: Target raise, instrument, and cap/terms]</span>
-      </div>
-      <ul class="lines compact">
-        <li>Ship Foggle to npm and put observed user journeys in the hands of fast-moving builders.</li>
-        <li>Launch privacy-first encrypted sync and prove measurable retention lift with early design partners.</li>
-        <li>Build the standard platform connecting real user stickiness to human-approved coding-agent pull requests.</li>
-      </ul>
+      <div class="kicker-row"><p class="kicker">Try it</p></div>
+      <h2 class="wide">See what keeps users coming back, then ship the change.</h2>
+      <p class="sub">Open the live Studio, inspect the working code, and walk the observed user journey from engagement to a human-approved pull request.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://dudenamedjune.github.io/foggle/studio/" target="_blank" rel="noopener">Open live Studio</a>
         <a class="btn btn-quiet" href="https://github.com/dudenamedjune/foggle" target="_blank" rel="noopener">View GitHub repo</a>
-        <span class="founder-input" style="padding: 0.98vh 1.1vw;">[FOUNDER INPUT: Email]</span>
       </div>
     </div>
     <div class="ask-art">
@@ -978,66 +907,8 @@
 </svg>
     </div>
   </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Pre-Seed</span></span></div>
-  <aside class="notes"><b>Say:</b> We are raising our pre-seed round to launch Foggle publicly, ship encrypted team sync, and prove measurable retention lift with early partners. We would love to share the live Studio and talk next steps.</aside>
-</section>
-
-<!-- 13 -->
-<section class="slide" data-title="Appendix A1: Architecture and privacy">
-  <div class="kicker-row"><p class="kicker">Appendix A1 · Architecture &amp; privacy</p></div>
-  <h2 class="wide">A simple two-part architecture designed to keep user data private.</h2>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-label">Part 1 · In the app</div>
-      <h3>On-device personalization engine</h3>
-      <p>The Foggle SDK observes how a user interacts with features, ranks what they actually return for, and enforces strict safety guardrails so core flows never break.</p>
-    </div>
-    <div class="card">
-      <div class="card-label">Part 2 · In the workflow</div>
-      <h3>Foggle audit and agent handoff</h3>
-      <p>The Foggle CLI compares real engagement against feature weight, highlights what to keep or trim, and writes a clear change brief for a coding agent and human reviewer.</p>
-    </div>
-  </div>
-  <div class="grid-2" style="margin-top: 1.8vh;">
-    <div class="card">
-      <div class="card-label ok">Today · On device</div>
-      <p>All personalization and event storage happen locally in the browser. Zero personal data leaves the user's device, and Foggle never stitches identity across apps.</p>
-    </div>
-    <div class="card">
-      <div class="card-label">Planned · Encrypted cloud sync</div>
-      <p>When team sync launches, Foggle will combine ephemeral AI-computed cohorts with NIST post-quantum Kyber encryption so teams learn across users without storing PII.</p>
-    </div>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Appendix A1</span></span></div>
-  <aside class="notes"><b>Say:</b> Our architecture is intentionally simple and privacy-first. Today everything stays on device, and our planned cloud sync uses ephemeral cohorts plus post-quantum Kyber encryption.</aside>
-</section>
-
-<!-- 14 -->
-<section class="slide" data-title="Appendix A2: Scope and roadmap">
-  <div class="kicker-row"><p class="kicker">Appendix A2 · Scope &amp; roadmap</p></div>
-  <h2 class="wide">Honest about v0.1 limits today and clear on the roadmap ahead.</h2>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-label amber">Current v0.1 limits</div>
-      <h3>What is intentionally scoped down right now</h3>
-      <ul>
-        <li>Data lives on each device today; cross-user team insights wait for M2 cloud sync.</li>
-        <li>Early audit recommendations are directional estimates until teams collect larger sample sizes.</li>
-        <li>Every coding-agent pull request requires human review and approval by design.</li>
-      </ul>
-    </div>
-    <div class="card highlight">
-      <div class="card-label">Roadmap · M1 to M3</div>
-      <h3>How the product matures over the next 12 months</h3>
-      <ul>
-        <li><strong>M1:</strong> Public npm release, onboarding docs, and observed user journey views.</li>
-        <li><strong>M2:</strong> Encrypted cloud sync with ephemeral cohorts, Kyber encryption, and design-partner case studies.</li>
-        <li><strong>M3:</strong> Automated coding-agent pull requests, team dashboards, and paid cloud plans.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle · Appendix A2</span></span></div>
-  <aside class="notes"><b>Say:</b> Being transparent about v0.1 scope builds trust in technical diligence. Every milestone from M1 to M3 builds directly on the working code we already have today.</aside>
+  <div class="foot"><span class="left"><svg class="foot-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"> <rect width="64" height="64" rx="14.5" fill="#4c8dff"/> <rect x="1.1" y="1.1" width="61.8" height="61.8" rx="13.4" fill="none" stroke="#3a7bf0" stroke-width="2.2"/> <path d="M32 29.5h0" stroke="#fff"/> <path fill="#fff" fill-rule="evenodd" d=" M13 22.5h38a5 5 0 0 1 5 5v9.5a9 9 0 0 1-9 9h-7.2a5.2 5.2 0 0 1-4.9-3.5 3.05 3.05 0 0 0-5.8 0A5.2 5.2 0 0 1 24.2 46H17a9 9 0 0 1-9-9v-9.5a5 5 0 0 1 5-5z M14.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 13 36v-6.5A1.5 1.5 0 0 1 14.5 28z M38.5 28h11a1.5 1.5 0 0 1 1.5 1.5V36a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 37 36v-6.5a1.5 1.5 0 0 1 1.5-1.5z"/> <circle cx="17.2" cy="31.6" r="1.9" fill="#fff"/> <circle cx="41.2" cy="31.6" r="1.9" fill="#fff"/> </svg><span>foggle</span></span></div>
+  <aside class="notes"><b>Say:</b> Leave this slide up. The hosted Studio recomputes the report live from a real metafile joined to this browser's events. Arrows move, N toggles these notes, and the dots jump.</aside>
 </section>
 
 <div class="dots" role="tablist" aria-label="Slides"></div>
@@ -1048,14 +919,17 @@
   const slides = [...document.querySelectorAll('.slide')]
   const dotsBox = document.querySelector('.dots')
   const count = document.querySelector('.count')
-  const notesPanel = document.querySelector('.notes')
+  const notesPanel = document.querySelector('div.notes')
   let index = 0
 
   slides.forEach((slide, k) => {
     const dot = document.createElement('button')
     dot.type = 'button'
     dot.setAttribute('aria-label', `Go to slide ${k + 1}: ${slide.dataset.title}`)
-    dot.addEventListener('click', () => show(k))
+    dot.addEventListener('click', () => {
+      show(k)
+      dot.blur()
+    })
     dotsBox.appendChild(dot)
   })
   const dots = [...dotsBox.children]
@@ -1074,7 +948,8 @@
   function toggleNotes() { document.body.classList.toggle('notes-on') }
 
   addEventListener('keydown', (event) => {
-    if (event.target.closest('a, button')) return
+    const interactive = event.target.closest('a, button')
+    if (interactive && (event.key === ' ' || event.key === 'Enter')) return
     switch (event.key) {
       case 'ArrowRight': case 'PageDown': case ' ': show(index + 1); break
       case 'ArrowLeft': case 'PageUp': show(index - 1); break
