@@ -1,4 +1,15 @@
 // Copy buttons for the docs code blocks. The page works without this file.
+// On compact screens the on-page nav starts closed so the hero stays in view.
+
+const pageNav = document.querySelector('details.mobile-nav')
+if (pageNav) {
+  const compactNav = window.matchMedia('(max-width: 900px)')
+  const syncPageNav = () => {
+    pageNav.open = !compactNav.matches
+  }
+  syncPageNav()
+  compactNav.addEventListener('change', syncPageNav)
+}
 
 async function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -34,5 +45,40 @@ for (const button of document.querySelectorAll('.copy-btn[data-copy]')) {
     timer = setTimeout(() => {
       if (status) status.textContent = ''
     }, 2600)
+  })
+}
+
+const promptIdleLabel = 'Give this to your coding agent'
+const promptCopiedLabel = 'Copied'
+const promptCopiedMs = 2000
+let promptResetTimer = 0
+
+function setPromptCopied(button, copied) {
+  button.classList.toggle('is-copied', copied)
+  button.setAttribute('aria-label', copied ? promptCopiedLabel : promptIdleLabel)
+}
+
+function schedulePromptCopyReset(button) {
+  window.clearTimeout(promptResetTimer)
+  promptResetTimer = window.setTimeout(() => {
+    setPromptCopied(button, false)
+  }, promptCopiedMs)
+}
+
+async function copyPromptFromButton(button) {
+  const prompt = button.getAttribute('data-copy-prompt')
+  if (!prompt) return
+  try {
+    await copyText(prompt)
+  } catch {
+    return
+  }
+  setPromptCopied(button, true)
+  schedulePromptCopyReset(button)
+}
+
+for (const button of document.querySelectorAll('[data-copy-prompt]')) {
+  button.addEventListener('click', () => {
+    void copyPromptFromButton(button)
   })
 }
