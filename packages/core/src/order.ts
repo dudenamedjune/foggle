@@ -1,6 +1,14 @@
 import { hashUnit, shortId } from './hash.js'
-import { RANKING_DEFAULTS, scoreWidget } from './ranking.js'
+import {
+  RANKING_DEFAULTS,
+  priorScore,
+  qualifyingSignalCount,
+  scoreWidget as defaultScoreWidget,
+  signalRulesFor,
+} from './ranking.js'
 import type {
+  CadenceConfig,
+  CadenceMode,
   FoggleConfig,
   GuardsConfig,
   LoadMode,
@@ -8,6 +16,7 @@ import type {
   RankingConfig,
   StatsMap,
   WidgetConfig,
+  WidgetScorer,
 } from './types.js'
 
 export const GUARD_DEFAULTS = {
@@ -25,7 +34,44 @@ export function resolveGuards(config: FoggleConfig): Required<GuardsConfig> {
   return { ...GUARD_DEFAULTS, ...config.guards }
 }
 
-export function resolveRanking(config: FoggleConfig): Required<RankingConfig> {
+export const CADENCE_DEFAULTS = {
+  mode: 'session',
+  cooldownMs: 0,
+  minAgeMs: 0,
+  minSignals: 1,
+  minImpressions: 0,
+  hysteresis: 0,
+} satisfies Required<
+  Pick<
+    CadenceConfig,
+    'mode' | 'cooldownMs' | 'minAgeMs' | 'minSignals' | 'minImpressions' | 'hysteresis'
+  >
+>
+
+export interface ResolvedCadence {
+  readonly mode: CadenceMode
+  readonly cooldownMs: number
+  readonly minAgeMs: number
+  readonly minSignals: number
+  readonly minImpressions: number
+  readonly hysteresis: number
+  readonly maxMove?: number
+}
+
+export function resolveCadence(config: FoggleConfig): ResolvedCadence {
+  const cadence = config.ranking?.cadence ?? {}
+  return {
+    mode: cadence.mode ?? CADENCE_DEFAULTS.mode,
+    cooldownMs: cadence.cooldownMs ?? CADENCE_DEFAULTS.cooldownMs,
+    minAgeMs: cadence.minAgeMs ?? CADENCE_DEFAULTS.minAgeMs,
+    minSignals: cadence.minSignals ?? CADENCE_DEFAULTS.minSignals,
+    minImpressions: cadence.minImpressions ?? CADENCE_DEFAULTS.minImpressions,
+    hysteresis: cadence.hysteresis ?? CADENCE_DEFAULTS.hysteresis,
+    maxMove: cadence.maxMove,
+  }
+}
+
+export function resolveRanking(config: FoggleConfig): RankingConfig & typeof RANKING_DEFAULTS {
   return { ...RANKING_DEFAULTS, ...config.ranking }
 }
 
@@ -36,6 +82,10 @@ export interface ResolveInput {
   stats?: StatsMap
   /** Last resolved order, used to bound how far a widget may move. */
   previousOrder?: Record<string, string[]>
+  /** Last resolved profile. Preferred over previousOrder when both are set. */
+  previousProfile?: Pick<Profile, 'order' | 'reorderedAt' | 'createdAt'>
+  /** Runtime score override. Invariants still run after this returns. */
+  scoreWidget?: WidgetScorer
 }
 
 export function isHoldout(config: FoggleConfig, userId: string): boolean {
@@ -73,8 +123,10 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
   const now = input.now ?? Date.now()
   const week = weekKey(now)
   const ranking = resolveRanking(config)
+  const cadence = resolveCadence(config)
   const guards = resolveGuards(config)
   const holdout = isHoldout(config, input.userId)
+  const previousOrder = input.previousProfile?.order ?? input.previousOrder
 
   let order: Record<string, string[]> = {}
   let load: Record<string, LoadMode> = {}
@@ -87,7 +139,7 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
           ids: declared.map((w) => w.id),
           reasons: Object.fromEntries(declared.map((w) => [w.id, 'holdout'])),
         }
-      : personalise(declared, input, now, week, ranking)
+      : personalise(declared, input, now, week, ranking, cadence, previousOrder, config)
     const guarded = applyLoadGuards(declared, slotResult.ids, guards)
     order = { ...order, [slot]: slotResult.ids }
     load = { ...load, ...guarded.load }
@@ -95,6 +147,11 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
   }
 
   const profileId = shortId('profile', input.userId, week, JSON.stringify(order))
+  const previous = input.previousProfile
+  const orderChanged = !previous || JSON.stringify(previous.order) !== JSON.stringify(order)
+  const reorderedAt = orderChanged
+    ? now
+    : (previous.reorderedAt ?? previous.createdAt)
 
   return {
     v: 1,
@@ -105,6 +162,7 @@ export function resolveProfile(config: FoggleConfig, input: ResolveInput): Profi
     reasons,
     createdAt: now,
     expiresAt: (week + 1) * WEEK_MS,
+    reorderedAt,
   }
 }
 
@@ -113,18 +171,204 @@ interface SlotResolution {
   readonly reasons: Readonly<Record<string, string>>
 }
 
+function previousStamp(
+  previous: Pick<Profile, 'reorderedAt' | 'createdAt'> | undefined,
+): number | undefined {
+  if (!previous) return undefined
+  return previous.reorderedAt ?? previous.createdAt
+}
+
+function isExactPermutation(
+  previous: unknown,
+  declared: readonly WidgetConfig[],
+): previous is string[] {
+  if (!Array.isArray(previous)) return false
+  if (previous.length !== declared.length) return false
+  if (!previous.every((id) => typeof id === 'string')) return false
+  const expected = new Set(declared.map((widget) => widget.id))
+  if (expected.size !== declared.length) return false
+  const seen = new Set<string>()
+  for (const id of previous) {
+    if (!expected.has(id) || seen.has(id)) return false
+    seen.add(id)
+  }
+  return seen.size === declared.length
+}
+
+function cooldownInvariantsHold(
+  declared: readonly WidgetConfig[],
+  previous: readonly string[],
+): boolean {
+  const pinned = declared.filter((widget) => widget.alwaysShow)
+  for (let i = 0; i < pinned.length; i++) {
+    if (previous[i] !== pinned[i].id) return false
+  }
+  for (let i = 0; i < declared.length; i++) {
+    const widget = declared[i]
+    if (widget.neverPersonalize && !widget.alwaysShow && previous.indexOf(widget.id) !== i) {
+      return false
+    }
+  }
+  const byId = new Map(declared.map((widget) => [widget.id, widget]))
+  for (let i = 0; i < previous.length; i++) {
+    const widget = byId.get(previous[i])
+    if (!widget) return false
+    if (widget.rank?.min !== undefined && i < widget.rank.min) return false
+    if (widget.rank?.max !== undefined && i > widget.rank.max) return false
+  }
+  return true
+}
+
+function cooldownOrder(
+  declared: readonly WidgetConfig[],
+  previousProfile: Pick<Profile, 'order' | 'reorderedAt' | 'createdAt'> | undefined,
+  slot: string | undefined,
+  now: number,
+  cooldownMs: number,
+): SlotResolution | undefined {
+  if (!inCooldown(previousProfile, slot, now, cooldownMs)) return undefined
+  const previous = slot ? previousProfile?.order[slot] : undefined
+  if (!isExactPermutation(previous, declared)) return undefined
+  if (!cooldownInvariantsHold(declared, previous)) return undefined
+  return {
+    ids: [...previous],
+    reasons: Object.fromEntries(previous.map((id) => [id, 'guard:cooldown'])),
+  }
+}
+
+function inCooldown(
+  previous: Pick<Profile, 'order' | 'reorderedAt' | 'createdAt'> | undefined,
+  slot: string | undefined,
+  now: number,
+  cooldownMs: number,
+): boolean {
+  if (!previous || !slot || cooldownMs <= 0) return false
+  const stamp = previousStamp(previous)
+  if (stamp === undefined) return false
+  if (!previous.order[slot]) return false
+  return now - stamp < cooldownMs
+}
+
+function isEligible(
+  widget: WidgetConfig,
+  stats: StatsMap | undefined,
+  now: number,
+  ranking: RankingConfig,
+  cadence: ResolvedCadence,
+): boolean {
+  const current = stats?.[widget.id]
+  if (!current) return false
+  if (cadence.minImpressions > 0 && current.impressions < cadence.minImpressions) return false
+  if (cadence.minAgeMs > 0 && current.firstSeenAt === undefined) return false
+  if (cadence.minAgeMs > 0 && now - (current.firstSeenAt ?? now) < cadence.minAgeMs) return false
+  const rules = signalRulesFor(widget, ranking)
+  return qualifyingSignalCount(current, rules) >= cadence.minSignals
+}
+
+function deepFreeze<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value
+  if (Object.isFrozen(value)) return value
+  Object.values(value as object).forEach((child) => {
+    deepFreeze(child)
+  })
+  return Object.freeze(value)
+}
+
+function snapshot<T>(value: T): T {
+  return deepFreeze(structuredClone(value))
+}
+
+function customScore(
+  scorer: NonNullable<ResolveInput['scoreWidget']>,
+  widget: WidgetConfig,
+  input: ResolveInput,
+  now: number,
+  config: FoggleConfig,
+  fallback: number,
+): number {
+  try {
+    const custom = scorer({
+      widget: snapshot(widget),
+      stats: input.stats?.[widget.id] === undefined ? undefined : snapshot(input.stats[widget.id]),
+      allStats: snapshot(input.stats ?? {}),
+      now,
+      config: snapshot(config),
+      defaultScore: fallback,
+    })
+    if (!Number.isFinite(custom)) return fallback
+    return custom
+  } catch {
+    return fallback
+  }
+}
+
+function scoreOne(
+  widget: WidgetConfig,
+  input: ResolveInput,
+  now: number,
+  ranking: RankingConfig,
+  cadence: ResolvedCadence,
+  config: FoggleConfig,
+): { score: number; eligible: boolean } {
+  const eligible = isEligible(widget, input.stats, now, ranking, cadence)
+  if (!eligible) return { score: priorScore(widget), eligible: false }
+  const fallback = defaultScoreWidget(widget, input.stats, now, ranking)
+  if (!input.scoreWidget) return { score: fallback, eligible: true }
+  return { score: customScore(input.scoreWidget, widget, input, now, config, fallback), eligible: true }
+}
+
+function hysteresisAllows(
+  moverScore: number,
+  incumbentScore: number,
+  hysteresis: number,
+): boolean {
+  if (incumbentScore <= 0) return moverScore > incumbentScore
+  return moverScore >= incumbentScore * (1 + hysteresis)
+}
+
+function applyHysteresis(
+  scored: Array<{ w: WidgetConfig; score: number }>,
+  previousIds: readonly string[] | undefined,
+  hysteresis: number,
+): Array<{ w: WidgetConfig; score: number }> {
+  if (hysteresis <= 0 || !previousIds || previousIds.length === 0) return scored
+  const previousIndex = new Map(previousIds.map((id, index) => [id, index]))
+  const next = [...scored]
+  for (let i = 0; i < next.length; i++) {
+    for (let j = i + 1; j < next.length; j++) {
+      const front = next[i]
+      const back = next[j]
+      const frontPrev = previousIndex.get(front.w.id)
+      const backPrev = previousIndex.get(back.w.id)
+      if (frontPrev === undefined || backPrev === undefined) continue
+      if (backPrev >= frontPrev) continue
+      if (hysteresisAllows(front.score, back.score, hysteresis)) continue
+      next[i] = back
+      next[j] = front
+    }
+  }
+  return next
+}
+
 function personalise(
   declared: readonly WidgetConfig[],
   input: ResolveInput,
   now: number,
   week: number,
-  ranking: Required<RankingConfig>,
+  ranking: RankingConfig & typeof RANKING_DEFAULTS,
+  cadence: ResolvedCadence,
+  previousOrder: Record<string, string[]> | undefined,
+  config: FoggleConfig,
 ): SlotResolution {
   const n = declared.length
   if (n === 0) return { ids: [], reasons: {} }
   if (n === 1) {
     return { ids: [declared[0].id], reasons: { [declared[0].id]: 'single' } }
   }
+
+  const slot = declared[0]?.slot
+  const cooled = cooldownOrder(declared, input.previousProfile, slot, now, cadence.cooldownMs)
+  if (cooled) return cooled
 
   const reasons: Record<string, string> = {}
   const pinned = declared.filter((w) => w.alwaysShow)
@@ -152,15 +396,21 @@ function personalise(
   }
 
   const placed = new Set(slots.filter((w): w is WidgetConfig => w !== null).map((w) => w.id))
-  const scored = free
+  const scoredRaw = free
     .filter((w) => !placed.has(w.id))
-    .map((w) => ({ w, score: scoreWidget(w, input.stats, now, ranking) }))
+    .map((w) => {
+      const ranked = scoreOne(w, input, now, ranking, cadence, config)
+      if (!ranked.eligible) reasons[w.id] = 'cold-start'
+      return { w, score: ranked.score }
+    })
     .sort(
       (a, b) =>
         b.score - a.score ||
         a.w.order - b.w.order ||
         a.w.id.localeCompare(b.w.id),
     )
+  const previousIds = slot && previousOrder ? previousOrder[slot] : undefined
+  const scored = applyHysteresis(scoredRaw, previousIds, cadence.hysteresis)
 
   if (
     scored.length >= 2 &&
@@ -199,21 +449,27 @@ function personalise(
 
   const initialIds = slots.map((w) => w!.id)
   const bounded = enforceBounds(declared, initialIds)
-  const stabilised = enforceStability(declared, bounded.ids, input.previousOrder, ranking)
+  const maxMove = cadence.maxMove ?? ranking.maxMovePerWeek
+  const stabilised = enforceStability(declared, bounded.ids, previousOrder, {
+    ...ranking,
+    maxMovePerWeek: maxMove,
+  })
+  const rebound = enforceBounds(declared, stabilised.ids)
   const mergedReasons: Record<string, string> = {
     ...reasons,
     ...bounded.reasons,
     ...stabilised.reasons,
+    ...rebound.reasons,
   }
 
   for (const w of free) {
     if (!mergedReasons[w.id]) {
-      const interactions = input.stats?.[w.id]?.interactions ?? 0
-      mergedReasons[w.id] = interactions > 0 ? 'ranked' : 'cold-start'
+      const eligible = isEligible(w, input.stats, now, ranking, cadence)
+      mergedReasons[w.id] = eligible ? 'ranked' : 'cold-start'
     }
   }
 
-  return { ids: stabilised.ids, reasons: mergedReasons }
+  return { ids: rebound.ids, reasons: mergedReasons }
 }
 
 function enforceBounds(
@@ -246,7 +502,7 @@ function enforceStability(
   declared: readonly WidgetConfig[],
   ids: readonly string[],
   previousOrder: Readonly<Record<string, readonly string[]>> | undefined,
-  ranking: Required<RankingConfig>,
+  ranking: { maxMovePerWeek: number },
 ): SlotResolution {
   if (!previousOrder || ranking.maxMovePerWeek < 0) return { ids: [...ids], reasons: {} }
   const slot = declared[0]?.slot

@@ -39,6 +39,11 @@ export interface AutoTrackOptions {
    * `data-action`, which always takes precedence.
    */
   actions?: Record<string, string>
+  /**
+   * Record continuous visible dwell as a `dwell` signal, in milliseconds.
+   * Defaults to false. When false, no dwell listeners or timers are attached.
+   */
+  dwell?: boolean
 }
 
 export interface ResolvedAutoTrack {
@@ -47,6 +52,7 @@ export interface ResolvedAutoTrack {
   detail: boolean
   env: boolean
   actions: Record<string, string>
+  dwell: boolean
 }
 
 /** The small slice of Element the descriptors need, so they stay pure and testable. */
@@ -105,7 +111,7 @@ export const PASSIVE_EVENTS: ReadonlySet<string> = new Set([
  */
 export function resolveAutoTrack(option?: boolean | AutoTrackOptions): ResolvedAutoTrack {
   if (option === false) {
-    return { events: [], detail: false, env: false, actions: {} }
+    return { events: [], detail: false, env: false, actions: {}, dwell: false }
   }
   const base = option === undefined || option === true ? {} : option
   const events = new Set<string>()
@@ -117,6 +123,7 @@ export function resolveAutoTrack(option?: boolean | AutoTrackOptions): ResolvedA
     detail: base.detail ?? false,
     env: base.env ?? false,
     actions: base.actions ?? {},
+    dwell: base.dwell ?? false,
   }
 }
 

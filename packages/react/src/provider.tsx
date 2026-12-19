@@ -1,16 +1,22 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import {
   STORAGE_KEYS,
   applyImpression,
   applyInteraction,
+  applySignal,
   createEmitter,
+  mergeLegacyRankingStats,
+  sanitizeStatsMap,
   ranksEngagement,
-  rankingStatsFrom,
+  signalNameForInteraction,
   createSource,
   historySource,
   localStorageSafe,
   memoryStorage,
+  resolveCadence,
   resolveProfile,
 } from '@foggle/core'
 import type {
@@ -22,6 +28,7 @@ import type {
   Profile,
   StatsMap,
   VitalSnapshot,
+  WidgetScorer,
 } from '@foggle/core'
 import { FoggleContext } from './context.js'
 import { resolveAutoTrack } from './autoTrack.js'
@@ -67,6 +74,8 @@ export interface FoggleProviderProps {
   /** How often buffered events are flushed, in ms. Defaults to 5000. */
   flushIntervalMs?: number
   now?: () => number
+  /** Runtime score override. Guards still run after this returns. */
+  scoreWidget?: WidgetScorer
   children?: ReactNode
 }
 
@@ -88,6 +97,31 @@ function seedRemoteStats(
   }
 }
 
+function statsHaveSignals(stats: unknown): boolean {
+  const clean = sanitizeStatsMap(stats)
+  return Object.values(clean).some((entry) => entry.signals !== undefined)
+}
+
+export function hydrateStats(
+  savedStats: unknown,
+  savedRankingStats: unknown,
+): StatsMap | undefined {
+  if (savedStats == null && savedRankingStats == null) return undefined
+  const cleanStats = sanitizeStatsMap(savedStats)
+  const cleanRanking = sanitizeStatsMap(savedRankingStats)
+  if (statsHaveSignals(cleanStats)) return cleanStats
+  return mergeLegacyRankingStats(cleanStats, cleanRanking)
+}
+
+function intervalReady(
+  now: number,
+  lastReorder: number | undefined,
+  cooldownMs: number,
+): boolean {
+  if (lastReorder === undefined) return true
+  return now - lastReorder >= cooldownMs
+}
+
 export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const {
     config,
@@ -106,12 +140,14 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     autoTrack: autoTrackProp,
     flushIntervalMs,
     now,
+    scoreWidget,
     children,
   } = props
 
   // Normalise the public option once at the boundary; the runtime carries the
   // resolved shape so the slot does no option parsing.
   const autoTrack = useMemo(() => resolveAutoTrack(autoTrackProp), [autoTrackProp])
+  const cadence = useMemo(() => resolveCadence(config), [config])
 
   const nowFn = useMemo(() => now ?? Date.now, [now])
   const store = useMemo<FoggleStorage>(
@@ -128,11 +164,12 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   // Stats start empty so server and first client render agree. Persisted stats
   // load after mount and may reorder; reserve space in the layout for that.
   const [stats, setStats] = useState<StatsMap>({})
-  // Engagement stats the order is resolved from. Only click and Enter
-  // interactions update them, so view impressions never change the order.
-  const [rankingStats, setRankingStats] = useState<StatsMap>({})
-  const [previousOrder, setPreviousOrder] = useState<Record<string, string[]> | undefined>(undefined)
+  const [previousProfile, setPreviousProfile] = useState<
+    Pick<Profile, 'order' | 'reorderedAt' | 'createdAt'> | undefined
+  >(undefined)
+  const [heldProfile, setHeldProfile] = useState<Profile | undefined>(undefined)
   const [hydrated, setHydrated] = useState(false)
+  const sessionFrozen = useRef(false)
   const syncReady = useRef(false)
   // Read through a ref so an inline statsSync object does not re-run the load.
   const statsSyncRef = useRef(statsSync)
@@ -141,12 +178,17 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   useEffect(() => {
     let alive = true
     const savedStats = store.get<StatsMap>(STORAGE_KEYS.stats)
-    if (savedStats) setStats(savedStats)
     const savedRankingStats = store.get<StatsMap>(STORAGE_KEYS.rankingStats)
-    const loadedRankingStats = savedRankingStats ?? (savedStats ? rankingStatsFrom(savedStats) : undefined)
-    if (loadedRankingStats) setRankingStats(loadedRankingStats)
+    const loaded = hydrateStats(savedStats, savedRankingStats)
+    if (loaded) setStats(loaded)
     const savedProfile = store.get<Profile>(STORAGE_KEYS.profile)
-    if (savedProfile?.order) setPreviousOrder(savedProfile.order)
+    if (savedProfile?.order) {
+      setPreviousProfile({
+        order: savedProfile.order,
+        reorderedAt: savedProfile.reorderedAt,
+        createdAt: savedProfile.createdAt,
+      })
+    }
 
     const sync = statsSyncRef.current
     syncReady.current = !sync
@@ -159,15 +201,12 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
         if (!alive) return
         if (!remote) {
           syncReady.current = true
-          seedRemoteStats(sync, userId, savedStats)
+          seedRemoteStats(sync, userId, loaded)
           return
         }
         // The synced snapshot is authoritative across devices.
         setStats(remote)
         store.set(STORAGE_KEYS.stats, remote)
-        // Synced stats mix every engagement type, so they seed ranking only
-        // when this device has no click/Enter snapshot yet.
-        if (!savedRankingStats) setRankingStats(rankingStatsFrom(remote))
         syncReady.current = true
       })
       .catch(() => {
@@ -178,12 +217,6 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       alive = false
     }
   }, [store, userId])
-
-  // Persist the engagement stats used for ranking once hydration has settled.
-  useEffect(() => {
-    if (!hydrated) return
-    store.set(STORAGE_KEYS.rankingStats, rankingStats)
-  }, [hydrated, rankingStats, store])
 
   // Persist local stats and mirror them to statsSync once hydration and the
   // initial remote load have settled.
@@ -199,11 +232,40 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     }
   }, [hydrated, stats, store, userId])
 
-  const resolved = useMemo(
+  const candidate = useMemo(
     () =>
-      profile ?? resolveProfile(config, { userId, stats: rankingStats, previousOrder, now: nowFn() }),
-    [profile, config, userId, rankingStats, previousOrder, nowFn],
+      resolveProfile(config, {
+        userId,
+        stats,
+        previousOrder: previousProfile?.order,
+        previousProfile,
+        now: nowFn(),
+        scoreWidget,
+      }),
+    [config, userId, stats, previousProfile, nowFn, scoreWidget],
   )
+
+  useEffect(() => {
+    if (profile) return
+    if (!hydrated) return
+    if (cadence.mode === 'live') {
+      setHeldProfile(candidate)
+      return
+    }
+    if (cadence.mode === 'session' && sessionFrozen.current) return
+    if (cadence.mode === 'session') {
+      sessionFrozen.current = true
+      setHeldProfile(candidate)
+      return
+    }
+    const lastReorder =
+      heldProfile?.reorderedAt ?? previousProfile?.reorderedAt ?? previousProfile?.createdAt
+    if (!intervalReady(nowFn(), lastReorder, cadence.cooldownMs)) return
+    setHeldProfile(candidate)
+  }, [profile, hydrated, cadence, candidate, heldProfile, previousProfile, nowFn])
+
+  const resolved =
+    profile ?? (cadence.mode === 'live' || !hydrated ? candidate : (heldProfile ?? candidate))
 
   useEffect(() => {
     if (!profile) store.set(STORAGE_KEYS.profile, resolved)
@@ -306,9 +368,8 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     [config, emitter, nowFn, resolved, route, session, userId],
   )
 
-  // One emit path for interactions. Engagement types also move stats; only
-  // click and Enter also move the engagement stats that decide rank. Captured
-  // stream events (pointerdown, focusin, ...) are activity only.
+  // One emit path for interactions. Engagement types also move stats. Ranking
+  // reads named signals from the same stats snapshot.
   const emitInteraction = useCallback(
     (
       id: string,
@@ -319,10 +380,10 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     ) => {
       const widget = config.widgets.find((w) => w.id === id)
       const ranks = ranksEngagement(engage, type, meta?.key)
-      if (engage) setStats((current) => applyInteraction(current, id, { position, now: nowFn(), ranks }))
-      if (ranks) {
-        setRankingStats((current) =>
-          applyInteraction(current, id, { position, now: nowFn(), ranks: true }),
+      const signal = signalNameForInteraction(type, meta?.key)
+      if (engage) {
+        setStats((current) =>
+          applyInteraction(current, id, { position, now: nowFn(), ranks, signal, key: meta?.key }),
         )
       }
       emitter.emit({
@@ -353,6 +414,28 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     (id: string, type: string, position?: number, meta?: Record<string, unknown>) =>
       emitInteraction(id, type, position, meta, false),
     [emitInteraction],
+  )
+
+  const recordSignal = useCallback(
+    (id: string, signal: string, value?: number, meta?: Record<string, unknown>) => {
+      const widget = config.widgets.find((w) => w.id === id)
+      setStats((current) => applySignal(current, id, signal, { value, now: nowFn() }))
+      emitter.emit({
+        kind: 'interaction',
+        widget: id,
+        slot: widget?.slot,
+        interactionType: signal,
+        interacted: true,
+        value,
+        route,
+        user: userId,
+        session,
+        profile: resolved.profileId,
+        bucket: resolved.bucket,
+        ...(meta ? { meta } : {}),
+      })
+    },
+    [config, emitter, nowFn, resolved, route, session, userId],
   )
 
   const recordLoad = useCallback(
@@ -438,6 +521,7 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       recordImpression,
       recordInteraction,
       recordActivity,
+      recordSignal,
       recordLoad,
       recordError,
       recordVital,
@@ -452,6 +536,7 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       recordImpression,
       recordInteraction,
       recordActivity,
+      recordSignal,
       recordLoad,
       recordError,
       recordVital,

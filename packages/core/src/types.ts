@@ -33,6 +33,55 @@ export interface WidgetConfig {
   neverPersonalize?: boolean
   /** Route globs this widget is allowed on, e.g. ["/home/*"]. */
   routes?: string[]
+  /** Per-widget ranking overrides. */
+  ranking?: WidgetRankingConfig
+}
+
+export type BuiltinSignal = 'click' | 'enter' | 'dwell' | 'impression' | 'submit' | 'change'
+export type SignalName = BuiltinSignal | (string & {})
+
+export type SignalMeasure =
+  | { kind: 'count' }
+  | { kind: 'rate'; per: 'impression' }
+  | { kind: 'value'; unit?: number }
+
+export type Curve =
+  | { kind: 'linear' }
+  | { kind: 'log'; base?: number }
+  | { kind: 'sqrt' }
+  | { kind: 'cap'; max: number }
+
+export interface SignalRule {
+  signal: SignalName
+  weight: number
+  measure?: SignalMeasure
+  curve?: Curve
+  halfLifeDays?: number
+}
+
+export interface WidgetRankingConfig {
+  weight?: number
+  baseline?: number
+  signals?: SignalRule[]
+}
+
+export type CadenceMode = 'live' | 'session' | 'interval'
+
+export interface CadenceConfig {
+  /** Default: 'session'. */
+  mode?: CadenceMode
+  /** Default: 0. */
+  cooldownMs?: number
+  /** Default: 0. */
+  minAgeMs?: number
+  /** Default: 1. */
+  minSignals?: number
+  /** Default: 0. */
+  minImpressions?: number
+  /** Min relative margin to displace an earlier widget. Default: 0. */
+  hysteresis?: number
+  /** Max positions moved per cadence window. Falls back to maxMovePerWeek. */
+  maxMove?: number
 }
 
 export interface RankingConfig {
@@ -52,6 +101,15 @@ export interface RankingConfig {
   minImpressions?: number
   /** Max positional change per widget per week. */
   maxMovePerWeek?: number
+  /** Signal rules used to score widgets. Omitted rules use click and enter counts. */
+  signals?: SignalRule[]
+  /**
+   * When true and a rule uses `{ kind: 'rate', per: 'impression' }`, apply
+   * position-bias examination correction. Default: false.
+   */
+  positionBias?: boolean
+  /** When and how far the resolved order may change. Default mode: 'session'. */
+  cadence?: CadenceConfig
 }
 
 export interface GuardsConfig {
@@ -82,6 +140,13 @@ export interface FoggleConfig {
   privacy?: PrivacyConfig
 }
 
+export interface SignalStats {
+  count: number
+  value: number
+  firstAt?: number
+  lastAt?: number
+}
+
 export interface WidgetStats {
   impressions: number
   interactions: number
@@ -97,6 +162,10 @@ export interface WidgetStats {
   lastInteractionAt?: number
   /** Sessions since this widget was last shown; drives exposureFloor. */
   sessionsSinceShown?: number
+  /** Set on the first impression or interaction if unset. */
+  firstSeenAt?: number
+  /** Per-signal counts and values, keyed by signal name. */
+  signals?: Record<string, SignalStats>
 }
 
 export type StatsMap = Record<string, WidgetStats>
@@ -113,7 +182,20 @@ export interface Profile {
   reasons: Record<string, string>
   createdAt: number
   expiresAt: number
+  /** Timestamp of the last actual slot order change. */
+  reorderedAt?: number
 }
+
+export interface ScoreContext {
+  readonly widget: WidgetConfig
+  readonly stats: WidgetStats | undefined
+  readonly allStats: Readonly<StatsMap>
+  readonly now: number
+  readonly config: Readonly<FoggleConfig>
+  readonly defaultScore: number
+}
+
+export type WidgetScorer = (ctx: ScoreContext) => number
 
 export type FoggleEventKind =
   | 'impression'

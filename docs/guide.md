@@ -39,11 +39,21 @@ spec/MVP.md            the contract
 
 ## Install and test
 
+Install the published package:
+
+```bash
+npm install foggle
+```
+
+Work in this repo:
+
 ```bash
 pnpm install
 pnpm test        # vitest, no browser needed
 pnpm typecheck   # tsc -b
 ```
+
+Repo development still imports the workspace packages `@foggle/core` and `@foggle/audit`. Published apps import `foggle/core` and `foggle/audit`.
 
 ## Use it
 
@@ -59,7 +69,7 @@ Add a provider to switch on ordering and impression tracking:
 
 ```tsx
 import { FoggleProvider, FoggleSlot } from 'foggle'
-import { beaconSink } from '@foggle/core'
+import { beaconSink } from 'foggle/core'
 
 <FoggleProvider
   config={config}
@@ -87,6 +97,30 @@ Remote widget loading (for example Module Federation) is a seam:
 The profile carries widget ids only, never remote URLs. The loader maps ids to
 allowlisted remotes. Each load attempt emits one `load` event with `remoteStatus`
 and `loadMs`; a rejection also emits an `error` event with the failure message.
+
+## Personalisation
+
+Ranking reads named signals stored on each widget. The default rules count `click` and `enter`, with a linear curve and a 14 day half-life. Override them on `ranking.signals`:
+
+```ts
+ranking: {
+  signals: [
+    { signal: 'click', weight: 1, measure: { kind: 'count' }, curve: { kind: 'linear' } },
+    { signal: 'purchase', weight: 2, measure: { kind: 'value', unit: 10 }, curve: { kind: 'log' } },
+    { signal: 'click', weight: 1, measure: { kind: 'rate', per: 'impression' } },
+  ],
+  positionBias: false,
+  cadence: { mode: 'session', cooldownMs: 0, minSignals: 1, hysteresis: 0 },
+}
+```
+
+`measure` is `count`, `rate` per impression, or `value`. `curve` is `linear`, `log`, `sqrt`, or `cap`. A widget can set `ranking.weight`, `ranking.baseline`, and its own `ranking.signals`. Set `positionBias: true` to correct impression rates with the examination curve.
+
+`cadence.mode` defaults to `session`. The provider resolves the order once after hydration and holds it for the rest of the session while it keeps recording stats. `live` re-resolves as qualifying signals arrive. `interval` re-resolves only after `cooldownMs`. `minAgeMs`, `minSignals`, `minImpressions`, `hysteresis`, and `maxMove` gate movement. `Profile.reorderedAt` stores the last actual order change.
+
+`recordSignal(widgetId, signal, value?, meta?)` on the runtime, and `recordSignal(signal, value?, meta?)` from `useFoggleWidget`, write any signal name. `autoTrack={{ dwell: true }}` records continuous visible dwell in milliseconds. Dwell capture is off by default.
+
+`<FoggleProvider scoreWidget={(ctx) => number}>` replaces the default score. A non-finite return falls back to `ctx.defaultScore`. Pinned widgets, locked widgets, rank bounds, exposure, `maxMove`, cooldown, byte budget, and `assertProfile` still run after the hook.
 
 ## Events, consent, and vitals
 
@@ -194,7 +228,7 @@ Generate a demo metafile with `pnpm fixture`, then run the report against
 foggle emits an **agent brief**: a deterministic Markdown work order built from
 the report and `suggestWidgets`, written for a coding agent to read and execute.
 `renderAgentBrief(report, suggestions, { lazyBytes, intentBytes, notes })` is
-exported from `@foggle/audit`; `createAgentPlan(...)` is the JSON
+exported from `foggle/audit`; `createAgentPlan(...)` is the JSON
 companion (`{ v: 1, thresholds, report, suggestions }`).
 
 ```bash
@@ -282,7 +316,7 @@ has 3 effective impressions, low corrected CTR turns it into a high-priority
 `MIN_BYTES`.
 
 Ranked suggestions are derived live by `suggestWidgets(report)` in
-`@foggle/audit`:
+`foggle/audit`:
 
 | Suggestion | Priority | Rule |
 | --- | --- | --- |
@@ -350,4 +384,13 @@ stops "personalisation" from turning into "hide things from people".
 
 ## License
 
-MIT. The packages are not on npm yet.
+MIT.
+
+To publish `0.1.0` from this repo:
+
+```bash
+npm login
+pnpm pack:npm
+cd dist-npm
+pnpm publish
+```

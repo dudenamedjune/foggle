@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext } from 'react'
 import type { ComponentType } from 'react'
 import type { FoggleConfig, Profile, VitalSnapshot } from '@foggle/core'
@@ -21,6 +23,13 @@ export interface FoggleRuntime {
     id: string,
     type?: string,
     position?: number,
+    meta?: Record<string, unknown>,
+  ): void
+  /** Records a named signal, including custom names such as `purchase`. */
+  recordSignal(
+    widgetId: string,
+    signal: string,
+    value?: number,
     meta?: Record<string, unknown>,
   ): void
   /** Records a captured native event that is not engagement (no stats change). */
