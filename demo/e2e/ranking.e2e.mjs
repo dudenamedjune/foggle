@@ -82,8 +82,11 @@ const feedOrder = (page) =>
 const storedEvents = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('foggle:events:v1') ?? '[]'))
 
-const rankingStats = (page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('foggle:ranking-stats:v1') ?? '{}'))
+const storedStats = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('foggle:stats:v1') ?? '{}'))
+
+const rankingCount = (stats, id) =>
+  (stats[id]?.signals?.click?.count ?? 0) + (stats[id]?.signals?.enter?.count ?? 0)
 
 const recorded = async (page, widget, type, key) =>
   (await storedEvents(page)).some(
@@ -130,7 +133,9 @@ const checks = [
       assert.equal(await feedOrder(page), declaredOrder)
       const impressions = (await storedEvents(page)).filter((e) => e.kind === 'impression')
       assert.ok(impressions.length > 0, 'impressions were recorded')
-      assert.deepEqual(await rankingStats(page), {})
+      const afterViews = await storedStats(page)
+      assert.equal(rankingCount(afterViews, 'help.link'), 0)
+      assert.equal(rankingCount(afterViews, 'quick.tip'), 0)
       assert.deepEqual(await pageErrors(page), [])
       await page.close()
     },
@@ -143,7 +148,7 @@ const checks = [
       const order = (await feedOrder(page)).split(' ')
       assert.ok(await recorded(page, 'help.link', 'click'))
       assert.ok(order.indexOf('help.link') < 6, `help.link moved up: ${order.join(' ')}`)
-      assert.equal((await rankingStats(page))['help.link']?.interactions, 1)
+      assert.equal((await storedStats(page))['help.link']?.signals?.click?.count, 1)
       assert.deepEqual(await pageErrors(page), [])
       await page.close()
     },
@@ -159,7 +164,7 @@ const checks = [
       const order = (await feedOrder(page)).split(' ')
       assert.ok(await recorded(page, 'quick.tip', 'keydown', 'Enter'))
       assert.ok(order.indexOf('quick.tip') < 5, `quick.tip moved up: ${order.join(' ')}`)
-      assert.equal((await rankingStats(page))['quick.tip']?.interactions, 1)
+      assert.equal((await storedStats(page))['quick.tip']?.signals?.enter?.count, 1)
       assert.deepEqual(await pageErrors(page), [])
       await page.close()
     },
@@ -174,7 +179,7 @@ const checks = [
       await page.waitForTimeout(1000)
       assert.ok(await recorded(page, 'help.link', 'keydown', ' '))
       assert.equal(await feedOrder(page), declaredOrder)
-      assert.deepEqual(await rankingStats(page), {})
+      assert.equal(rankingCount(await storedStats(page), 'help.link'), 0)
       await reloadDemo(page)
       assert.equal(await feedOrder(page), declaredOrder)
       assert.deepEqual(await pageErrors(page), [])
@@ -191,7 +196,7 @@ const checks = [
       await help.getByRole('button', { name: 'Start a chat' }).click()
       await page.waitForTimeout(1000)
       const afterOpen = await feedOrder(page)
-      const rankingAfterOpen = await rankingStats(page)
+      const rankingAfterOpen = rankingCount(await storedStats(page), 'help.link')
       const input = help.locator('#help-chat-input')
       await input.fill('hello')
       await input.press('Tab')
@@ -203,7 +208,7 @@ const checks = [
       await page.waitForTimeout(800)
       assert.ok(await recorded(page, 'help.link', 'submit'))
       assert.equal(await feedOrder(page), afterOpen)
-      assert.deepEqual(await rankingStats(page), rankingAfterOpen)
+      assert.equal(rankingCount(await storedStats(page), 'help.link'), rankingAfterOpen)
       await reloadDemo(page)
       assert.equal(await feedOrder(page), afterOpen)
       assert.deepEqual(await pageErrors(page), [])

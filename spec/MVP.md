@@ -68,17 +68,23 @@ plus, later, an optional `@foggle/react-router` package.
   (`foggle:stats:v1`) and is stored as an `interaction` event: `click`,
   `dblclick`, `keydown` (Enter or Space on a non-native target), `submit` and
   `change`. The widget audit and telemetry use recorded engagements.
-- **Ranking engagement**: the recorded engagements that may change rank. These
-  are the accessible activations of a call to action: a `click`, including the
-  `click` a native `<button>` or link sends when Enter or Space activates it,
-  and `keydown` with Enter on a non-native target. Only these update the
-  ranking snapshot (`foggle:ranking-stats:v1`) and `lastInteractionAt`.
+- **Ranking engagement**: the recorded engagements that may change rank under
+  the default signal rules. These are the accessible activations of a call to
+  action: a `click`, including the `click` a native `<button>` or link sends
+  when Enter or Space activates it, and `keydown` with Enter on a non-native
+  target. These write `signals.click` or `signals.enter` and `lastInteractionAt`.
   Space on a non-native target, `dblclick`, `submit` and `change` are recorded
-  engagements but not ranking engagements. A view impression is recorded for
-  the widget audit and telemetry and is neither.
-- **Ranking score**: decayed ranking-engagement `interactions`, smoothed by
-  `priorStrength` and `priorRate`, decayed by `halfLifeDays` from the last
-  ranking engagement (`lastInteractionAt`).
+  engagements but not default ranking engagements. A view impression is recorded
+  for the widget audit and telemetry and is neither.
+- **Signal**: a named count and value on `WidgetStats.signals`, such as
+  `click`, `enter`, `dwell`, `impression`, `submit`, `change`, or a custom
+  name recorded with `recordSignal`.
+- **Ranking score**: the weighted blend of configured `SignalRule`s. Each rule
+  reads a measure (`count`, `rate` per impression, or `value`), applies a curve
+  (`linear`, `log`, `sqrt`, or `cap`), and decays by `halfLifeDays`. When
+  `ranking.signals` is omitted, the rules are click and enter counts. Legacy
+  stats without a `signals` map fall back to `interactions` and
+  `lastInteractionAt`.
 - **Examination probability** `e(p)`: estimated share of users who look at
   position `p`, from pooled CTR by position (position-based model).
 - **Corrected CTR**: `sum(interactions) / sum(impressions_at_p × e(p))`.
@@ -115,9 +121,14 @@ plus, later, an optional `@foggle/react-router` package.
     exposureFloor: 0.05,
     alwaysShow: false,
     neverPersonalize: false,
+    ranking: { weight: 1, baseline: 1, signals: [{ signal: 'click', weight: 1 }] },
   }],
   ranking: { halfLifeDays: 14, priorStrength: 20, priorRate: 0.05,
-             explorationRate: 0.1, minImpressions: 20, maxMovePerWeek: 2 },
+             explorationRate: 0.1, minImpressions: 20, maxMovePerWeek: 2,
+             signals: [{ signal: 'click', weight: 1 }, { signal: 'enter', weight: 1 }],
+             positionBias: false,
+             cadence: { mode: 'session', cooldownMs: 0, minAgeMs: 0,
+                        minSignals: 1, minImpressions: 0, hysteresis: 0 } },
   guards: { aboveFoldMaxBytes: 120_000, maxConcurrentRemotes: 3 },
   rollout: { enabled: true, holdout: 0.1, seed: 'foggle' },
   privacy: { redact: ['url.query'] },
@@ -135,7 +146,8 @@ plus, later, an optional `@foggle/react-router` package.
   "load": { "promo.carousel": "visible", "wallet.balance": "eager" },
   "reasons": { "insights.chart": "ranked", "promo.carousel": "guard:byte-budget" },
   "createdAt": 1734567890123,
-  "expiresAt": 1735172690123
+  "expiresAt": 1735172690123,
+  "reorderedAt": 1734567890123
 }
 ```
 
@@ -225,13 +237,21 @@ For each slot, in this order:
 2. **Holdout**. If the user hashes into the holdout, stop: declared order.
 3. **Pinned**. `alwaysShow` widgets take the front, in declared order.
 4. **Locked**. `neverPersonalize` widgets keep their declared index.
-5. **Score**. Widgets with at least one ranking engagement use the decayed
-   ranking score; widgets with none use the declared-order prior. Sort
-   descending. View impressions are not an input, so recording an impression
-   never changes the order, including after a reload. The order is resolved
-   from a separate engagement snapshot (`foggle:ranking-stats:v1`) that only
-   ranking engagements update. `ranking.minImpressions` is
-   accepted but ignored by ranking.
+5. **Score**. Eligible widgets use the configured signal rules, or a
+   `scoreWidget` runtime hook when one is provided. Ineligible widgets stay on
+   the declared-order prior (`cold-start`). Eligibility uses
+   `cadence.minAgeMs`, `cadence.minSignals`, and `cadence.minImpressions`.
+   Default rules count click and enter. View impressions are not a default
+   input, so recording an impression never changes the order. Ranking reads
+   `foggle:stats:v1`. A legacy `foggle:ranking-stats:v1` snapshot is read on
+   mount only when stored stats have no `signals` map. `ranking.minImpressions`
+   is accepted but ignored by ranking; use `cadence.minImpressions` instead.
+   `cadence.mode` defaults to `session`: the React provider resolves once after
+   hydration and holds that order for the rest of the session. `live`
+   re-resolves as stats change. `interval` re-resolves after `cooldownMs`.
+   `hysteresis` requires a relative score margin before a widget displaces an
+   earlier widget. `cooldownMs` keeps the previous slot order and marks
+   `guard:cooldown`.
 6. **Exploration**. With probability `explorationRate`, deterministically move
    one widget up one place.
 7. **Exposure**. Under-exposed widgets jump to the front of the personalisable
@@ -454,7 +474,7 @@ to `true`.
 
 ### Automatic interaction tracking (`autoTrack`)
 
-`autoTrack?: boolean | { clicks?, keyboard?, events?, detail?, env?, actions? }`
+`autoTrack?: boolean | { clicks?, keyboard?, events?, detail?, env?, actions?, dwell? }`
 on `FoggleProvider` controls automatic interaction capture for slot content.
 `resolveAutoTrack` normalises it once at the provider boundary and the runtime
 carries the resolved shape (`{ events, detail, env, actions }`).
@@ -491,6 +511,16 @@ carries the resolved shape (`{ events, detail, env, actions }`).
 - The descriptor is structural and coarse only. It never includes text
   content, input values, query strings or any user-entered data, and captured
   events still pass through consent, sampling, redaction and sinks.
+- `dwell` defaults to false. When true, a ready slot that is allowed and at
+  least 50% visible accumulates dwell while the tab is visible, then records
+  `recordSignal(id, 'dwell', elapsedMs)` when the slot leaves view, the tab
+  hides, or the component unmounts. When false, no dwell listeners or timers
+  are attached.
+
+`recordSignal(widgetId, signal, value?, meta?)` is on the runtime.
+`useFoggleWidget` binds it to the widget id. `<FoggleProvider scoreWidget>`
+accepts `(ctx: ScoreContext) => number`. A non-finite result falls back to
+`ctx.defaultScore`. Guards still run after the hook.
 
 The demo enables `autoTrack={{ keyboard: true, detail: true, env: true }}` and
 gives every demo widget a `label` and `description`.

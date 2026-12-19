@@ -1,6 +1,7 @@
 {
   "name": "@foggle/core",
   "version": "0.1.0",
+  "private": true,
   "description": "Pure TypeScript core for foggle: profiles, guards, ranking, events.",
   "license": "MIT",
   "type": "module",

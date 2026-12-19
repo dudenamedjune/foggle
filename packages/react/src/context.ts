@@ -25,6 +25,13 @@ export interface FoggleRuntime {
     position?: number,
     meta?: Record<string, unknown>,
   ): void
+  /** Records a named signal, including custom names such as `purchase`. */
+  recordSignal(
+    widgetId: string,
+    signal: string,
+    value?: number,
+    meta?: Record<string, unknown>,
+  ): void
   /** Records a captured native event that is not engagement (no stats change). */
   recordActivity(
     id: string,

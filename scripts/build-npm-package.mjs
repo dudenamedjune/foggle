@@ -101,7 +101,15 @@ function listFiles(dir) {
   })
 }
 
+export function cleanCompiledOutputs(repoRoot) {
+  PACKAGE_SLICES.forEach((slice) => {
+    rmSync(join(repoRoot, 'packages', slice, 'dist'), { recursive: true, force: true })
+    rmSync(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'), { force: true })
+  })
+}
+
 function compileWorkspace(repoRoot) {
+  cleanCompiledOutputs(repoRoot)
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
 

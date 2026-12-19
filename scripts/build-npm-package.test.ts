@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -7,6 +7,7 @@ import {
   hasUseClientDirective,
   leftoverFoggleFiles,
   rewriteCoreSpecifiers,
+  cleanCompiledOutputs,
   stageNpmPackage,
 } from './build-npm-package.mjs'
 
@@ -69,7 +70,11 @@ describe('npm staging rewrite', () => {
 describe('npm staging package', () => {
   it('stages the compiled workspace packages from this repo', () => {
     const stageDir = mkdtempSync(join(tmpdir(), 'foggle-real-stage-'))
+    mkdirSync(join(process.cwd(), 'packages/core/dist'), { recursive: true })
+    writeFileSync(join(process.cwd(), 'packages/core/dist/stale-leak.js'), 'export const stale = true\n')
     stageNpmPackage({ stageDir, compile: true })
+    expect(existsSync(join(process.cwd(), 'packages/core/dist/stale-leak.js'))).toBe(false)
+    expect(existsSync(join(stageDir, 'dist/core/stale-leak.js'))).toBe(false)
 
     const reactIndex = readFileSync(join(stageDir, 'dist/react/index.js'), 'utf8')
     const reactTypes = readFileSync(join(stageDir, 'dist/react/index.d.ts'), 'utf8')
@@ -85,6 +90,10 @@ describe('npm staging package', () => {
     expect(cli.startsWith('#!/usr/bin/env node')).toBe(true)
     expect(leftoverFoggleFiles(stageDir)).toEqual([])
     expect(() => readFileSync(join(stageDir, 'dist/core/.tsbuildinfo'), 'utf8')).toThrow()
+    const manifest = JSON.parse(readFileSync(join(stageDir, 'package.json'), 'utf8')) as {
+      private?: boolean
+    }
+    expect(manifest.private).toBeUndefined()
     expect(() => readFileSync(join(stageDir, 'dist/react/.tsbuildinfo'), 'utf8')).toThrow()
     expect(() => readFileSync(join(stageDir, 'dist/audit/.tsbuildinfo'), 'utf8')).toThrow()
   })
@@ -140,6 +149,21 @@ describe('npm staging package', () => {
     expect(() =>
       stageNpmPackage({ repoRoot, stageDir: join(repoRoot, 'out'), compile: false }),
     ).toThrow(/leftover @foggle\/ specifiers/)
+  })
+
+  it('removes stale files in packages/*/dist before staging a compiled rebuild', () => {
+    const repoRoot = fixtureRepo({
+      'packages/core/dist/stale-leak.js': 'export const stale = true\n',
+      'packages/react/dist/stale-leak.js': 'export const stale = true\n',
+      'packages/audit/dist/stale-leak.js': 'export const stale = true\n',
+      'packages/core/tsconfig.tsbuildinfo': '{"stale":true}\n',
+    })
+    cleanCompiledOutputs(repoRoot)
+    expect(existsSync(join(repoRoot, 'packages/core/dist/stale-leak.js'))).toBe(false)
+    expect(existsSync(join(repoRoot, 'packages/react/dist/stale-leak.js'))).toBe(false)
+    expect(existsSync(join(repoRoot, 'packages/audit/dist/stale-leak.js'))).toBe(false)
+    expect(existsSync(join(repoRoot, 'packages/core/dist'))).toBe(false)
+    expect(existsSync(join(repoRoot, 'packages/core/tsconfig.tsbuildinfo'))).toBe(false)
   })
 
   it('hard-fails when the React entry is missing the use client directive', () => {
