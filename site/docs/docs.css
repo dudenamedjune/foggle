@@ -416,6 +416,57 @@ pre code {
   border-color: var(--ink);
 }
 
+.prompt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.prompt-copy-btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.prompt-copy-btn:hover {
+  background: var(--inset);
+  border-color: var(--ink);
+}
+
+.prompt-copy-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.prompt-copy-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prompt-copy-done { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-idle { visibility: hidden; }
+
+.prompt-copy-btn.is-copied .prompt-copy-done { visibility: visible; }
+
 /* --------------------------------------------------------------------------
    Sections
    -------------------------------------------------------------------------- */
