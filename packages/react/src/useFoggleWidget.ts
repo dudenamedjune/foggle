@@ -1,3 +1,5 @@
+"use client";
+
 import { useFoggleRuntime } from './context.js'
 import type { LoadMode } from '@foggle/core'
 

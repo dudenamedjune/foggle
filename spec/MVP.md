@@ -40,12 +40,17 @@ split or defer.
 
 ## 4. Packages
 
-| Package | Responsibility | Depends on |
-| --- | --- | --- |
-| `@foggle/core` | Config/profile types, ordering, guards, stats, position-bias correction, events with consent/sampling, vitals tracking, sinks, location source, storage | nothing |
-| `foggle` | `FoggleProvider`, `FoggleSlot`, `useFoggleWidget`, in-view/dwell hooks, PerformanceObserver vitals capture | `@foggle/core`, React ≥18 |
-| `@foggle/audit` | esbuild metafile → widget byte report, suggestion rules, CLI | `@foggle/core` |
-| `dashboard/` | Live "foggle Studio": mounts the real demo widget app, generates a real esbuild metafile at build time, and recomputes the widget audit, verdicts and `suggestWidgets` from browser events in real time | `@foggle/audit`, `demo/` |
+The published npm package is `foggle` `0.1.0`. Consumers import `foggle` or
+`foggle/react` for the React runtime, `foggle/core` for the pure TypeScript
+core, and `foggle/audit` for the widget audit. This repo still builds three
+workspace packages for development.
+
+| Published entry | Workspace package | Responsibility | Depends on |
+| --- | --- | --- | --- |
+| `foggle/core` | `packages/core` (`@foggle/core`) | Config/profile types, ordering, guards, stats, position-bias correction, events with consent/sampling, vitals tracking, sinks, location source, storage | nothing |
+| `foggle`, `foggle/react` | `packages/react` (`foggle`) | `FoggleProvider`, `FoggleSlot`, `useFoggleWidget`, in-view/dwell hooks, PerformanceObserver vitals capture | `foggle/core`, React ≥18 |
+| `foggle/audit` | `packages/audit` (`@foggle/audit`) | esbuild metafile to widget byte report, suggestion rules, CLI | `foggle/core` |
+| `dashboard/` | `dashboard/` | Live "foggle Studio": mounts the real demo widget app, generates a real esbuild metafile at build time, and recomputes the widget audit, verdicts and `suggestWidgets` from browser events in real time | `@foggle/audit`, `demo/` |
 
 `foggle` never imports a router. React Router support is the History adapter
 plus, later, an optional `@foggle/react-router` package.
@@ -192,7 +197,7 @@ the event target to find the nearest `[data-foggle-widget]` ancestor;
 (disable with `vitals={false}`) and emitted once the page becomes hidden or
 fires `pagehide`; the provider flushes in the same turn so the batch is not lost
 on unload. A bfcache restore resets the tracker. Metric capture is pure in
-`@foggle/core` (`createVitalsTracker`, `rateVital`) and DOM wiring is in
+`foggle/core` (`createVitalsTracker`, `rateVital`) and DOM wiring is in
 `foggle` (`observeVitals`).
 
 ### Stats sync (optional seam)
@@ -316,7 +321,7 @@ allocated bytes descending, then widget id, then kind.
 
 ### Agent brief (`renderAgentBrief`, `createAgentPlan`)
 
-`@foggle/audit` turns a report and its suggestions into a deterministic
+`foggle/audit` turns a report and its suggestions into a deterministic
 Markdown work order for a coding agent, plus a JSON companion.
 
 - `renderAgentBrief(report, suggestions, options?)`. Options: `lazyBytes`,
@@ -358,9 +363,10 @@ Markdown work order for a coding agent, plus a JSON companion.
   `suggestWidgets` (100 and 0.02); default lazy/intent thresholds are 100 000
   and 150 000.
 - CLI: `foggle-report` accepts `--brief <file.md>`, `--plan <file.json>`,
-  `--lazy-bytes`, `--intent-bytes`. Briefs and plans are generated from the
-  same suggestion options as the suggestion list; plain `--out` report JSON is
-  unchanged (it does not embed suggestions).
+  `--lazy-bytes`, `--intent-bytes`. `--help` and `-h` print usage and exit 0.
+  Briefs and plans are generated from the same suggestion options as the
+  suggestion list; plain `--out` report JSON is unchanged (it does not embed
+  suggestions).
 - Studio: the Suggestions view has a "Hand this plan to a coding agent" panel
   with **Copy brief** (async clipboard, with an inline fallback message if
   unavailable), **Download .md**, and **Download .json** (`createAgentPlan` for

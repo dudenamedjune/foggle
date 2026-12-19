@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -b",
+    "pack:npm": "node scripts/build-npm-package.mjs",
     "lint": "node scripts/check-rules.mjs",
     "typecheck": "tsc -b --pretty false && tsc --noEmit -p dashboard/tsconfig.json",
     "test": "vitest run",
