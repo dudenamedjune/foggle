@@ -21,7 +21,7 @@ const NPM_PACKAGE = {
   name: 'foggle',
   version: '0.1.0',
   description:
-    'Slot-based widget personalisation for React, plus a widget audit that maps bundle bytes to usage.',
+    'Slot-based widget personalization for React, plus a widget audit that maps bundle bytes to usage.',
   license: 'MIT',
   author: 'June Lara',
   repository: {
@@ -33,7 +33,6 @@ const NPM_PACKAGE = {
   keywords: [
     'react',
     'adaptive-ui',
-    'personalisation',
     'personalization',
     'ranking',
     'widget-audit',
