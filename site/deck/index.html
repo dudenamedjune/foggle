@@ -6,6 +6,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foggle · product deck</title>
+<link rel="icon" href="../brand/foggle-icon-a.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/foggle-icon-a-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../brand/foggle-icon-a.png">
 <style>
   :root {
     --bg: #0a0a0a;
@@ -120,8 +123,7 @@
   .btn-quiet { background: var(--panel); border-color: var(--line); color: var(--ink); }
   .brandrow { display: flex; align-items: center; gap: 1vw; margin-bottom: 3vh; }
   .brandmark {
-    display: grid; place-items: center; width: clamp(40px, 4vw, 60px); height: clamp(40px, 4vw, 60px);
-    border-radius: 16px; background: #3b82f6; color: #fff; font-weight: 800; font-size: clamp(22px, 2.4vw, 36px);
+    display: block; width: clamp(40px, 4vw, 60px); height: clamp(40px, 4vw, 60px); flex: none;
   }
   .foot {
     position: absolute; left: 7vw; right: 7vw; bottom: 3.4vh;
@@ -155,7 +157,7 @@
 
 <!-- 1 -->
 <section class="slide" data-title="Title">
-  <div class="brandrow"><span class="brandmark">f</span><h1>foggle</h1></div>
+  <div class="brandrow"><img class="brandmark" src="../brand/foggle-icon-a.svg" width="58" height="58" alt=""><h1>foggle</h1></div>
   <p class="sub" style="font-size: clamp(18px, 2.2vw, 34px); color: var(--ink);">Personalise the feed. Show which widgets get used.</p>
   <p class="sub">A React runtime that orders widgets per user inside fixed guards, and a report that turns bundle bytes and real usage into a verdict per widget.</p>
   <div class="cta-row">

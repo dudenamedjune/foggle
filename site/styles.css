@@ -162,16 +162,10 @@ code { font-family: var(--mono); }
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
-  background: var(--accent-ink);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
+  flex: none;
 }
 
 .brand-name {
