@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>foggle for engineers - Deterministic widget ranking and bundle audit.</title>
+  <meta name="description" content="How foggle resolves per-user widget order inside fixed guards, joins esbuild metafiles to real usage, and outputs a deterministic brief for coding agents.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="../brand/foggle-icon-a.svg" type="image/svg+xml">
+  <link rel="icon" href="../brand/foggle-icon-a-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="../brand/foggle-icon-a.png">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5 8.2 14l7.3-8"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 20 20"><path d="M6 14 14 6"/><path d="M7.4 6H14v6.6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 20 20"><path d="M10 3.6v9.4"/><path d="m6 9.2 4 4 4-4"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 20 20"><path d="M3.4 5.4 8.2 10l-4.8 4.6"/><path d="M10.4 15.2h6.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.6 16.2 4.8v4.5c0 3.7-2.5 6.4-6.2 8.1-3.7-1.7-6.2-4.4-6.2-8.1V4.8z"/><path d="m7.2 9.9 2 1.9 3.6-3.9"/></symbol>
+    <symbol id="i-split" viewBox="0 0 20 20"><circle cx="5.6" cy="15.2" r="2.1"/><circle cx="14.4" cy="15.2" r="2.1"/><path d="M7.2 13.7 15.4 3.4M12.8 13.7 4.6 3.4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6.2v4.2l2.7 1.6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 20 20"><path d="M2.2 10s3-5.1 7.8-5.1 7.8 5.1 7.8 5.1-3 5.1-7.8 5.1S2.2 10 2.2 10Z"/><circle cx="10" cy="10" r="2.4"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 20 20"><path d="M5 16.4v-5.2M10 16.4V3.8M15 16.4V9"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 20 20"><path d="M10 2.8 16.6 6.4v7.2L10 17.2 3.4 13.6V6.4z"/><path d="M3.4 6.4 10 10l6.6-3.6"/><path d="M10 10v7.2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="container nav-row">
+      <a class="brand" href="../" aria-label="foggle home">
+        <img class="brand-mark" src="../brand/foggle-icon-a.svg" width="28" height="28" alt="" aria-hidden="true">
+        <span class="brand-name">foggle</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./" aria-current="page">For Engineers</a>
+        <a href="../deck/">Deck</a>
+        <a href="../#faq">FAQ</a>
+        <a href="../docs/">Docs</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-demo" href="../demo/">Demo</a>
+        <a class="btn btn-primary btn-sm" href="../studio/">Try live Studio</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <svg class="icon nav-ic-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon nav-ic-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">
+      <div class="container">
+        <a href="#why">Why</a>
+        <a href="#how">How it works</a>
+        <a href="#agent-brief">Agent brief</a>
+        <a href="#privacy">Privacy</a>
+        <a href="../deck/">Deck</a>
+        <a href="../#faq">FAQ</a>
+        <a href="../docs/">Docs</a>
+        <div class="mobile-nav-foot">
+          <a class="btn btn-secondary" href="../demo/">Demo</a>
+          <a class="btn btn-primary" href="../studio/">Try live Studio</a>
+        </div>
+        <p class="mobile-nav-note">Both apps run in your browser. Nothing leaves your device.</p>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero hero-engineers" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <p class="eyebrow">For Engineers · Architecture &amp; Audit</p>
+        <h1 class="hero-title" id="hero-title">Deterministic widget ranking and bundle audit.</h1>
+        <p class="hero-sub">How foggle resolves per-user widget order inside fixed guards, joins esbuild metafiles to real usage, and outputs a deterministic brief for coding agents.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="../studio/">Open Studio</a>
+          <a class="btn btn-secondary btn-lg" href="../docs/">Read API Docs</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== *
+     * Why foggle                                                         *
+     * ================================================================== -->
+    <section class="section" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Why foggle</p>
+          <h2 id="why-title">Two questions every widget feed has to answer.</h2>
+          <p class="lead">What should this person see first, and is the widget used enough for the bytes it ships? foggle answers both, from one config and one report.</p>
+        </div>
+
+        <div class="grid3">
+          <article class="cell">
+            <svg class="cell-icon" aria-hidden="true"><use href="#i-cube"/></svg>
+            <h3>Feeds ship everything for everyone</h3>
+            <p>Every user gets the same order and the same bytes. foggle resolves a per-user order and load mode per slot inside fixed guards, so rearranging the feed cannot change what people can reach without a recorded reason.</p>
+            <ul class="chips" aria-label="Guards and guarantees">
+              <li>Pinned first</li>
+              <li>Locked in place</li>
+              <li>Rank bounds</li>
+              <li>Eager-byte budget</li>
+              <li>Remote concurrency cap</li>
+              <li>Exposure floor</li>
+              <li>Bounded weekly moves</li>
+            </ul>
+          </article>
+
+          <article class="cell">
+            <svg class="cell-icon" aria-hidden="true"><use href="#i-bars"/></svg>
+            <h3>Raw CTR is skewed by position</h3>
+            <p>Position four gets fewer clicks than position one. That is exposure, not disinterest. foggle corrects for it before it issues any verdict, and echoes every threshold in the report.</p>
+            <ul class="chips" aria-label="Measurement corrections">
+              <li>Position-corrected CTR</li>
+              <li>Effective impressions</li>
+              <li>Sampled events × 1/sampleRate</li>
+              <li>buildId join</li>
+              <li>Thresholds echoed in the report</li>
+            </ul>
+          </article>
+
+          <article class="cell">
+            <svg class="cell-icon" aria-hidden="true"><use href="#i-terminal"/></svg>
+            <h3>Reports without next steps don't ship</h3>
+            <p>Every widget gets a deterministic verdict, every suggestion carries its evidence and its size, and every report ends with a brief a coding agent can execute and the next report can verify.</p>
+            <ul class="vpill-row" aria-label="The four verdicts">
+              <li class="vpill vp-keep"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>keep</li>
+              <li class="vpill vp-split"><svg class="icon" aria-hidden="true"><use href="#i-split"/></svg>split</li>
+              <li class="vpill vp-defer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>defer</li>
+              <li class="vpill vp-measure"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>insufficient-data</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== *
+     * How it works                                                       *
+     * ================================================================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">From one slot to a reviewable change.</h2>
+          <p class="lead">Runtime, guards, the widget audit and the agent handoff share one config and one report. What you ship, what you measure and what your agent edits cannot drift apart.</p>
+        </div>
+
+        <ol class="steps">
+          <!-- 01 -->
+          <li class="step">
+            <div class="step-copy">
+              <span class="step-num" aria-hidden="true">01</span>
+              <h3>Drop in a slot</h3>
+              <p><code>FoggleSlot</code> works as a plain component with no provider and no config. Add <code>FoggleProvider</code> when you want per-user ordering, guards and tracking.</p>
+            </div>
+            <div class="step-visual">
+              <div class="code-card">
+                <header class="code-head">
+                  <span class="code-name">home.feed.tsx</span>
+                  <span class="code-tag">TSX</span>
+                </header>
+                <pre class="code" aria-label="Example: FoggleSlot with and without a provider"><code><span class="t-kw">import</span> { FoggleSlot, FoggleProvider } <span class="t-kw">from</span> <span class="t-str">'foggle'</span>
+
+<span class="t-cm">// No provider: renders as a normal component.</span>
+&lt;<span class="t-fn">FoggleSlot</span> <span class="t-attr">id</span>=<span class="t-str">"promo.carousel"</span> <span class="t-attr">component</span>={<span class="t-fn">PromoCarousel</span>} /&gt;
+
+<span class="t-cm">// With a provider: per-user order, guards, tracking.</span>
+&lt;<span class="t-fn">FoggleProvider</span> <span class="t-attr">config</span>={config} <span class="t-attr">userId</span>={hashedUserId}&gt;
+  &lt;<span class="t-fn">FoggleSlot</span> <span class="t-attr">name</span>=<span class="t-str">"home.feed"</span>
+    <span class="t-attr">components</span>={{ <span class="t-str">'promo.carousel'</span>: <span class="t-fn">PromoCarousel</span> }} /&gt;
+&lt;/<span class="t-fn">FoggleProvider</span>&gt;</code></pre>
+              </div>
+            </div>
+          </li>
+
+          <!-- 02 -->
+          <li class="step">
+            <div class="step-copy">
+              <span class="step-num" aria-hidden="true">02</span>
+              <h3>Guard every order</h3>
+              <p>Scores rank widgets, then a fixed pipeline bends the order back inside policy. Every resolved profile is re-checked by <code>assertProfile</code> before delivery, and holdout users always receive the declared order.</p>
+            </div>
+            <div class="step-visual">
+              <div class="panel">
+                <p class="panel-title"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Guard pipeline</p>
+                <ol class="pipe" aria-label="Guard pipeline stages">
+                  <li class="pipe-chip">declared</li>
+                  <li class="pipe-chip">holdout</li>
+                  <li class="pipe-chip">pinned</li>
+                  <li class="pipe-chip">locked</li>
+                  <li class="pipe-chip">decayed score</li>
+                  <li class="pipe-chip">exploration</li>
+                  <li class="pipe-chip">exposure floor</li>
+                  <li class="pipe-chip">rank bounds</li>
+                  <li class="pipe-chip">stability</li>
+                  <li class="pipe-chip">byte · concurrency guards</li>
+                  <li class="pipe-chip pipe-end"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><code>assertProfile</code></li>
+                </ol>
+                <p class="panel-note"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Holdout gets the declared order, always. Events and vitals keep flowing.</span></p>
+              </div>
+            </div>
+          </li>
+
+          <!-- 03 -->
+          <li class="step">
+            <div class="step-copy">
+              <span class="step-num" aria-hidden="true">03</span>
+              <h3>Map every byte</h3>
+              <p><code>foggle-report</code> reads an esbuild metafile, a widget-to-path map and an event log. It allocates bundle bytes through the import closure, joins them to position-corrected usage, and gives each widget a verdict.</p>
+            </div>
+            <div class="step-visual">
+              <div class="panel">
+                <p class="panel-title"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>Verdict rules</p>
+                <ul class="vrules">
+                  <li><span class="vpill vp-split"><svg class="icon" aria-hidden="true"><use href="#i-split"/></svg>split</span><span class="vrule">Still co-bundled with a sibling. Split it out before deferring. A shared chunk loaded lazily saves nothing.</span></li>
+                  <li><span class="vpill vp-defer"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>defer</span><span class="vrule">Split, at or above <code>minBytes</code>, corrected CTR below <code>minCtr</code> over enough effective impressions.</span></li>
+                  <li><span class="vpill vp-keep"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>keep</span><span class="vrule">Below <code>minBytes</code>, or engaged: corrected CTR at or above <code>minCtr</code>.</span></li>
+                  <li><span class="vpill vp-measure"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>insufficient-data</span><span class="vrule">Fewer than <code>minImpressions</code> effective impressions. Keep it visible and keep collecting.</span></li>
+                </ul>
+                <p class="panel-note"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg><span>Effective impressions = impressions weighted by examination probability.</span></p>
+              </div>
+            </div>
+          </li>
+
+          <!-- 04 -->
+          <li class="step">
+            <div class="step-copy">
+              <span class="step-num" aria-hidden="true">04</span>
+              <h3>Hand off to an agent</h3>
+              <p>One flag writes the Markdown brief, another writes the JSON plan. Both come from the same report and <code>suggestWidgets</code> call with the same thresholds, so they cannot drift apart.</p>
+            </div>
+            <div class="step-visual">
+              <div class="term">
+                <header class="term-head">
+                  <span class="term-name"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>Terminal</span>
+                  <span class="copy-wrap">
+                    <button class="copy-btn" type="button" data-copy="foggle-report --metafile meta.json --map widgets.json --events events.json --out report.json --brief foggle-agent-brief.md --plan foggle-agent-plan.json" aria-label="Copy the foggle-report command">
+                      <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy
+                    </button>
+                    <span class="copy-status" role="status"></span>
+                  </span>
+                </header>
+                <pre class="term-pre" aria-label="foggle-report command"><code><span class="t-prompt">$</span> foggle-report --metafile meta.json --map widgets.json \
+    --events events.json --out report.json \
+    --brief foggle-agent-brief.md --plan foggle-agent-plan.json</code></pre>
+              </div>
+              <div class="brief-map">
+                <p class="brief-map-title">What the brief contains</p>
+                <ul>
+                  <li><span class="dot dot-split" aria-hidden="true"></span>Do now<span class="bm-note">split · defer</span></li>
+                  <li><span class="dot dot-lazy" aria-hidden="true"></span>Next<span class="bm-note">lazy-load</span></li>
+                  <li><span class="dot dot-measure" aria-hidden="true"></span>Measure first<span class="bm-note">no code change</span></li>
+                  <li><span class="dot dot-keep" aria-hidden="true"></span>Keep as is<span class="bm-note">no action</span></li>
+                  <li><span class="dot dot-none" aria-hidden="true"></span>Rules<span class="bm-note">scope &amp; limits</span></li>
+                  <li><span class="dot dot-none" aria-hidden="true"></span>Verify<span class="bm-note">every widget</span></li>
+                </ul>
+                <p class="brief-map-note">Studio's Suggestions view ships the same artefacts: <strong>Copy brief</strong>, <strong>Download .md</strong>, <strong>Download .json</strong>.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================================================================== *
+     * Agent brief                                                        *
+     * ================================================================== -->
+    <section class="section" id="agent-brief" aria-labelledby="brief-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Agent brief</p>
+          <h2 id="brief-title">A brief an agent can run.</h2>
+          <p class="lead">The same plan written twice: Markdown your coding agent follows, JSON your tooling reads. Deterministic: same report, same thresholds, same brief, every time.</p>
+        </div>
+
+        <div class="brief-grid">
+          <div class="term brief-term">
+            <header class="term-head">
+              <span class="term-name"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>foggle-agent-brief.md</span>
+            </header>
+            <pre class="term-pre" aria-label="Agent brief excerpt"><code><span class="t-kw">### 1. Defer promo.carousel</span>
+- Do: on the widget entry with
+  <span class="t-fn">`id: 'promo.carousel'`</span>, set
+  <span class="t-fn">`loadMode: 'intent'`</span>. Keep the id,
+  slot and component unchanged.
+- Done when: <span class="t-fn">`promo.carousel`</span> resolves
+  with <span class="t-fn">`loadMode: 'intent'`</span> in the next
+  profile, and the build and tests pass.
+
+<span class="t-kw">## Rules for the agent</span>
+- Change only the widgets listed
+  under "Do now".
+- Do not add Module Federation
+  unless the human asks.</code></pre>
+          </div>
+
+          <aside class="plan-card">
+            <h3 class="plan-title">The same plan as JSON</h3>
+            <p class="plan-sig"><code>createAgentPlan(report, suggestions)</code></p>
+            <pre class="plan-out" aria-label="Shape of the JSON plan"><code>{
+  <span class="t-str">v</span>: 1,
+  <span class="t-str">thresholds</span>,
+  <span class="t-str">report</span>,
+  <span class="t-str">suggestions</span>
+}</code></pre>
+            <ul class="plan-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Same thresholds and suggestions as the Markdown brief.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Generated deterministically from the report.</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Studio's Suggestions view: Copy brief · Download .md · Download .json.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== *
+     * Privacy and guardrails                                             *
+     * ================================================================== -->
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="container">
+        <div class="privacy-grid">
+          <div class="privacy-copy">
+            <p class="eyebrow">Privacy and guardrails</p>
+            <h2 id="privacy-title">Profiles stay on the device and guards always apply</h2>
+            <p class="lead">Profiles and stats resolve on device, consent gates collection live, and the backend pieces are seams you opt into, not dependencies you inherit.</p>
+            <ul class="ticks">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Device-local profiles.</strong> Resolved on device from a pseudonymous user key. No server, no account.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><code>url.query</code> is redacted before events reach any sink.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Consent gates collection live.</strong> Nothing is buffered while consent is off; revoking discards buffered events on the next flush.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Holdout gets the declared order.</strong> Personalization and exposure stay separate decisions.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Guards always apply.</strong> Every resolved profile is re-checked by <code>assertProfile</code>.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Seams stay optional.</strong> <code>statsSync</code> and <code>loadWidget</code> are yours to wire; defer never prescribes Module Federation.</span></li>
+            </ul>
+          </div>
+
+          <div class="code-card privacy-code">
+            <header class="code-head">
+              <span class="code-name">FoggleProvider</span>
+              <span class="code-tag">optional wiring</span>
+            </header>
+            <pre class="code" aria-label="Example FoggleProvider configuration"><code>&lt;<span class="t-fn">FoggleProvider</span>
+  <span class="t-attr">config</span>={config}
+  <span class="t-attr">userId</span>={hashedUserId}
+  <span class="t-attr">buildId</span>={buildId}      <span class="t-cm">// joins events to this build</span>
+  <span class="t-attr">consent</span>={() <span class="t-kw">=&gt;</span> consent.<span class="t-fn">has</span>(<span class="t-str">'analytics'</span>)}
+  <span class="t-attr">statsSync</span>={statsSync}  <span class="t-cm">// optional seam</span>
+  <span class="t-attr">sinks</span>={[<span class="t-fn">beaconSink</span>(<span class="t-str">'/api/foggle'</span>)]}
+  <span class="t-attr">loadWidget</span>={(id) <span class="t-kw">=&gt;</span>
+    <span class="t-fn">loadRemote</span>(remotes[id]).<span class="t-fn">then</span>((m) <span class="t-kw">=&gt;</span> m.default)
+  }
+&gt;
+  <span class="t-cm">{/* your app */}</span>
+&lt;/<span class="t-fn">FoggleProvider</span>&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-wrap">
+        <div class="faq-intro">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title">Architecture questions</h2>
+          <p class="lead">The <a href="../README.md">README</a> is the short tour, the <a href="../docs/guide.md">guide</a> is the long one, and the <a href="../spec/MVP.md">MVP spec</a> is the contract.</p>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary><span class="faq-q">Does foggle need React Router?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <div class="faq-body"><p>No. The History API is the default location source, so React Router, TanStack Router, Next, Remix, any other router, or none, can drive it without an adapter. Pass <code>source</code> for tests or a custom router.</p></div>
+          </details>
+          <details>
+            <summary><span class="faq-q">Do I need a server or an account?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <div class="faq-body"><p>Not for the runtime or the CLI. Profiles resolve on device, and no collector, warehouse or hosted backend ships in v0.1. <code>statsSync</code> and event sinks are seams you point at your own services when you have them.</p></div>
+          </details>
+          <details>
+            <summary><span class="faq-q">Does <code>defer</code> mean I have to use Module Federation?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <div class="faq-body"><p>No. <code>defer</code> is a loading decision: move the widget out of the initial path (<code>visible</code> or <code>intent</code>) and keep the feature. <code>loadWidget</code> is an optional delivery seam, and nothing prescribes it.</p></div>
+          </details>
+          <details>
+            <summary><span class="faq-q">What do I need for the widget audit?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <div class="faq-body"><p>Three inputs: an esbuild metafile, a widget-to-path map and an event log. <code>foggle-report</code> joins bundle bytes to usage from those files. In Studio the same report is computed live, in the browser, from a real metafile and that browser's events.</p></div>
+          </details>
+          <details>
+            <summary><span class="faq-q">Is it production-ready?</span><span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <div class="faq-body"><p>v0.1 is a working slice, not a hardened release. The packages are licensed under MITNC-1.0 (source-available) and not on npm yet, there is no backend, and the demo and Studio run locally. Read it as a working slice through the problem.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../" aria-label="foggle home">
+            <img class="brand-mark" src="../brand/foggle-icon-a.svg" width="28" height="28" alt="" aria-hidden="true">
+            <span class="brand-name">foggle</span>
+          </a>
+          <p>Slot-based widget personalization for React, with a byte report and an agent brief that say what to keep, split or defer.</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Product">
+          <p class="footer-title">Product</p>
+          <a href="#why">Why foggle</a>
+          <a href="#how">How it works</a>
+          <a href="#agent-brief">Agent brief</a>
+          <a href="#privacy">Privacy</a>
+          <a href="../#faq">FAQ</a>
+          <a href="../docs/">Docs</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Docs">
+          <p class="footer-title">Docs</p>
+          <a href="../README.md">README.md</a>
+          <a href="../spec/MVP.md">MVP spec</a>
+          <a href="../docs/guide.md">Guide</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Try it">
+          <p class="footer-title">Try it</p>
+          <a href="../studio/">foggle Studio</a>
+          <a href="../demo/">Northstar demo</a>
+          <a href="../deck/">Deck</a>
+        </nav>
+      </div>
+
+      <div class="footer-base">
+        <p>v0.1 · local demo · no backend, no collector</p>
+        <p>Packages licensed under MITNC-1.0 (source-available), not on npm yet.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
