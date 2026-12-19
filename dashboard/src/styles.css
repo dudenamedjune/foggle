@@ -293,17 +293,10 @@ body {
 }
 
 .studio-brand-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: var(--accent, #2f4fd8);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 720;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  flex: none;
 }
 
 .studio-brand-name {
@@ -1772,6 +1765,13 @@ body {
   background: var(--surface, #fff);
   border: 1px solid var(--line-soft, #eeeadf);
   color: var(--muted, #56605a);
+}
+
+.studio-empty-foggy {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: none;
 }
 
 .studio-empty-copy {
