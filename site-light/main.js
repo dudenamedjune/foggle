@@ -78,3 +78,46 @@ for (const button of document.querySelectorAll('.copy-btn[data-copy]')) {
     }, 2600)
   })
 }
+
+const promptIdleLabel = 'Copy prompt'
+const promptCopiedLabel = 'Copied'
+const promptCopiedMs = 2000
+const promptResetTimers = new WeakMap()
+
+function promptCopyLabel(button) {
+  return button.querySelector('.prompt-copy-label')
+}
+
+function setPromptCopyLabel(button, label) {
+  const copyLabel = promptCopyLabel(button)
+  if (!copyLabel) return
+  copyLabel.textContent = label
+}
+
+function schedulePromptCopyReset(button) {
+  const previousTimer = promptResetTimers.get(button)
+  if (previousTimer) window.clearTimeout(previousTimer)
+  const timer = window.setTimeout(() => {
+    setPromptCopyLabel(button, promptIdleLabel)
+    promptResetTimers.delete(button)
+  }, promptCopiedMs)
+  promptResetTimers.set(button, timer)
+}
+
+async function copyPromptFromButton(button) {
+  const prompt = button.getAttribute('data-copy-prompt')
+  if (!prompt) return
+  try {
+    await copyText(prompt)
+    setPromptCopyLabel(button, promptCopiedLabel)
+  } catch {
+    setPromptCopyLabel(button, 'Copy failed')
+  }
+  schedulePromptCopyReset(button)
+}
+
+for (const button of document.querySelectorAll('[data-copy-prompt]')) {
+  button.addEventListener('click', () => {
+    void copyPromptFromButton(button)
+  })
+}
