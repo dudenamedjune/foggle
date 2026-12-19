@@ -596,6 +596,7 @@ pre code {
   }
   .hero-cta { margin-top: 16px; }
   .trust-row { margin-top: 12px; }
+  .prompt-bar { margin-top: 12px; padding: 10px; }
 }
 
 .trust-row {
@@ -622,6 +623,97 @@ pre code {
   height: 14px;
   color: var(--green);
   stroke-width: 2;
+}
+
+.prompt-bar {
+  align-self: stretch;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+}
+
+.prompt-kicker {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.prompt-text {
+  margin-top: 8px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.prompt-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.prompt-copy-btn:hover {
+  background: var(--inset);
+  border-color: var(--ink);
+}
+
+.prompt-copy-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prompt-copy-label {
+  display: inline-block;
+  min-width: 6.6em;
+  text-align: left;
+}
+
+.prompt-agent-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prompt-help {
+  margin-top: 8px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 /* --------------------------------------------------------------------------
@@ -1500,6 +1592,8 @@ pre code {
     flex: 1 1 auto;
     justify-content: center;
   }
+
+  .prompt-copy-btn { width: 100%; }
 
   .trust-row {
     gap: 8px 14px;

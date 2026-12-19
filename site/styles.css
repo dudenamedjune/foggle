@@ -419,6 +419,97 @@ code { font-family: var(--mono); }
 }
 .tsep { margin: 0 10px; }
 
+.prompt-bar {
+  align-self: stretch;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.prompt-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.prompt-text {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.prompt-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: #14161c;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.prompt-copy-btn:hover {
+  background: #1b1e27;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.prompt-copy-btn .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prompt-copy-label {
+  display: inline-block;
+  min-width: 6.6em;
+  text-align: left;
+}
+
+.prompt-agent-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: rgba(77, 141, 255, 0.4);
+  text-underline-offset: 3px;
+}
+
+.prompt-agent-link:hover { text-decoration-color: var(--accent); }
+
+.prompt-help {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
 @media (min-width: 900px) {
   .hero-stage {
     display: grid;
@@ -459,6 +550,7 @@ code { font-family: var(--mono); }
   }
   .hero-cta { margin-top: 16px; }
   .trust { margin-top: 12px; }
+  .prompt-bar { margin-top: 12px; padding: 10px; }
 }
 
 @media (max-width: 640px) {
@@ -470,6 +562,7 @@ code { font-family: var(--mono); }
   .hero-cta .btn { width: 100%; }
   .trust { line-height: 1.7; }
   .tsep { margin: 0 6px; }
+  .prompt-copy-btn { width: 100%; }
 }
 
 /* ---------------------------------------------------------------------
