@@ -79,29 +79,21 @@ for (const button of document.querySelectorAll('.copy-btn[data-copy]')) {
   })
 }
 
-const promptIdleLabel = 'Copy prompt'
+const promptIdleLabel = 'Give this to your coding agent'
 const promptCopiedLabel = 'Copied'
 const promptCopiedMs = 2000
-const promptResetTimers = new WeakMap()
+let promptResetTimer = 0
 
-function promptCopyLabel(button) {
-  return button.querySelector('.prompt-copy-label')
-}
-
-function setPromptCopyLabel(button, label) {
-  const copyLabel = promptCopyLabel(button)
-  if (!copyLabel) return
-  copyLabel.textContent = label
+function setPromptCopied(button, copied) {
+  button.classList.toggle('is-copied', copied)
+  button.setAttribute('aria-label', copied ? promptCopiedLabel : promptIdleLabel)
 }
 
 function schedulePromptCopyReset(button) {
-  const previousTimer = promptResetTimers.get(button)
-  if (previousTimer) window.clearTimeout(previousTimer)
-  const timer = window.setTimeout(() => {
-    setPromptCopyLabel(button, promptIdleLabel)
-    promptResetTimers.delete(button)
+  window.clearTimeout(promptResetTimer)
+  promptResetTimer = window.setTimeout(() => {
+    setPromptCopied(button, false)
   }, promptCopiedMs)
-  promptResetTimers.set(button, timer)
 }
 
 async function copyPromptFromButton(button) {
@@ -109,10 +101,10 @@ async function copyPromptFromButton(button) {
   if (!prompt) return
   try {
     await copyText(prompt)
-    setPromptCopyLabel(button, promptCopiedLabel)
   } catch {
-    setPromptCopyLabel(button, 'Copy failed')
+    return
   }
+  setPromptCopied(button, true)
   schedulePromptCopyReset(button)
 }
 
