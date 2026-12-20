@@ -277,18 +277,6 @@ pre code {
   margin-left: auto;
 }
 
-.nav-demo {
-  color: var(--text-3);
-  font-size: 14px;
-  font-weight: 520;
-  padding: 8px 4px;
-}
-
-.nav-demo:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .nav-toggle {
   display: none;
   place-items: center;
@@ -321,8 +309,7 @@ pre code {
 }
 
 @media (max-width: 860px) {
-  .nav-links,
-  .nav-demo {
+  .nav-links {
     display: none;
   }
 
@@ -1355,7 +1342,8 @@ pre code {
 
 .cta-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 560px;
   gap: 16px;
 }
 
@@ -1448,7 +1436,7 @@ pre code {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
   gap: 32px;
 }
 

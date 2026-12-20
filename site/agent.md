@@ -1,7 +1,7 @@
 # Foggle quickstart: instructions for coding agents
 
 You are a coding agent. A builder has asked you to add Foggle to their app, or
-to try Foggle Studio and the Northstar demo.
+to try Foggle Studio.
 Read this file, inspect their real repo, then work one step at a time.
 
 Foggle is a React runtime plus a widget audit. `<FoggleSlot>` can wrap a widget
@@ -9,7 +9,7 @@ today and keep rendering it as-is. `<FoggleProvider>` later turns on per-user
 ranking, guards, consent, and tracking. `foggle-report` maps bundle bytes to
 widgets and writes a brief for you. The human approves every change.
 
-Default to Path A unless they asked to try the demo or Studio first.
+Default to Path A unless they asked to try Studio first.
 
 ## How to guide
 
@@ -242,7 +242,7 @@ Confirm:
 
 If any check fails, fix it before you stop.
 
-## Path B: Try Foggle Studio and the Northstar demo locally
+## Path B: Try Foggle Studio locally
 
 Use this path when they want to see Foggle before changing their app.
 
@@ -253,21 +253,18 @@ git clone https://github.com/dudenamedjune/foggle && cd foggle && pnpm install
 Then:
 
 ```bash
-pnpm demo
 pnpm dashboard
 ```
 
-- Northstar demo: http://localhost:5173
 - Foggle Studio: http://localhost:5174
 
 Hosted, nothing to install:
 
 - Studio: https://dudenamedjune.github.io/foggle/studio/
-- Demo: https://dudenamedjune.github.io/foggle/demo/
 - Docs: https://dudenamedjune.github.io/foggle/docs/
 
-Have them open the demo. Point out Personalized, Holdout, and Plain. Then open
-Studio and show the widget verdicts and the agent brief.
+Have them open Studio. Point out Personalized, Holdout, and Plain in the live
+Northstar feed, then show the widget verdicts and the agent brief.
 
 ## Wrap up
 

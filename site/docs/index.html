@@ -41,7 +41,6 @@
     <nav class="header-links" aria-label="Primary">
       <a href="../index.html">Home</a>
       <a href="../studio/">Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-      <a href="../demo/">Demo<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
     </nav>
   </header>
 
@@ -68,7 +67,7 @@
           <p class="side-group">Measure</p>
           <a href="#widget-audit">Widget audit</a>
           <a href="#agent-brief">Agent brief</a>
-          <a href="#studio">Studio and demo</a>
+          <a href="#studio">Studio</a>
         </nav>
       </details>
     </aside>
@@ -77,7 +76,7 @@
       <div class="docs-hero">
         <p class="doc-eyebrow">Developer documentation</p>
         <h1>Build with foggle</h1>
-        <p class="doc-lede">foggle renders React widgets in a per-user order and load mode inside fixed guards, records what users see and use, and turns your esbuild bundle into a byte report with an agent brief. These docs cover the runtime, the report and the two demo apps.</p>
+        <p class="doc-lede">foggle renders React widgets in a per-user order and load mode inside fixed guards, records what users see and use, and turns your esbuild bundle into a byte report with an agent brief. These docs cover the runtime, the report and Studio.</p>
         <div class="hero-links">
           <a class="btn btn-primary" href="#quickstart">Quick start<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
           <a class="btn btn-quiet" href="#api">Jump to the API<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -498,18 +497,17 @@
 
       <!-- ================================================================ -->
       <section class="doc-section" id="studio">
-        <h2>Studio and demo</h2>
-        <p>Two local apps share one widget experience.</p>
+        <h2>Studio</h2>
+        <p>Studio is the hosted app. It mounts the Northstar widget experience and recomputes the live report in the browser.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>App</th><th>Command</th><th>What it shows</th></tr></thead>
             <tbody>
               <tr><td>Studio</td><td><code>pnpm dashboard</code> on 5174</td><td>The full Northstar app plus Overview, Suggestions, Widgets and Events recomputed live from a real metafile and this browser's events. Includes the agent handoff panel.</td></tr>
-              <tr><td>Demo</td><td><code>pnpm demo</code> on 5173</td><td>The Northstar app alone, with Personalized, Holdout and Plain modes and an inspector for the resolved order, reasons, load modes and the live event log.</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Both use the same <code>DemoExperience</code> from <code>demo/src/experience.tsx</code>. The marketing site runs with <code>pnpm site</code> on 5175. Hosted previews of both apps live at <code>/studio/</code> and <code>/demo/</code> on this site.</p>
+        <p>Studio uses <code>DemoExperience</code> from <code>demo/src/experience.tsx</code>. The marketing site runs with <code>pnpm site</code> on 5175. The hosted preview lives at <code>/studio/</code> on this site.</p>
 
         <h3>Known limits</h3>
         <ul class="doc-list">
