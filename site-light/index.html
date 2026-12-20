@@ -52,7 +52,6 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="nav-demo" href="../demo/">Demo</a>
         <a class="btn btn-primary btn-sm" href="../studio/">Try live Studio</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
           <svg class="icon nav-ic-menu" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -68,10 +67,9 @@
         <a href="#faq">FAQ</a>
         <a href="../docs/">Docs</a>
         <div class="mobile-nav-foot">
-          <a class="btn btn-secondary" href="../demo/">Demo</a>
           <a class="btn btn-primary" href="../studio/">Try live Studio</a>
         </div>
-        <p class="mobile-nav-note">Both apps run in your browser. Nothing leaves your device.</p>
+        <p class="mobile-nav-note">Studio runs in your browser. Nothing leaves your device.</p>
       </div>
     </nav>
   </header>
@@ -83,10 +81,6 @@
           <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Faster, stickier apps</p>
           <h1 class="hero-title" id="hero-title">Make it sticky.<br>Keep it <span class="grad-word">fast.</span></h1>
           <p class="hero-sub">Put what people actually use first, cut dead weight, and load every asset only when it's needed.</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="../studio/">Try live Studio</a>
-            <a class="btn btn-secondary btn-lg" href="../deck/">Read the deck</a>
-          </div>
           <ul class="trust-row" aria-label="At a glance">
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No backend required</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Private on-device data</li>
@@ -147,7 +141,7 @@
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>FAQ</p>
             <h2 class="section-title" id="faq-title">Frequently asked questions</h2>
           </div>
-          <p class="section-lead">Short answers for builders. Architecture details live on the <a href="../engineers/">engineers page</a>.</p>
+          <p class="section-lead">Short answers for builders.</p>
         </div>
 
         <div class="faq-list">
@@ -164,12 +158,8 @@
             <p>Any coding agent that can follow a written brief, including Cursor and Claude Code. You approve every change.</p>
           </details>
           <details class="faq-item">
-            <summary>Can I test this without installing?<span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
-            <p>Yes. Open live Studio in the browser, or run the local demo from this repo when you want the full Northstar app.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Do I have to change my app to try it?<span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
-            <p>No. Start with Studio and the Northstar demo. When you are ready, add Foggle to your own app.</p>
+            <summary>Can I try this without changing my app?<span class="faq-plus" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></summary>
+            <p>Yes. Open live Studio in the browser. When you are ready, add Foggle to your own app.</p>
           </details>
         </div>
       </div>
@@ -179,8 +169,8 @@
       <div class="container">
         <div class="run-intro">
           <div class="cta-head">
-            <h2 class="section-title" id="cta-title">See it run on a real widget app.</h2>
-            <p class="section-lead">Both apps are local, need no account, and use the same Northstar widget app.</p>
+            <h2 class="section-title" id="cta-title">See Studio run on a real widget app.</h2>
+            <p class="section-lead">Studio is local, needs no account, and uses the Northstar widget app.</p>
           </div>
           <img class="foggy-mascot foggy-float" src="../brand/foggle-mascot-v2-c.svg" width="120" height="120" alt="" aria-hidden="true" loading="lazy">
         </div>
@@ -190,17 +180,7 @@
             <h3>Live overview, suggestions, widgets and events</h3>
             <p>A real build report joined to events from this browser. Watch verdicts change as you scroll and click.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary" href="../studio/">Try live Studio</a>
               <span class="cta-cmd"><code>pnpm dashboard</code> · localhost:5174</span>
-            </div>
-          </article>
-          <article class="cta-card">
-            <div class="cta-card-head"><span class="cta-icon"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg></span><span class="cta-label">Northstar demo</span></div>
-            <h3>Personalized, Holdout and Plain modes</h3>
-            <p>The same feed rendered three ways, with an inspector showing order, reasons, load modes and the live event log.</p>
-            <div class="cta-actions">
-              <a class="btn btn-secondary" href="../demo/">Open the demo</a>
-              <span class="cta-cmd"><code>pnpm demo</code> · localhost:5173</span>
             </div>
           </article>
         </div>
@@ -218,12 +198,12 @@
         <p>See what users actually use, spot what they ignore, and hand your coding agent a clear brief to fix it.</p>
       </div>
 
-      <nav class="footer-col" aria-label="Page">
-        <p class="footer-title">Page</p>
+      <nav class="footer-col" aria-label="Product">
+        <p class="footer-title">Product</p>
         <a href="../engineers/">How</a>
         <a href="../deck/">Deck</a>
         <a href="#faq">FAQ</a>
-        <a href="../docs/">Docs</a>
+        <a href="../studio/">foggle Studio</a>
       </nav>
 
       <nav class="footer-col" aria-label="Docs">
@@ -231,16 +211,10 @@
         <a href="../docs/">Docs</a>
         <a href="../spec/MVP.md">MVP spec</a>
       </nav>
-
-      <nav class="footer-col" aria-label="Run locally">
-        <p class="footer-title">Run locally</p>
-        <a href="../studio/">foggle Studio (5174)</a>
-        <a href="../demo/">Northstar demo (5173)</a>
-      </nav>
     </div>
 
     <div class="container footer-base">
-      <p>v0.1 · local demo · no backend, no collector</p>
+      <p>v0.1 · local Studio · no backend, no collector</p>
       <p>You approve every change.</p>
     </div>
   </footer>
