@@ -2290,10 +2290,17 @@ body {
 
 .studio-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   border-top: 1px solid var(--line-soft, #eeeadf);
   border-bottom: 1px solid var(--line-soft, #eeeadf);
   -webkit-overflow-scrolling: touch;
+}
+
+.studio-widget-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .studio-table {
@@ -2305,7 +2312,44 @@ body {
 }
 
 .studio-widget-table {
-  min-width: 1140px;
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.studio-widget-table .studio-col-widget {
+  min-width: 196px;
+}
+
+.studio-widget-table .studio-col-verdict {
+  min-width: 168px;
+}
+
+.studio-widget-table .studio-col-allocated {
+  min-width: 156px;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-widget-table .studio-col-split {
+  min-width: 204px;
+}
+
+.studio-widget-table .studio-col-impressions,
+.studio-widget-table .studio-col-interactions,
+.studio-widget-table .studio-col-dead {
+  min-width: 112px;
+}
+
+.studio-widget-table .studio-col-ctr,
+.studio-widget-table .studio-col-bytes-interaction {
+  min-width: 148px;
+}
+
+.studio-widget-table .studio-col-why {
+  /* Wide enough that a 1280px desktop scroll-to-end lands on a column edge
+     instead of a leftover sliver of Corrected CTR. */
+  min-width: 482px;
 }
 
 .studio-table thead th {
@@ -2349,6 +2393,67 @@ body {
   box-shadow: inset 3px 0 0 var(--accent, #2f4fd8);
 }
 
+/* Keep the widget name in view while the remaining columns scroll. Opaque
+   backgrounds match each row state so later columns never show through. */
+.studio-widget-table thead th:first-child,
+.studio-widget-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+}
+
+.studio-widget-table thead th {
+  z-index: 2;
+}
+
+.studio-widget-table thead th:first-child {
+  z-index: 4;
+  background: var(--surface-2, #faf8f3);
+}
+
+.studio-widget-table tbody td:first-child {
+  z-index: 3;
+  background: var(--surface, #ffffff);
+}
+
+.studio-widget-table tbody tr:hover td:first-child {
+  background: #fcfbf8;
+}
+
+.studio-widget-table tbody tr.is-focused td:first-child,
+.studio-widget-table tbody tr.is-focused:hover td:first-child {
+  background: var(--accent-soft, #edf1ff);
+}
+
+.studio-widget-table thead th:first-child,
+.studio-widget-table tbody td:first-child {
+  box-shadow:
+    1px 0 0 var(--line, #e5e0d6),
+    8px 0 12px -10px rgba(27, 35, 31, 0.28);
+}
+
+.studio-widget-table-wrap.is-scrolled-x .studio-widget-table thead th:first-child,
+.studio-widget-table-wrap.is-scrolled-x .studio-widget-table tbody td:first-child {
+  box-shadow:
+    1px 0 0 var(--line-strong, #d4cec1),
+    10px 0 16px -8px rgba(27, 35, 31, 0.34);
+}
+
+.studio-widget-table tbody tr.is-focused td:first-child,
+.studio-widget-table tbody tr.is-focused:hover td:first-child {
+  box-shadow:
+    inset 3px 0 0 var(--accent, #2f4fd8),
+    1px 0 0 var(--line, #e5e0d6),
+    8px 0 12px -10px rgba(27, 35, 31, 0.28);
+}
+
+.studio-widget-table-wrap.is-scrolled-x .studio-widget-table tbody tr.is-focused td:first-child,
+.studio-widget-table-wrap.is-scrolled-x .studio-widget-table tbody tr.is-focused:hover td:first-child {
+  box-shadow:
+    inset 3px 0 0 var(--accent, #2f4fd8),
+    1px 0 0 var(--line-strong, #d4cec1),
+    10px 0 16px -8px rgba(27, 35, 31, 0.34);
+}
+
 .studio-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -2373,7 +2478,7 @@ body {
 }
 
 .studio-widget-cell {
-  min-width: 190px;
+  min-width: 196px;
 }
 
 .studio-widget-name {
@@ -2440,8 +2545,7 @@ body {
 }
 
 .studio-why-cell {
-  min-width: 250px;
-  max-width: 330px;
+  min-width: 482px;
 }
 
 .studio-reasons {
@@ -2835,6 +2939,32 @@ body {
 }
 
 @media (max-width: 720px) {
+  /* Keep the locked Widget column narrow enough that Why can sit fully
+     beside it after a phone-width horizontal scroll. */
+  .studio-widget-table .studio-col-widget,
+  .studio-widget-cell {
+    min-width: 136px;
+    width: 136px;
+    max-width: 136px;
+  }
+
+  .studio-widget-name,
+  .studio-widget-code,
+  .studio-output-list {
+    max-width: 112px;
+  }
+
+  .studio-widget-name {
+    white-space: normal;
+  }
+
+  .studio-widget-table .studio-col-why,
+  .studio-why-cell {
+    min-width: 220px;
+    width: 220px;
+    max-width: 220px;
+  }
+
   .studio-agent-actions {
     width: 100%;
   }

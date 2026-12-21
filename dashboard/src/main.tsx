@@ -1754,6 +1754,8 @@ function WidgetTable({
   focusWidget: string | null
 }) {
   const focusedRow = useRef<HTMLTableRowElement | null>(null)
+  const tableWrap = useRef<HTMLDivElement | null>(null)
+  const [tableScrolledX, setTableScrolledX] = useState(false)
 
   useEffect(() => {
     if (focusWidget && focusedRow.current) {
@@ -1768,6 +1770,19 @@ function WidgetTable({
     }
   }, [focusWidget])
 
+  useEffect(() => {
+    const wrap = tableWrap.current
+    if (wrap === null) return undefined
+    const updateScrolledState = () => {
+      setTableScrolledX(wrap.scrollLeft > 0)
+    }
+    updateScrolledState()
+    wrap.addEventListener('scroll', updateScrolledState, { passive: true })
+    return () => {
+      wrap.removeEventListener('scroll', updateScrolledState)
+    }
+  }, [widgets.length])
+
   if (widgets.length === 0) {
     return (
       <EmptyState icon="widgets" title="No widgets in this report">
@@ -1778,7 +1793,8 @@ function WidgetTable({
   const maxAllocated = Math.max(1, ...widgets.map((widget) => widget.allocatedBytes))
   return (
     <div
-      className="studio-table-wrap"
+      ref={tableWrap}
+      className={`studio-table-wrap studio-widget-table-wrap${tableScrolledX ? ' is-scrolled-x' : ''}`}
       role="region"
       aria-label="Widget allocation and usage table"
       tabIndex={0}
@@ -1786,26 +1802,36 @@ function WidgetTable({
       <table className="studio-table studio-widget-table">
         <thead>
           <tr>
-            <th scope="col">Widget</th>
-            <th scope="col">Verdict</th>
-            <th scope="col">Allocated bytes</th>
-            <th scope="col">Split</th>
-            <th scope="col" className="studio-num">
+            <th scope="col" className="studio-col-widget">
+              Widget
+            </th>
+            <th scope="col" className="studio-col-verdict">
+              Verdict
+            </th>
+            <th scope="col" className="studio-col-allocated">
+              Allocated bytes
+            </th>
+            <th scope="col" className="studio-col-split">
+              Split
+            </th>
+            <th scope="col" className="studio-num studio-col-impressions">
               Impressions
             </th>
-            <th scope="col" className="studio-num">
+            <th scope="col" className="studio-num studio-col-interactions">
               Interactions
             </th>
-            <th scope="col" className="studio-num">
+            <th scope="col" className="studio-num studio-col-ctr">
               Corrected CTR
             </th>
-            <th scope="col" className="studio-num">
+            <th scope="col" className="studio-num studio-col-bytes-interaction">
               Bytes / interaction
             </th>
-            <th scope="col" className="studio-num">
+            <th scope="col" className="studio-num studio-col-dead">
               Dead bytes
             </th>
-            <th scope="col">Why</th>
+            <th scope="col" className="studio-col-why">
+              Why
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -1818,7 +1844,7 @@ function WidgetTable({
               className={focused ? 'is-focused' : undefined}
               data-focused={focused ? 'true' : undefined}
             >
-              <td className="studio-widget-cell">
+              <td className="studio-widget-cell studio-col-widget">
                 <strong className="studio-widget-name">{widgetLabel(widget.id)}</strong>
                 <code className="studio-widget-code">{widget.id}</code>
                 {widget.outputs.length > 0 && (
@@ -1831,14 +1857,14 @@ function WidgetTable({
                   </div>
                 )}
               </td>
-              <td>
+              <td className="studio-col-verdict">
                 <span className={`studio-pill studio-verdict-${widget.verdict}`}>
                   <Icon name={VERDICT_ICON[widget.verdict]} size={12} strokeWidth={1.8} />
                   {VERDICT_LABEL[widget.verdict]}
                 </span>
                 <div className="studio-cell-sub">{VERDICT_BLURB[widget.verdict]}</div>
               </td>
-              <td>
+              <td className="studio-col-allocated">
                 <strong className="studio-cell-strong">{formatBytes(widget.allocatedBytes)}</strong>
                 <div className="studio-bar" aria-hidden="true">
                   <span
@@ -1855,7 +1881,7 @@ function WidgetTable({
                   {formatBytes(widget.ownBytes)} own + {formatBytes(widget.sharedBytes)} shared
                 </div>
               </td>
-              <td>
+              <td className="studio-col-split">
                 {widget.split ? (
                   <span className="studio-split-pill studio-split-pill-yes">
                     <Icon name="check" size={12} strokeWidth={1.9} />
@@ -1872,7 +1898,7 @@ function WidgetTable({
                 )}
                 {widget.split && <div className="studio-cell-sub">no sibling widgets in its outputs</div>}
               </td>
-              <td className="studio-num">
+              <td className="studio-num studio-col-impressions">
                 <strong className="studio-cell-strong">{formatCount(widget.impressions)}</strong>
                 {widget.effectiveImpressions !== undefined && (
                   <div className="studio-cell-sub">
@@ -1880,8 +1906,8 @@ function WidgetTable({
                   </div>
                 )}
               </td>
-              <td className="studio-num">{formatCount(widget.interactions)}</td>
-              <td className="studio-num">
+              <td className="studio-num studio-col-interactions">{formatCount(widget.interactions)}</td>
+              <td className="studio-num studio-col-ctr">
                 <strong className="studio-cell-strong">{formatPct(widget.correctedCtr)}</strong>
                 <div className="studio-cell-sub">
                   raw {formatPct(widget.rawCtr)}
@@ -1890,9 +1916,11 @@ function WidgetTable({
                     : ''}
                 </div>
               </td>
-              <td className="studio-num">{formatBytes(widget.bytesPerInteraction)}</td>
-              <td className="studio-num">{formatBytes(widget.deadBytes)}</td>
-              <td className="studio-why-cell">
+              <td className="studio-num studio-col-bytes-interaction">
+                {formatBytes(widget.bytesPerInteraction)}
+              </td>
+              <td className="studio-num studio-col-dead">{formatBytes(widget.deadBytes)}</td>
+              <td className="studio-why-cell studio-col-why">
                 <ul className="studio-reasons">
                   {widget.reasons.map((reason) => (
                     <ReasonItem key={reason} reason={reason} />
