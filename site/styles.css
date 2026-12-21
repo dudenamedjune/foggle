@@ -1678,10 +1678,15 @@ details[open] .faq-icon { transform: rotate(45deg); }
   border-top: 1px solid var(--line);
 }
 
-.footer-base p {
+.footer-base p,
+.footer-base a {
   font-family: var(--mono);
   font-size: 11px;
   color: var(--text-3);
+}
+
+.footer-base a:hover {
+  color: var(--text-2);
 }
 
 @media (max-width: 860px) {

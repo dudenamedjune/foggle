@@ -92,8 +92,14 @@ describe('npm staging package', () => {
     expect(() => readFileSync(join(stageDir, 'dist/core/.tsbuildinfo'), 'utf8')).toThrow()
     const manifest = JSON.parse(readFileSync(join(stageDir, 'package.json'), 'utf8')) as {
       private?: boolean
+      version: string
+      license: string
     }
     expect(manifest.private).toBeUndefined()
+    expect(manifest.version).toBe('0.1.1')
+    expect(manifest.license).toBe('SEE LICENSE IN LICENSE')
+    expect(readFileSync(join(stageDir, 'LICENSE'), 'utf8')).toContain('MITNC-1.0')
+    expect(readFileSync(join(stageDir, 'README.md'), 'utf8')).not.toContain('dudenamedjune')
     expect(() => readFileSync(join(stageDir, 'dist/react/.tsbuildinfo'), 'utf8')).toThrow()
     expect(() => readFileSync(join(stageDir, 'dist/audit/.tsbuildinfo'), 'utf8')).toThrow()
   })
@@ -111,6 +117,10 @@ describe('npm staging package', () => {
     const manifest = JSON.parse(readFileSync(join(stageDir, 'package.json'), 'utf8')) as {
       name: string
       version: string
+      license: string
+      repository: { type: string; url: string }
+      homepage: string
+      bugs: { url: string }
       bin: { 'foggle-report': string }
       exports: Record<string, unknown>
     }
@@ -125,7 +135,11 @@ describe('npm staging package', () => {
     expect(readFileSync(join(stageDir, 'README.md'), 'utf8')).toBe('# foggle\n')
     expect(readFileSync(join(stageDir, 'LICENSE'), 'utf8')).toBe('MIT\n')
     expect(manifest.name).toBe('foggle')
-    expect(manifest.version).toBe('0.1.0')
+    expect(manifest.version).toBe('0.1.1')
+    expect(manifest.license).toBe('SEE LICENSE IN LICENSE')
+    expect(manifest.repository.url).toBe('git+https://github.com/turinglamarr/foggle.git')
+    expect(manifest.homepage).toBe('https://turinglamarr.github.io/foggle/')
+    expect(manifest.bugs.url).toBe('https://github.com/turinglamarr/foggle/issues')
     expect(manifest.bin['foggle-report']).toBe('./dist/audit/cli.js')
     expect(manifest.exports['./audit']).toEqual({
       types: './dist/audit/index.d.ts',
