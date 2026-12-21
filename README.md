@@ -8,7 +8,7 @@
 
 Put what people actually use first, cut dead weight, and load every asset only when it's needed.
 
-[Live Studio](https://dudenamedjune.github.io/foggle/studio/) · [How](https://dudenamedjune.github.io/foggle/engineers/) · [Docs](https://dudenamedjune.github.io/foggle/docs/) · [Deck](https://dudenamedjune.github.io/foggle/deck/) · [npm](https://www.npmjs.com/package/foggle)
+[Live Studio](https://turinglamarr.github.io/foggle/studio/) · [How](https://turinglamarr.github.io/foggle/engineers/) · [Docs](https://turinglamarr.github.io/foggle/docs/) · [Deck](https://turinglamarr.github.io/foggle/deck/) · [npm](https://www.npmjs.com/package/foggle)
 
 [![npm version](https://img.shields.io/npm/v/foggle.svg)](https://www.npmjs.com/package/foggle)
 
@@ -62,8 +62,8 @@ pnpm test
 
 ## Go deeper
 
-- [Developer docs](https://dudenamedjune.github.io/foggle/docs/)
-- [How](https://dudenamedjune.github.io/foggle/engineers/)
+- [Developer docs](https://turinglamarr.github.io/foggle/docs/)
+- [How](https://turinglamarr.github.io/foggle/engineers/)
 - [`docs/guide.md`](docs/guide.md)
 - [`spec/MVP.md`](spec/MVP.md)
 - MITNC-1.0 license (MIT + NO CLAUDE, source-available). See [`LICENSE`](./LICENSE)

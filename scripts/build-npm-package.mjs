@@ -26,10 +26,10 @@ const NPM_PACKAGE = {
   author: 'June Lara',
   repository: {
     type: 'git',
-    url: 'git+https://github.com/dudenamedjune/foggle.git',
+    url: 'git+https://github.com/turinglamarr/foggle.git',
   },
-  homepage: 'https://dudenamedjune.github.io/foggle/',
-  bugs: { url: 'https://github.com/dudenamedjune/foggle/issues' },
+  homepage: 'https://turinglamarr.github.io/foggle/',
+  bugs: { url: 'https://github.com/turinglamarr/foggle/issues' },
   keywords: [
     'react',
     'adaptive-ui',
