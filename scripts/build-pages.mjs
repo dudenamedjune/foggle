@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 //   /brand/     site/brand/ Icon A, Foggy v2-C, and favicon files
 //   /light/     site-light/ landing
 //   /studio/    dashboard/dist (foggle Studio)
-//   /README.md  and /spec/MVP.md, the doc links the landing pages use
+//   /README.md  and /spec/MVP.md, still linked from README, the guide, and the engineers FAQ
 //   /.nojekyll  skip Jekyll processing on Pages
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
