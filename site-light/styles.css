@@ -1505,6 +1505,20 @@ pre code {
   text-decoration: none;
 }
 
+.footer-base .footer-credit {
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(102, 112, 133, 0.55);
+}
+
+.footer-base .footer-credit:hover,
+.footer-base .footer-credit:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--text-2);
+}
+
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */

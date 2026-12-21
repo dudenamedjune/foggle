@@ -1689,6 +1689,19 @@ details[open] .faq-icon { transform: rotate(45deg); }
   color: var(--text-2);
 }
 
+.footer-base .footer-credit {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(139, 139, 147, 0.55);
+}
+
+.footer-base .footer-credit:hover,
+.footer-base .footer-credit:focus-visible {
+  color: var(--text);
+  text-decoration-color: var(--text-2);
+}
+
 @media (max-width: 860px) {
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
