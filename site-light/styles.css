@@ -1496,6 +1496,15 @@ pre code {
   font-size: 11px;
 }
 
+.footer-base a {
+  color: inherit;
+}
+
+.footer-base a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
