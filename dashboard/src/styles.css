@@ -2347,7 +2347,9 @@ body {
 }
 
 .studio-widget-table .studio-col-why {
-  min-width: 340px;
+  /* Wide enough that a 1280px desktop scroll-to-end lands on a column edge
+     instead of a leftover sliver of Corrected CTR. */
+  min-width: 482px;
 }
 
 .studio-table thead th {
@@ -2543,7 +2545,7 @@ body {
 }
 
 .studio-why-cell {
-  min-width: 340px;
+  min-width: 482px;
 }
 
 .studio-reasons {
@@ -2937,6 +2939,32 @@ body {
 }
 
 @media (max-width: 720px) {
+  /* Keep the locked Widget column narrow enough that Why can sit fully
+     beside it after a phone-width horizontal scroll. */
+  .studio-widget-table .studio-col-widget,
+  .studio-widget-cell {
+    min-width: 136px;
+    width: 136px;
+    max-width: 136px;
+  }
+
+  .studio-widget-name,
+  .studio-widget-code,
+  .studio-output-list {
+    max-width: 112px;
+  }
+
+  .studio-widget-name {
+    white-space: normal;
+  }
+
+  .studio-widget-table .studio-col-why,
+  .studio-why-cell {
+    min-width: 220px;
+    width: 220px;
+    max-width: 220px;
+  }
+
   .studio-agent-actions {
     width: 100%;
   }
