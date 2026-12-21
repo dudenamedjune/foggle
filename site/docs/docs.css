@@ -858,6 +858,21 @@ tbody td code {
   color: var(--ink);
 }
 
+.docs-footer .footer-credit {
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(102, 112, 133, 0.55);
+  white-space: nowrap;
+}
+
+.docs-footer .footer-credit:hover,
+.docs-footer .footer-credit:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--text-3);
+}
+
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
@@ -955,6 +970,14 @@ tbody td code {
   .docs-footer {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .docs-footer-credit {
+    display: block;
+  }
+
+  .docs-footer-credit .docs-footer-sep {
+    display: none;
   }
 }
 
