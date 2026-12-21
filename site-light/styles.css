@@ -1510,6 +1510,7 @@ pre code {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: rgba(102, 112, 133, 0.55);
+  white-space: nowrap;
 }
 
 .footer-base .footer-credit:hover,

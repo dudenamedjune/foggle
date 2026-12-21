@@ -1694,6 +1694,7 @@ details[open] .faq-icon { transform: rotate(45deg); }
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: rgba(139, 139, 147, 0.55);
+  white-space: nowrap;
 }
 
 .footer-base .footer-credit:hover,
