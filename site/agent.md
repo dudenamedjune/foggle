@@ -247,7 +247,7 @@ If any check fails, fix it before you stop.
 Use this path when they want to see Foggle before changing their app.
 
 ```bash
-git clone https://github.com/dudenamedjune/foggle && cd foggle && pnpm install
+git clone https://github.com/turinglamarr/foggle && cd foggle && pnpm install
 ```
 
 Then:
@@ -260,8 +260,8 @@ pnpm dashboard
 
 Hosted, nothing to install:
 
-- Studio: https://dudenamedjune.github.io/foggle/studio/
-- Docs: https://dudenamedjune.github.io/foggle/docs/
+- Studio: https://turinglamarr.github.io/foggle/studio/
+- Docs: https://turinglamarr.github.io/foggle/docs/
 
 Have them open Studio. Point out Personalized, Holdout, and Plain in the live
 Northstar feed, then show the widget verdicts and the agent brief.
