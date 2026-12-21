@@ -40,7 +40,7 @@ split or defer.
 
 ## 4. Packages
 
-The published npm package is `foggle` `0.1.0`. Consumers import `foggle` or
+The published npm package is `foggle` `0.1.1`. Consumers import `foggle` or
 `foggle/react` for the React runtime, `foggle/core` for the pure TypeScript
 core, and `foggle/audit` for the widget audit. This repo still builds three
 workspace packages for development.

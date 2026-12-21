@@ -412,7 +412,7 @@ stops "personalization" from turning into "hide things from people".
 
 MITNC-1.0 (MIT + NO CLAUDE, source-available). See [`LICENSE`](../LICENSE).
 
-To publish `0.1.0` from this repo:
+To publish `0.1.1` from this repo:
 
 ```bash
 npm login

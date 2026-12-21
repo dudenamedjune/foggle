@@ -19,7 +19,7 @@ const REACT_ENTRY_FILES = ['dist/react/index.js']
 
 const NPM_PACKAGE = {
   name: 'foggle',
-  version: '0.1.0',
+  version: '0.1.1',
   description:
     'Slot-based widget personalization for React, plus a widget audit that maps bundle bytes to usage.',
   license: 'SEE LICENSE IN LICENSE',
