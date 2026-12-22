@@ -1,0 +1,114 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`analytics card payloads > snapshots the populated conformance card 1`] = `
+{
+  "fallbackText": "Conformance 87.5%. Dead features 20%. 2 broken features, 1 broken paths, 4 dead features. Cohorts: Checkout 90% health; Peripheral / Dead 10% health. As of 2026-12-22T12:00:00.000Z (7d, daily_rollups).",
+  "messages": [
+    {
+      "createSurface": {
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "child": "layout",
+            "component": "Card",
+            "id": "root",
+          },
+          {
+            "children": [
+              "title",
+              "score",
+              "dead",
+              "broken",
+              "cohorts",
+              "asof",
+            ],
+            "component": "Column",
+            "id": "layout",
+          },
+          {
+            "component": "Text",
+            "id": "title",
+            "text": "Conformance",
+            "variant": "body",
+          },
+          {
+            "component": "Text",
+            "id": "score",
+            "text": "Score 87.5%",
+            "variant": "body",
+          },
+          {
+            "component": "Text",
+            "id": "dead",
+            "text": "Dead features 20%",
+            "variant": "body",
+          },
+          {
+            "component": "Text",
+            "id": "broken",
+            "text": "2 broken features, 1 broken paths, 4 dead features",
+            "variant": "body",
+          },
+          {
+            "children": [
+              "cohort_0",
+              "cohort_1",
+            ],
+            "component": "List",
+            "id": "cohorts",
+          },
+          {
+            "component": "Text",
+            "id": "cohort_0",
+            "text": "Checkout: 60% share, 90% health, 8 features",
+            "variant": "caption",
+          },
+          {
+            "component": "Text",
+            "id": "cohort_1",
+            "text": "Peripheral / Dead: 20% share, 10% health, 4 features",
+            "variant": "caption",
+          },
+          {
+            "component": "Text",
+            "id": "asof",
+            "text": "As of 2026-12-22T12:00:00.000Z (7d, daily_rollups).",
+            "variant": "caption",
+          },
+        ],
+        "dataModel": {
+          "conformance": {
+            "brokenEdgeCount": 1,
+            "brokenNodeCount": 2,
+            "cohorts": [
+              {
+                "featureCount": 8,
+                "health": 0.9,
+                "id": "cohort_1",
+                "label": "Checkout",
+                "share": 0.6,
+              },
+              {
+                "featureCount": 4,
+                "health": 0.1,
+                "id": "cohort_peripheral",
+                "label": "Peripheral / Dead",
+                "share": 0.2,
+              },
+            ],
+            "conformanceScore": 0.8751,
+            "deadFeatureRatio": 0.2,
+            "deadNodeCount": 4,
+            "totalEvents": 2400,
+            "totalSessions": 120,
+            "totalTransitions": 1800,
+          },
+        },
+        "surfaceId": "foggle_get_conformance_demo_project",
+      },
+      "version": "1.0",
+    },
+  ],
+  "surfaceId": "foggle_get_conformance_demo_project",
+}
+`;

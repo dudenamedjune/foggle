@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "foggle_foggle_members_demo_project",
+    "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "components": [
+      { "id": "root", "component": "Card", "child": "layout" },
+      { "id": "layout", "component": "Column", "children": ["title", "body"] },
+      { "id": "title", "component": "Text", "text": "Member invited" },
+      {
+        "id": "body",
+        "component": "Text",
+        "text": "teammate@example.com can now read this project's Foggle data."
+      }
+    ]
+  }
+}
