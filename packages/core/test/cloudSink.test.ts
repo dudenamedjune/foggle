@@ -57,6 +57,9 @@ describe('cloudSink', () => {
     expect(calls.every((call) => call.writeKey === 'test-write-key')).toBe(true)
     expect(calls.every((call) => call.contentType === 'text/plain')).toBe(true)
     expect(calls.every((call) => call.keepalive)).toBe(true)
+    expect(fetchImpl.mock.calls.every((call) => (call[1] as RequestInit).redirect === 'error')).toBe(
+      true,
+    )
     expect(calls.every((call) => !call.url.includes('test-write-key'))).toBe(true)
     expect(onFlush).toHaveBeenCalledTimes(3)
     sink.dispose()
@@ -366,6 +369,20 @@ describe('cloudSink', () => {
     expect(fetchImpl).not.toHaveBeenCalled()
     await sink.send([makeEvent(1)])
     expect(fetchImpl).toHaveBeenCalledTimes(1)
+    sink.dispose()
+  })
+
+  it('passes redirect error so a 307 cannot re-POST the write key to another host', async () => {
+    const fetchImpl = vi.fn(async () => okResponse())
+    const sink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      fetchImpl,
+      autoFlushOnUnload: false,
+    })
+
+    await sink.send([makeEvent(1)])
+    expect((fetchImpl.mock.calls[0][1] as RequestInit).redirect).toBe('error')
     sink.dispose()
   })
 

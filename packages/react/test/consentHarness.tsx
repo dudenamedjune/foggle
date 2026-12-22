@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { STORAGE_KEYS, memoryStorage } from '@foggle/core'
-import type { FoggleConfig, FoggleStorage } from '@foggle/core'
+import { STORAGE_KEYS, memorySink, memoryStorage } from '@foggle/core'
+import type { FoggleConfig, FoggleEvent, FoggleStorage } from '@foggle/core'
 import { FoggleProvider } from '../src/provider.js'
 import { useFoggleRuntime } from '../src/context.js'
 
@@ -24,12 +24,15 @@ interface HarnessApi {
   mount(consent: Consent | 'live'): void
   rerender(consent: Consent): void
   record(): void
+  flush(): void
   anon(): unknown
+  events(): readonly FoggleEvent[]
 }
 
 const harnessState = {
   runtime: null as ReturnType<typeof useFoggleRuntime>,
   storage: memoryStorage() as FoggleStorage,
+  sink: memorySink(),
 }
 
 function Probe() {
@@ -46,7 +49,8 @@ function tree(consent: Consent) {
       config={config}
       userId="user-1"
       storage={harnessState.storage}
-      sinks={[]}
+      sinks={[harnessState.sink]}
+      flushIntervalMs={60_000}
       consent={consent}
     >
       <Probe />
@@ -58,6 +62,7 @@ window.foggleHarness = {
   mount(consent) {
     const resolved = consent === 'live' ? () => window.liveGranted : consent
     harnessState.storage = memoryStorage()
+    harnessState.sink = memorySink()
     harnessState.storage.set(STORAGE_KEYS.anon, 'a_seeded')
     root.render(tree(resolved as Consent))
   },
@@ -67,7 +72,13 @@ window.foggleHarness = {
   record() {
     harnessState.runtime?.recordInteraction('a', 'click', 0)
   },
+  flush() {
+    root.render(<></>)
+  },
   anon() {
     return harnessState.storage.get(STORAGE_KEYS.anon)
+  },
+  events() {
+    return harnessState.sink.events
   },
 }

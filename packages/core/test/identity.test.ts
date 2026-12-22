@@ -124,4 +124,55 @@ describe('consent-gated anonymousId', () => {
     await grantedEmitter.flush()
     expect(grantedSink.events[0].anon).toBe('a_caller')
   })
+
+  it('strips buffered anon when consent changes from true to omitted before flush', async () => {
+    const storage = memoryStorage()
+    const consentCell = { explicit: true as boolean | undefined }
+    const sink = memorySink()
+    const emitter = createEmitter({
+      sinks: [sink],
+      consent: () => consentCell.explicit !== false,
+      anonymousConsent: () => consentCell.explicit === true,
+      anonymousId: () =>
+        resolveAnonymousId({
+          consent: consentCell.explicit === true,
+          storage,
+          randomUuid: () => 'anon-buffer',
+        }),
+    })
+
+    emitter.emit({ kind: 'impression', widget: 'a' })
+    expect(emitter.pending()).toBe(1)
+    expect(storage.get(STORAGE_KEYS.anon)).toBe('a_anon-buffer')
+
+    consentCell.explicit = undefined
+    expect(resolveAnonymousId({ consent: consentCell.explicit === true, storage })).toBeUndefined()
+    await emitter.flush()
+
+    expect(sink.events).toHaveLength(1)
+    expect(sink.events[0].anon).toBeUndefined()
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+  })
+
+  it('does not mint anon for non-boolean truthy consent values', () => {
+    const storage = memoryStorage()
+    const anon = resolveAnonymousId({
+      consent: 1 as unknown as boolean,
+      storage,
+      randomUuid: () => 'anon-truthy',
+    })
+    expect(anon).toBeUndefined()
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+  })
+
+  it('ignores non-string caller anon even when consent is true', async () => {
+    const sink = memorySink()
+    const emitter = createEmitter({
+      sinks: [sink],
+      consent: true,
+    })
+    emitter.emit({ kind: 'impression', widget: 'a', anon: 12 as unknown as string })
+    await emitter.flush()
+    expect(sink.events[0].anon).toBeUndefined()
+  })
 })

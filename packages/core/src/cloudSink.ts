@@ -200,6 +200,7 @@ async function sendWithRetry(
       headers: { 'content-type': deps.contentType },
       body,
       keepalive: true,
+      redirect: 'error',
     })
     if (response.ok || deps.isDisposed()) return
     const statusError = new Error(`foggle cloudSink HTTP ${response.status}`)

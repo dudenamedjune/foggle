@@ -52,7 +52,7 @@ export function getOrCreateSessionId(
 export function resolveAnonymousId(options: AnonymousIdOptions): string | undefined {
   const storage = options.storage ?? localStorageSafe()
   const key = options.key ?? STORAGE_KEYS.anon
-  if (!options.consent) {
+  if (options.consent !== true) {
     storage.remove(key)
     return undefined
   }

@@ -36,6 +36,17 @@ function redactField(state: RedactionState, field: string): RedactionState {
   }
 }
 
+function nonEmptyAnon(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length === 0) return undefined
+  return value
+}
+
+function withoutAnon(event: FoggleEvent): FoggleEvent {
+  if (event.anon === undefined) return event
+  const { anon: _dropped, ...rest } = event
+  return rest
+}
+
 export function redactEvent(event: FoggleEvent, fields: readonly string[] = []): FoggleEvent {
   const initial: RedactionState = {
     event: { ...event } as unknown as Record<string, unknown>,
@@ -117,11 +128,13 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     if (!hasConsent()) return false
     if (sample <= 0) return false
     if (sample < 1 && random() >= sample) return false
-    const { anon: callerAnon, ...withoutAnon } = input
-    const anon = hasExplicitConsent() ? (callerAnon ?? resolveAnon()) : undefined
+    const { anon: callerAnon, ...inputWithoutAnon } = input
+    const anon = hasExplicitConsent()
+      ? (nonEmptyAnon(callerAnon) ?? nonEmptyAnon(resolveAnon()))
+      : undefined
     const event = redactEvent(
       {
-        ...withoutAnon,
+        ...inputWithoutAnon,
         v: 1,
         id: input.id ?? `e_${shortId(now(), random())}`,
         ts: input.ts ?? now(),
@@ -143,10 +156,11 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     }
     if (!buffer.length) return
     const batch = buffer.splice(0, buffer.length)
+    const outbound = hasExplicitConsent() ? batch : batch.map(withoutAnon)
     await Promise.all(
       opts.sinks
         .filter((sink) => sink.enabled?.() ?? true)
-        .map((sink) => Promise.resolve(sink.send(batch)).catch(() => undefined)),
+        .map((sink) => Promise.resolve(sink.send(outbound)).catch(() => undefined)),
     )
   }
 

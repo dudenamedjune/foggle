@@ -13,7 +13,9 @@ interface HarnessApi {
   mount(consent: unknown): void
   rerender(consent: unknown): void
   record(): void
+  flush(): void
   anon(): unknown
+  events(): ReadonlyArray<{ anon?: string }>
 }
 
 declare global {
@@ -134,5 +136,24 @@ describe('FoggleProvider clears foggle:anon:v1 when consent is not granted', () 
     await page.evaluate(() => window.foggleHarness.record())
     await settle()
     expect(await anon()).toBeUndefined()
+  })
+
+  it('strips anon from events buffered under consent true after consent becomes omitted', async () => {
+    await mount('fn-true')
+    await settle()
+    const page = await currentPage()
+    await page.evaluate(() => window.foggleHarness.record())
+    await settle()
+    expect(typeof (await anon())).toBe('string')
+
+    await page.evaluate(() => window.foggleHarness.rerender(undefined))
+    await settle()
+    expect(await anon()).toBeUndefined()
+
+    await page.evaluate(() => window.foggleHarness.flush())
+    await settle()
+    const shipped = await page.evaluate(() => window.foggleHarness.events())
+    expect(shipped.length).toBeGreaterThan(0)
+    expect(shipped.every((event) => event.anon === undefined)).toBe(true)
   })
 })
