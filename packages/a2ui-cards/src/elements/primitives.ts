@@ -58,6 +58,11 @@ const primitiveStyles = [
     audio {
       max-width: 100%;
     }
+    img.fit-contain { object-fit: contain; }
+    img.fit-cover { object-fit: cover; }
+    img.fit-fill { object-fit: fill; }
+    img.fit-none { object-fit: none; }
+    img.fit-scale-down { object-fit: scale-down; }
     .icon {
       display: inline-flex;
       width: 24px;
@@ -128,15 +133,16 @@ export class A2uiImage extends LitElement {
   override render() {
     const safe = sanitizeHttpsUrl(this.url)
     if (!safe.ok) return html`<span class="muted" role="img" aria-label=${accessibleName(this.description, 'Image unavailable')}></span>`
-    return html`<img src=${safe.href} alt=${accessibleName(this.description, 'Image')} style="object-fit:${safeFit(this.fit)}" />`
+    return html`<img class=${fitClass(this.fit)} src=${safe.href} alt=${accessibleName(this.description, 'Image')} />`
   }
 }
 
-function safeFit(fit: string): string {
-  const allowed = new Set(['contain', 'cover', 'fill', 'none', 'scale-down', 'scaleDown'])
-  if (!allowed.has(fit)) return 'fill'
-  if (fit === 'scaleDown') return 'scale-down'
-  return fit
+function fitClass(fit: string): string {
+  if (fit === 'contain') return 'fit-contain'
+  if (fit === 'cover') return 'fit-cover'
+  if (fit === 'none') return 'fit-none'
+  if (fit === 'scale-down' || fit === 'scaleDown') return 'fit-scale-down'
+  return 'fit-fill'
 }
 
 export class A2uiIcon extends LitElement {
@@ -342,12 +348,19 @@ export class A2uiButton extends LitElement {
   private onActivate(event: Event): void {
     this.dispatchEvent(
       new CustomEvent('a2ui-activate', {
-        detail: { userActivated: event.isTrusted || event.type === 'click' },
+        detail: { userActivated: isTrustedUserActivation(event) },
         bubbles: true,
         composed: true,
       }),
     )
   }
+}
+
+function isTrustedUserActivation(event: Event): boolean {
+  if (event.isTrusted !== true) return false
+  const activation = navigator.userActivation
+  if (activation === undefined) return true
+  return activation.isActive !== false
 }
 
 export class A2uiTextField extends LitElement {
