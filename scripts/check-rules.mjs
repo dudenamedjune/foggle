@@ -7,6 +7,7 @@ const SOURCE_ROOTS = [
   'packages/core/src',
   'packages/react/src',
   'packages/audit/src',
+  'packages/a2ui-cards/src',
   'demo/src',
   'dashboard/src',
   'scripts',
@@ -176,12 +177,18 @@ function checkSuppressions(filePath, sf, text) {
   }))
 }
 
-function extendsError(node) {
+function extendsAllowedClass(node) {
   const heritage = node.heritageClauses ?? []
   return heritage.some(
     (clause) =>
       clause.token === ts.SyntaxKind.ExtendsKeyword &&
-      clause.types.some((type) => ts.isIdentifier(type.expression) && type.expression.text === 'Error'),
+      clause.types.some(
+        (type) =>
+          ts.isIdentifier(type.expression) &&
+          (type.expression.text === 'Error' ||
+            type.expression.text === 'LitElement' ||
+            type.expression.text === 'FoggleCardBase'),
+      ),
   )
 }
 
@@ -285,8 +292,8 @@ export function checkSource(filePath, text) {
       ? [violation(node, 'no-explicit-any', 'Avoid explicit any. Use unknown with narrowing or a concrete type.')]
       : []
     const isClass = ts.isClassDeclaration(node) || ts.isClassExpression(node)
-    const classHits = isClass && !extendsError(node)
-      ? [violation(node, 'no-classes', 'Prefer pure functions and plain objects over classes (classes extending Error are allowed).')]
+    const classHits = isClass && !extendsAllowedClass(node)
+      ? [violation(node, 'no-classes', 'Prefer pure functions and plain objects over classes (classes extending Error or LitElement are allowed).')]
       : []
     const switchHits = ts.isSwitchStatement(node) && !switchHasNeverDefault(node, sf)
       ? [violation(node, 'exhaustive-switch', 'Switch default must contain a never check, e.g. `const exhaustive: never = value`.')]

@@ -8,6 +8,7 @@ export default defineConfig({
     alias: [
       { find: /^@foggle\/core$/, replacement: alias('./packages/core/src/index.ts') },
       { find: /^@foggle\/audit$/, replacement: alias('./packages/audit/src/index.ts') },
+      { find: /^@foggle\/a2ui-cards$/, replacement: alias('./packages/a2ui-cards/src/index.ts') },
       { find: /^foggle$/, replacement: alias('./packages/react/src/index.ts') },
     ],
   },
