@@ -64,7 +64,7 @@ Shadow DOM encapsulates style. It is not an XSS boundary. Every A2UI payload fie
 - Payload data never goes through `unsafeHTML`, `unsafeSVG`, `innerHTML`, or `insertAdjacentHTML`.
 - Markdown uses a strict allowlist tokenizer. Raw HTML is stripped and never executed.
 - `url`, `src`, and `href` accept `https:` only. `openUrl` also accepts `mailto:`. `javascript:`, `data:`, `vbscript:`, `blob:`, and plain `http:` are blocked.
-- Entitlement `upgradeUrl` is `https:`-only and falls back to `https://foggle.dev/pricing`. There is no in-chat checkout.
+- Entitlement `upgradeUrl` accepts only `https://foggle.turinglamarr.xyz` origin and falls back to `https://foggle.turinglamarr.xyz/pricing`. Arbitrary `https:` hosts, `http:`, `javascript:`, `data:`, and open redirects are rejected. There is no in-chat checkout.
 - `openUrl` runs only after a trusted user activation (`event.isTrusted`) and is `rendererOnly`. A single trusted click opens the URL once.
 - Style values must match an allowlist. Raw CSS strings are rejected. Image `fit` maps to CSS classes in `adoptedStyleSheets`, never inline `style` attributes.
 - JSON parsing uses own-property checks. `__proto__`, `constructor`, and `prototype` keys are rejected on string and object inputs, including `updateDataModel` paths.

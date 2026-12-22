@@ -44,7 +44,7 @@ export function usageFallback(data: UsageData): string {
     `Plan ${data.plan} for ${data.month}.`,
     `${data.monthlyEventCount} events.`,
     `${data.runsUsedThisMonth} of ${data.monthlyRunQuota} Action runs used, ${data.runsRemaining} remaining.`,
-    data.billing.kind === 'checkout' ? 'View plans on foggle.dev.' : 'Manage billing in the customer portal.',
+    data.billing.kind === 'checkout' ? 'View plans on foggle.turinglamarr.xyz.' : 'Manage billing in the customer portal.',
   ].join(' ')
 }
 

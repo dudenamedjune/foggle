@@ -9,7 +9,9 @@ export interface FoggleActionDetail {
   readonly payload: Readonly<Record<string, unknown>>
 }
 
-export const DEFAULT_UPGRADE_URL = 'https://foggle.dev/pricing'
+export const DEFAULT_UPGRADE_URL = 'https://foggle.turinglamarr.xyz/pricing'
+
+const ALLOWED_UPGRADE_ORIGIN = 'https://foggle.turinglamarr.xyz'
 
 export const CARD_STATES: readonly FoggleCardState[] = [
   'populated',
@@ -27,8 +29,18 @@ export function normalizeCardState(value: string | null | undefined): FoggleCard
 export function safeUpgradeUrl(raw: string | null | undefined): string {
   if (raw === null || raw === undefined || raw === '') return DEFAULT_UPGRADE_URL
   const safe = sanitizeHttpsUrl(raw)
-  if (safe.ok) return safe.href
-  return DEFAULT_UPGRADE_URL
+  if (!safe.ok) return DEFAULT_UPGRADE_URL
+  const parsed = tryParseOrigin(safe.href)
+  return parsed === ALLOWED_UPGRADE_ORIGIN ? safe.href : DEFAULT_UPGRADE_URL
+}
+
+function tryParseOrigin(href: string): string | null {
+  try {
+    const url = new URL(href)
+    return url.origin
+  } catch {
+    return null
+  }
 }
 
 export function readCardModel(value: unknown): Readonly<Record<string, unknown>> {

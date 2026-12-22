@@ -45,7 +45,7 @@ describe('analytics card payloads', () => {
     expect(buildFindingsCard(findingsInput(SAMPLE_FINDINGS_FREE, 'free')).messages[0]).toMatchObject({
       createSurface: expect.anything(),
     })
-    expect(JSON.stringify(buildFindingsCard(findingsInput(SAMPLE_FINDINGS_FREE, 'free')))).toContain('View plans on foggle.dev')
+    expect(JSON.stringify(buildFindingsCard(findingsInput(SAMPLE_FINDINGS_FREE, 'free')))).toContain('View plans on foggle.turinglamarr.xyz')
     expect(JSON.stringify(buildFindingsCard(findingsInput(SAMPLE_FINDINGS_QUOTA, 'pro')))).toContain('quota resets')
     expect(buildFindingsCard(findingsInput(EMPTY_FINDINGS)).fallbackText).toContain('No findings')
     expect(buildFindingsCard({ ok: false, tool: 'get_findings', error: ERROR_NO_DATA }).fallbackText).toContain('no_data')

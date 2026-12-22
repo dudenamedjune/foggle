@@ -94,7 +94,7 @@ export class FoggleHighlightsCard extends FoggleCardBase {
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
         <h2 class="state-title">Daily highlights stay on Free</h2>
         <p class="state-copy">Longer trend history is on Pro. Plan changes happen on Foggle's website, never inside chat.</p>
-        <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.dev">View plans on foggle.dev ↗</a>
+        <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.turinglamarr.xyz">View plans on foggle.turinglamarr.xyz ↗</a>
       </section>
     `
   }

@@ -69,10 +69,10 @@ describe('Flow Lit cards', () => {
     expect(card.shadowRoot?.textContent ?? '').toContain('<img src=x onerror=alert(1)>')
   })
 
-  it('rejects javascript upgrade URLs and keeps https links only', async () => {
+  it('rejects javascript upgrade URLs and keeps https links only from allowed origin', async () => {
     expect(safeUpgradeUrl('javascript:alert(1)')).toBe(DEFAULT_UPGRADE_URL)
-    expect(safeUpgradeUrl('http://foggle.dev/pricing')).toBe(DEFAULT_UPGRADE_URL)
-    expect(safeUpgradeUrl('https://foggle.dev/pricing')).toBe('https://foggle.dev/pricing')
+    expect(safeUpgradeUrl('http://foggle.turinglamarr.xyz/pricing')).toBe(DEFAULT_UPGRADE_URL)
+    expect(safeUpgradeUrl('https://foggle.turinglamarr.xyz/pricing')).toBe('https://foggle.turinglamarr.xyz/pricing')
     const card = document.createElement('foggle-entitlement-card') as FoggleEntitlementCard
     card.upgradeUrl = 'javascript:alert(1)'
     document.body.append(card)
@@ -82,6 +82,24 @@ describe('Flow Lit cards', () => {
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
     expect(card.shadowRoot?.querySelector('form')).toBeNull()
     expect(card.shadowRoot?.textContent ?? '').not.toMatch(/stripe|checkout|credit card/i)
+  })
+
+  it('rejects old foggle.dev origin and arbitrary https hosts, falling back to default', () => {
+    expect(safeUpgradeUrl('https://foggle.dev/pricing')).toBe(DEFAULT_UPGRADE_URL)
+    expect(safeUpgradeUrl('https://evil.com/steal')).toBe(DEFAULT_UPGRADE_URL)
+    expect(safeUpgradeUrl('https://foggle.turinglamarr.xyz.evil.com/pricing')).toBe(DEFAULT_UPGRADE_URL)
+    expect(safeUpgradeUrl('https://sub.foggle.turinglamarr.xyz/pricing')).toBe(DEFAULT_UPGRADE_URL)
+  })
+
+  it('rejects data: and javascript: URLs falling back to default', () => {
+    expect(safeUpgradeUrl('data:text/html,<script>alert(1)</script>')).toBe(DEFAULT_UPGRADE_URL)
+    expect(safeUpgradeUrl('javascript:void(0)')).toBe(DEFAULT_UPGRADE_URL)
+  })
+
+  it('allows https://foggle.turinglamarr.xyz paths', () => {
+    expect(safeUpgradeUrl('https://foggle.turinglamarr.xyz/pricing')).toBe('https://foggle.turinglamarr.xyz/pricing')
+    expect(safeUpgradeUrl('https://foggle.turinglamarr.xyz/plans?tier=pro')).toBe('https://foggle.turinglamarr.xyz/plans?tier=pro')
+    expect(safeUpgradeUrl('https://foggle.turinglamarr.xyz/')).toBe('https://foggle.turinglamarr.xyz/')
   })
 
   it('sends follow-up prompts straight to the chat host', async () => {
@@ -171,7 +189,7 @@ describe('Flow cards cross-renderer hosts', () => {
     const angularCard = document.createElement('foggle-entitlement-card') as FoggleEntitlementCard
     angularHost.append(angularCard)
     await angularCard.updateComplete
-    expect(angularCard.shadowRoot?.textContent).toContain('View plans on foggle.dev')
+    expect(angularCard.shadowRoot?.textContent).toContain('View plans on foggle.turinglamarr.xyz')
   })
 })
 

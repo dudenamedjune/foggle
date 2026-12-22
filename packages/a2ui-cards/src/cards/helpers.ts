@@ -88,7 +88,7 @@ export function errorComponents(error: ConnectorError): readonly A2uiComponent[]
   const upgrade = error.upgrade
   const upgradeHref = upgrade === undefined ? null : safeUpgradeHref(upgrade.checkoutUrl)
   const upgradeButtons =
-    upgradeHref === null ? [] : openUrlButton('upgrade_button', 'upgrade_label', 'View plans on foggle.dev', upgradeHref)
+    upgradeHref === null ? [] : openUrlButton('upgrade_button', 'upgrade_label', 'View plans on foggle.turinglamarr.xyz', upgradeHref)
   return [
     { id: 'root', component: 'Card', child: 'layout' },
     { id: 'layout', component: 'Column', children: upgrade === undefined ? ['title', 'body'] : ['title', 'body', 'upgrade_button'] },
@@ -105,7 +105,7 @@ export function percent(value: number): string {
 function safeUpgradeHref(url: string): string | null {
   const safe = sanitizeHttpsUrl(url)
   if (safe.ok) return safe.href
-  return 'https://foggle.dev/pricing'
+  return 'https://foggle.turinglamarr.xyz/pricing'
 }
 
 export function findingKindLabel(kind: 'broken_node' | 'broken_edge' | 'dead_feature' | 'load_mode'): string {
