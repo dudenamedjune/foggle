@@ -5,3 +5,8 @@ dist-npm
 fixtures/generated
 pitch/
 publish/
+.env
+.env.*
+*.pem
+*.key
+.npmrc

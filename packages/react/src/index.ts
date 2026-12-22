@@ -12,6 +12,13 @@ export { useFoggleRuntime } from './context.js'
 export type { FoggleRuntime } from './context.js'
 export { useContinuousDwell, useDwell, useInView, useLiveInView } from './hooks.js'
 export { observeVitals } from './vitals.js'
+export {
+  cloudSink,
+  getOrCreateSessionId,
+  resolveAnonymousId,
+  clearAnonymousId,
+  sessionStorageSafe,
+} from '@foggle/core'
 
 export type {
   FoggleConfig,
@@ -32,4 +39,10 @@ export type {
   ScoreContext,
   SignalRule,
   CadenceConfig,
+  CloudSink,
+  CloudSinkOptions,
+  CloudSinkContentType,
+  CloudSinkOverflowPolicy,
+  CloudSinkFlushOptions,
+  AnonymousIdOptions,
 } from '@foggle/core'
