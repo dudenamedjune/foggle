@@ -1,0 +1,38 @@
+{
+  "name": "@foggle/a2ui-cards",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lit custom elements for Foggle A2UI v1.0 analytics cards.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schemas/*": "./dist/schemas/*"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "node scripts/compile-schemas.mjs && tsc -b",
+    "compile:schemas": "node scripts/compile-schemas.mjs",
+    "test:e2e": "playwright test -c playwright.config.ts",
+    "check:bundle": "node scripts/check-bundle-size.mjs"
+  },
+  "dependencies": {
+    "@foggle/core": "workspace:*",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "1.66.0",
+    "@types/js-yaml": "^4.0.9",
+    "happy-dom": "^17.4.4",
+    "js-yaml": "^4.1.0",
+    "esbuild": "^0.24.0"
+  }
+}
