@@ -71,7 +71,7 @@ export class FoggleConformanceCard extends FoggleCardBase {
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
         <h2 class="state-title">90-day history is on Pro</h2>
         <p class="state-copy">Live Golden Path Conformance stays available. Plan changes happen on Foggle's website, never inside chat.</p>
-        <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.dev">View plans on foggle.dev ↗</a>
+        <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.turinglamarr.xyz">View plans on foggle.turinglamarr.xyz ↗</a>
       </section>
     `
   }

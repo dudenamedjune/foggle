@@ -165,7 +165,7 @@ function renderSecuritySheet(stage: HTMLElement): void {
             {
               id: 'root',
               component: 'Image',
-              url: 'https://foggle.dev/favicon.ico',
+              url: 'https://foggle.turinglamarr.xyz/favicon.ico',
               description: `Fit ${fit}`,
               fit,
             },
@@ -221,7 +221,7 @@ function card(
   const element = document.createElement(tag) as FoggleCardBase
   element.setAttribute('surface-id', surfaceId)
   element.setAttribute('state', state)
-  element.setAttribute('upgrade-url', 'https://foggle.dev/pricing')
+  element.setAttribute('upgrade-url', 'https://foggle.turinglamarr.xyz/pricing')
   element.setAttribute('data-theme', theme)
   if (options.health !== undefined) element.setAttribute('health', options.health)
   if (options.mobileCtaFirst === true) element.setAttribute('mobile-cta-first', '')

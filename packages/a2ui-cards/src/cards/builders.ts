@@ -113,7 +113,7 @@ function paidActionButton(prefix: string, action: Finding['actions'][1]): readon
         resetsAt: action.resetsAt,
       })
     case 'upgrade_required':
-      return openUrlButton(`${prefix}_paid`, `${prefix}_paid_label`, 'View plans on foggle.dev', safeCheckout(action.upgrade.checkoutUrl))
+      return openUrlButton(`${prefix}_paid`, `${prefix}_paid_label`, 'View plans on foggle.turinglamarr.xyz', safeCheckout(action.upgrade.checkoutUrl))
     default: {
       const exhaustive: never = action
       return exhaustive
@@ -145,7 +145,7 @@ export function buildUsageCard(input: ToolCardInput<UsageData>): A2uiCard {
   const surfaceId = surfaceIdFor('get_usage', input.ok ? input.projectId : 'error')
   if (!input.ok) return errorCard(surfaceId, 'get_usage', input.error)
   const billingUrl = safeBillingUrl(input.data.billing.url)
-  const billingLabel = input.data.billing.kind === 'checkout' ? 'View plans on foggle.dev' : 'Open billing portal'
+  const billingLabel = input.data.billing.kind === 'checkout' ? 'View plans on foggle.turinglamarr.xyz' : 'Open billing portal'
   const runIds = input.data.recentRuns.map((_, index) => `run_${index}`)
   const components: A2uiComponent[] = [
     { id: 'root', component: 'Card', child: 'layout' },
@@ -235,11 +235,11 @@ function errorCard(surfaceId: string, tool: string, error: ConnectorError): A2ui
 function safeCheckout(url: string): string {
   const safe = sanitizeHttpsUrl(url)
   if (safe.ok) return safe.href
-  return 'https://foggle.dev/pricing'
+  return 'https://foggle.turinglamarr.xyz/pricing'
 }
 
 function safeBillingUrl(url: string): string {
   const safe = sanitizeHttpsUrl(url)
   if (safe.ok) return safe.href
-  return 'https://foggle.dev/pricing'
+  return 'https://foggle.turinglamarr.xyz/pricing'
 }
