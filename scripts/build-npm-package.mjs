@@ -115,7 +115,11 @@ export function cleanCompiledOutputs(repoRoot) {
 
 function compileWorkspace(repoRoot) {
   cleanCompiledOutputs(repoRoot)
-  execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
+  const tscBin = join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc')
+  execFileSync(process.execPath, [tscBin, '-b', 'packages/core', 'packages/react', 'packages/audit'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+  })
 }
 
 function assertCompiledSlice(sliceDir, slice) {

@@ -64,11 +64,10 @@ function measureJsTree(dir) {
 
 function minifyCore(repoRoot) {
   const outfile = join(tmpdir(), 'foggle-core-budget.min.js')
+  const esbuildBin = join(repoRoot, 'node_modules', 'esbuild', 'bin', 'esbuild')
   execFileSync(
-    'pnpm',
+    esbuildBin,
     [
-      'exec',
-      'esbuild',
       'packages/core/src/index.ts',
       '--bundle',
       '--format=esm',
@@ -139,7 +138,11 @@ function packHygieneFailures(stageRoot) {
 function ensureCoreDist(repoRoot) {
   const indexJs = join(repoRoot, 'packages/core/dist/index.js')
   if (existsSync(indexJs) && statSync(indexJs).isFile()) return
-  execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
+  const tscBin = join(repoRoot, 'node_modules', 'typescript', 'bin', 'tsc')
+  execFileSync(process.execPath, [tscBin, '-b', 'packages/core'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+  })
 }
 
 export function checkBundleBudget(options = {}) {
