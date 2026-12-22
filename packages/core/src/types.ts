@@ -211,6 +211,8 @@ export interface FoggleEvent {
   v: 1
   kind: FoggleEventKind
   session?: string
+  /** Consent-gated pseudonymous id persisted across sessions. Omitted without consent. */
+  anon?: string
   user?: string
   bucket?: 'treatment' | 'holdout'
   profile?: string
@@ -263,6 +265,16 @@ export interface FoggleSink {
   send(events: FoggleEvent[]): void | Promise<void>
   flush?(): Promise<void>
   enabled?(): boolean
+  /**
+   * Apply a consent transition immediately. `true` keeps queued events as-is,
+   * `undefined` strips `anon`, and `false` drops the queued batch.
+   */
+  onConsentChange?(consent: boolean | undefined): void
+  /**
+   * Optional live consent reader. Sinks that queue events should consult this
+   * before flush or unload so a consent function can flip between renders.
+   */
+  bindConsent?(readConsent: () => boolean | undefined): void
 }
 
 export interface FoggleStorage {

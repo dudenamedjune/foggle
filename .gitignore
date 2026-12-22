@@ -8,3 +8,8 @@ publish/
 packages/a2ui-cards/test-results
 packages/a2ui-cards/playwright-report
 packages/a2ui-cards/e2e/dist
+.env
+.env.*
+*.pem
+*.key
+.npmrc
