@@ -1,0 +1,42 @@
+import { createServer } from 'node:http'
+import { readFileSync, existsSync } from 'node:fs'
+import { extname, join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as esbuild from 'esbuild'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const outDir = join(root, 'e2e', 'dist')
+
+await esbuild.build({
+  absWorkingDir: root,
+  entryPoints: ['e2e/harness.ts'],
+  bundle: true,
+  format: 'esm',
+  outfile: join(outDir, 'harness.js'),
+  platform: 'browser',
+})
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+}
+
+createServer((request, response) => {
+  const raw = request.url ?? '/harness.html'
+  const path = raw.split('?')[0] ?? '/harness.html'
+  const file = fileFor(path)
+  if (!existsSync(file)) {
+    response.writeHead(404)
+    response.end('missing')
+    return
+  }
+  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'text/plain' })
+  response.end(readFileSync(file))
+}).listen(4177, '127.0.0.1')
+
+function fileFor(path) {
+  if (path.endsWith('.js')) return join(outDir, 'harness.js')
+  if (path.endsWith('.css')) return join(root, 'e2e', 'harness.css')
+  return join(root, 'e2e', 'harness.html')
+}

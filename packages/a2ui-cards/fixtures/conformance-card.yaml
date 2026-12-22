@@ -1,0 +1,18 @@
+version: "1.0"
+createSurface:
+  surfaceId: foggle_get_conformance_demo_project
+  catalogId: https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json
+  components:
+    - id: root
+      component: Card
+      child: layout
+    - id: layout
+      component: Column
+      children: [title, score]
+    - id: title
+      component: Text
+      text: Conformance
+    - id: score
+      component: Text
+      text: Score 87.5%
+      variant: body

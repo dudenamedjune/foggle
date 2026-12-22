@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/react" },
-    { "path": "packages/audit" }
+    { "path": "packages/audit" },
+    { "path": "packages/a2ui-cards" }
   ]
 }

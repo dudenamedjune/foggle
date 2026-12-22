@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "useDefineForClassFields": false
+  },
+  "include": ["src/**/*.ts", "src/**/*.json", "src/security/compiled/*.js"],
+  "references": [{ "path": "../core" }]
+}

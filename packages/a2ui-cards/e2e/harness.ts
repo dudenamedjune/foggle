@@ -1,0 +1,229 @@
+import { registerFoggleA2uiElements } from '../src/elements/register.js'
+import type { FoggleCardBase } from '../src/elements/cardBase.js'
+
+registerFoggleA2uiElements()
+
+const params = new URLSearchParams(location.search)
+const view = params.get('view') ?? 'chat-dark-520'
+const theme = view.includes('light') ? 'light' : 'dark'
+
+document.documentElement.setAttribute('data-theme', theme)
+document.documentElement.setAttribute('data-chat-width', view.includes('340') ? '340' : '520')
+document.body.classList.add('is-still')
+
+const stage = document.getElementById('stage')
+if (stage !== null) renderView(stage, view)
+
+function renderView(stage: HTMLElement, currentView: string): void {
+  if (currentView === 'desktop-healthy') {
+    renderDesktopSplit(stage, 'healthy')
+    return
+  }
+  if (currentView === 'desktop-degraded') {
+    renderDesktopSplit(stage, 'degraded')
+    return
+  }
+  if (currentView === 'mobile-healthy') {
+    renderMobileHealthy(stage)
+    return
+  }
+  if (currentView === 'states' || currentView === 'states-dark') {
+    renderStatesSheet(stage)
+    return
+  }
+  if (currentView === 'security') {
+    renderSecuritySheet(stage)
+    return
+  }
+  if (currentView === 'openurl') {
+    renderOpenUrlSheet(stage)
+    return
+  }
+  renderChatThread(stage, currentView)
+}
+
+function renderDesktopSplit(stage: HTMLElement, health: 'healthy' | 'degraded'): void {
+  const heading = takeHeading(stage)
+  const split = document.createElement('div')
+  split.className = 'desktop-split'
+  const main = document.createElement('div')
+  main.className = 'desktop-main'
+  const rail = document.createElement('aside')
+  rail.className = 'desktop-rail'
+  rail.setAttribute('aria-label', 'Most common path rail')
+  main.append(
+    card('foggle-conformance-card', 'foggle_conformance_acme', 'populated', { health }),
+    card('foggle-highlights-card', 'foggle_highlights_acme', 'populated'),
+  )
+  rail.append(card('foggle-path-card', 'foggle_path_acme', 'populated'))
+  split.append(main, rail)
+  stage.append(heading, split)
+}
+
+function renderMobileHealthy(stage: HTMLElement): void {
+  const heading = takeHeading(stage)
+  const frame = document.createElement('div')
+  frame.className = 'mobile-frame'
+  const divider = document.createElement('div')
+  divider.className = 'mobile-divider'
+  frame.append(
+    card('foggle-conformance-card', 'foggle_conformance_mobile', 'populated', { health: 'healthy' }),
+    divider,
+    card('foggle-path-card', 'foggle_path_mobile', 'populated'),
+  )
+  stage.append(heading, frame)
+}
+
+function renderChatThread(stage: HTMLElement, currentView: string): void {
+  const heading = takeHeading(stage)
+  const chatStage = document.createElement('div')
+  chatStage.className = 'chat-stage'
+  const column = document.createElement('div')
+  column.className = 'chat-column'
+  const header = document.createElement('div')
+  header.className = 'host-header'
+  const badge = document.createElement('span')
+  badge.className = 'host-badge'
+  const dot = document.createElement('span')
+  dot.className = 'host-dot'
+  badge.append(dot, document.createTextNode(chatLabel(currentView)))
+  const widthLabel = document.createElement('span')
+  widthLabel.textContent = currentView.includes('340') ? '340px column' : '520px column'
+  header.append(badge, widthLabel)
+  const user = document.createElement('div')
+  user.className = 'msg-user'
+  user.textContent = 'How is my product doing today, and where are visitors dropping off?'
+  const assistant = document.createElement('div')
+  assistant.className = 'msg-assistant'
+  const prose = document.createElement('p')
+  prose.className = 'msg-prose'
+  prose.textContent = 'Your product is fast and healthy at 88% Golden Path Conformance, with one Safari checkout snag to fix.'
+  assistant.append(
+    prose,
+    card('foggle-conformance-card', 'chat_conformance', 'populated', { health: 'healthy' }),
+    card('foggle-highlights-card', 'chat_highlights', 'populated'),
+    card('foggle-path-card', 'chat_path', 'populated'),
+    card('foggle-entitlement-card', 'chat_entitlement', 'entitlement-limited'),
+  )
+  column.append(header, user, assistant)
+  chatStage.append(column)
+  stage.append(heading, chatStage)
+}
+
+function chatLabel(currentView: string): string {
+  if (currentView.includes('340')) return 'Mobile Chat · A2UI v1.0'
+  if (currentView.includes('light')) return 'Chat Host (Light) · A2UI v1.0'
+  return 'Chat Host (Dark) · A2UI v1.0'
+}
+
+function renderStatesSheet(stage: HTMLElement): void {
+  const heading = takeHeading(stage)
+  const sheet = document.createElement('div')
+  sheet.className = 'states-sheet'
+  const header = document.createElement('div')
+  header.className = 'states-header'
+  const title = document.createElement('h1')
+  title.textContent = 'Foggle A2UI Cards — Required States Matrix (Dark Host)'
+  const note = document.createElement('span')
+  note.textContent = '0px skeleton CLS · plain-English empty/error · informational entitlement'
+  header.append(title, note)
+  const grid = document.createElement('div')
+  grid.className = 'states-grid'
+  grid.append(
+    labeled('01 · Loading (0px height shift skeleton)', card('foggle-conformance-card', 'sheet_loading', 'loading')),
+    labeled('02 · Empty (onboarding next step)', card('foggle-conformance-card', 'sheet_empty', 'empty')),
+    labeled('03 · Error (plain-English recovery)', card('foggle-highlights-card', 'sheet_error', 'error')),
+    labeled('04 · Entitlement-Limited (informational only)', card('foggle-entitlement-card', 'sheet_entitlement', 'entitlement-limited')),
+  )
+  sheet.append(header, grid)
+  stage.append(heading, sheet)
+}
+
+function labeled(label: string, element: HTMLElement): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'state-cell'
+  const caption = document.createElement('span')
+  caption.className = 'state-label'
+  caption.textContent = label
+  wrap.append(caption, element)
+  return wrap
+}
+
+function renderSecuritySheet(stage: HTMLElement): void {
+  const heading = takeHeading(stage)
+  stage.append(heading)
+  const fits = ['contain', 'cover', 'fill', 'none', 'scaleDown'] as const
+  fits.forEach((fit) => {
+    const surface = document.createElement('foggle-a2ui-surface') as HTMLElement & { messages: readonly unknown[] }
+    surface.messages = [
+      {
+        version: '1.0',
+        createSurface: {
+          surfaceId: `image_${fit}`,
+          catalogId: 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
+          components: [
+            {
+              id: 'root',
+              component: 'Image',
+              url: 'https://foggle.dev/favicon.ico',
+              description: `Fit ${fit}`,
+              fit,
+            },
+          ],
+        },
+      },
+    ]
+    stage.append(surface)
+  })
+  stage.append(
+    card('foggle-conformance-card', 'sec_conformance', 'populated', { health: 'healthy' }),
+    card('foggle-highlights-card', 'sec_highlights', 'populated'),
+    card('foggle-path-card', 'sec_path', 'populated'),
+    card('foggle-entitlement-card', 'sec_entitlement', 'entitlement-limited'),
+  )
+}
+
+function renderOpenUrlSheet(stage: HTMLElement): void {
+  const heading = takeHeading(stage)
+  const surface = document.createElement('foggle-a2ui-surface') as HTMLElement & { messages: readonly unknown[] }
+  surface.messages = [
+    {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'openurl_surface',
+        catalogId: 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
+        components: [
+          { id: 'root', component: 'Button', child: 'label', action: { functionCall: { '@call': 'openUrl', args: { url: 'https://example.com/docs' } } } },
+          { id: 'label', component: 'Text', text: 'Open docs' },
+        ],
+      },
+    },
+  ]
+  stage.append(heading, surface)
+}
+
+function takeHeading(stage: HTMLElement): HTMLElement {
+  const heading = stage.querySelector('h1')
+  stage.replaceChildren()
+  if (heading instanceof HTMLElement) return heading
+  const fallback = document.createElement('h1')
+  fallback.className = 'sr-only'
+  fallback.textContent = 'Foggle cards'
+  return fallback
+}
+
+function card(
+  tag: string,
+  surfaceId: string,
+  state: string,
+  options: { readonly health?: string; readonly mobileCtaFirst?: boolean } = {},
+): HTMLElement {
+  const element = document.createElement(tag) as FoggleCardBase
+  element.setAttribute('surface-id', surfaceId)
+  element.setAttribute('state', state)
+  element.setAttribute('upgrade-url', 'https://foggle.dev/pricing')
+  element.setAttribute('data-theme', theme)
+  if (options.health !== undefined) element.setAttribute('health', options.health)
+  if (options.mobileCtaFirst === true) element.setAttribute('mobile-cta-first', '')
+  return element
+}

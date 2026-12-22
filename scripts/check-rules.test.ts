@@ -92,6 +92,8 @@ describe('check-rules AST gate', () => {
     expect(rulesOf('export class Box { value = 1 }')).toEqual(['no-classes'])
     expect(rulesOf('const Box = class extends Array {}')).toEqual(['no-classes'])
     expect(rulesOf('export class CustomError extends Error {}')).toEqual([])
+    expect(rulesOf('export class CardText extends LitElement {}')).toEqual([])
+    expect(rulesOf('export class OverviewCard extends FoggleCardBase {}')).toEqual([])
     expect(rulesOf('export function makeBox() { return { value: 1 } }')).toEqual([])
   })
 
