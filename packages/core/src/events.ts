@@ -64,6 +64,8 @@ export interface EmitterOptions {
    * so a consent management platform can flip it at any time.
    */
   consent?: boolean | (() => boolean)
+  /** Optional consent-gated anonymousId resolver attached to emitted events. */
+  anonymousId?: string | (() => string | undefined)
 }
 
 export interface Emitter {
@@ -85,10 +87,17 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     return typeof consent === 'function' ? consent() : consent !== false
   }
 
+  const resolveAnon = (): string | undefined => {
+    const anon = opts.anonymousId
+    if (typeof anon === 'function') return anon()
+    return anon
+  }
+
   const emit = (input: EmitInput): boolean => {
     if (!hasConsent()) return false
     if (sample <= 0) return false
     if (sample < 1 && random() >= sample) return false
+    const anon = input.anon ?? resolveAnon()
     const event = redactEvent(
       {
         ...input,
@@ -97,6 +106,7 @@ export function createEmitter(opts: EmitterOptions): Emitter {
         ts: input.ts ?? now(),
         sampleRate: sample,
         ...(opts.buildId ? { buildId: opts.buildId } : {}),
+        ...(anon ? { anon } : {}),
       },
       opts.redact,
     )

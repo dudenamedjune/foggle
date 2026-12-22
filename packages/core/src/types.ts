@@ -211,6 +211,8 @@ export interface FoggleEvent {
   v: 1
   kind: FoggleEventKind
   session?: string
+  /** Consent-gated pseudonymous id persisted across sessions. Omitted without consent. */
+  anon?: string
   user?: string
   bucket?: 'treatment' | 'holdout'
   profile?: string

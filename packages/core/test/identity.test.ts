@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest'
+import { createEmitter } from '../src/events.js'
+import { clearAnonymousId, getOrCreateSessionId, resolveAnonymousId } from '../src/identity.js'
+import { memorySink } from '../src/sinks.js'
+import { STORAGE_KEYS, memoryStorage, sessionStorageSafe } from '../src/storage.js'
+
+describe('sessionStorage-backed session id', () => {
+  it('persists the same session id across repeated calls against shared storage', () => {
+    const storage = memoryStorage()
+    const first = getOrCreateSessionId(storage, STORAGE_KEYS.session, () => 'uuid-1')
+    const second = getOrCreateSessionId(storage, STORAGE_KEYS.session, () => 'uuid-2')
+
+    expect(first).toBe('s_uuid-1')
+    expect(second).toBe('s_uuid-1')
+    expect(storage.get(STORAGE_KEYS.session)).toBe('s_uuid-1')
+  })
+
+  it('falls back to in-memory storage safely in SSR / node environments', () => {
+    const storage = sessionStorageSafe()
+    const first = getOrCreateSessionId(storage, STORAGE_KEYS.session, () => 'ssr-1')
+    const second = getOrCreateSessionId(storage, STORAGE_KEYS.session, () => 'ssr-2')
+
+    expect(first).toBe('s_ssr-1')
+    expect(second).toBe('s_ssr-1')
+  })
+})
+
+describe('consent-gated anonymousId', () => {
+  it('is omitted and not persisted when consent is false', () => {
+    const storage = memoryStorage()
+    const anon = resolveAnonymousId({ consent: false, storage, randomUuid: () => 'anon-1' })
+
+    expect(anon).toBeUndefined()
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+  })
+
+  it('is generated and persisted when consent is granted, then cleared on revoke', () => {
+    const storage = memoryStorage()
+    const first = resolveAnonymousId({ consent: true, storage, randomUuid: () => 'anon-1' })
+    const second = resolveAnonymousId({ consent: true, storage, randomUuid: () => 'anon-2' })
+
+    expect(first).toBe('a_anon-1')
+    expect(second).toBe('a_anon-1')
+    expect(storage.get(STORAGE_KEYS.anon)).toBe('a_anon-1')
+
+    const revoked = resolveAnonymousId({ consent: false, storage, randomUuid: () => 'anon-3' })
+    expect(revoked).toBeUndefined()
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+
+    const regranted = resolveAnonymousId({ consent: true, storage, randomUuid: () => 'anon-4' })
+    expect(regranted).toBe('a_anon-4')
+
+    clearAnonymousId(storage)
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+  })
+
+  it('attaches anon on emitted events only when consent is granted and honors redaction', async () => {
+    const storage = memoryStorage()
+    const grantedSink = memorySink()
+    const grantedEmitter = createEmitter({
+      sinks: [grantedSink],
+      consent: true,
+      anonymousId: () => resolveAnonymousId({ consent: true, storage, randomUuid: () => 'anon-live' }),
+    })
+
+    grantedEmitter.emit({ kind: 'impression', widget: 'a' })
+    await grantedEmitter.flush()
+    expect(grantedSink.events).toHaveLength(1)
+    expect(grantedSink.events[0].anon).toBe('a_anon-live')
+
+    expect(resolveAnonymousId({ consent: false, storage })).toBeUndefined()
+    expect(storage.get(STORAGE_KEYS.anon)).toBeUndefined()
+
+    const deniedSink = memorySink()
+    const deniedEmitter = createEmitter({
+      sinks: [deniedSink],
+      consent: true,
+      anonymousId: () => resolveAnonymousId({ consent: false, storage, randomUuid: () => 'anon-denied' }),
+    })
+    deniedEmitter.emit({ kind: 'impression', widget: 'a' })
+    await deniedEmitter.flush()
+    expect(deniedSink.events[0].anon).toBeUndefined()
+
+    const redactedSink = memorySink()
+    const redactedEmitter = createEmitter({
+      sinks: [redactedSink],
+      redact: ['anon'],
+      anonymousId: () => 'a_redacted',
+    })
+    redactedEmitter.emit({ kind: 'impression', widget: 'a' })
+    await redactedEmitter.flush()
+    expect(redactedSink.events[0].anon).toBeUndefined()
+    expect(redactedSink.events[0].redacted).toContain('anon')
+  })
+})
