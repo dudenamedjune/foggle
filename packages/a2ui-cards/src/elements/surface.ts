@@ -8,6 +8,17 @@ import { readOwn } from '../security/prototype.js'
 import { foggleCardTokens } from '../styles/tokens.js'
 import type { A2uiComponent, RendererActionEvent } from '../types.js'
 import { sanitizeNavigationUrl } from '../security/urls.js'
+import {
+  rejectTemplateExpansion,
+  startRenderWalk,
+  takeRenderedNode,
+  type RenderWalk,
+} from './renderBudget.js'
+
+type RenderedNode = {
+  readonly node: Node | null
+  readonly walk: RenderWalk
+}
 
 export class FoggleA2uiSurface extends LitElement {
   static override styles = [foggleCardTokens]
@@ -50,35 +61,55 @@ export class FoggleA2uiSurface extends LitElement {
       wrap.append(statusNode('status', 'Waiting for card content'))
       return wrap
     }
-    const child = this.renderComponent(surface, 'root', 0)
-    if (child instanceof Node) wrap.append(child)
+    const rendered = this.renderComponent(surface, 'root', 0, startRenderWalk())
+    if (rendered.walk.failed) {
+      wrap.append(statusNode('alert', 'Card exceeds the render budget.'))
+      return wrap
+    }
+    if (rendered.node instanceof Node) wrap.append(rendered.node)
     return wrap
   }
 
-  private renderComponent(surface: SurfaceState, id: string, depth: number): Node | null {
-    if (depth > 16) return statusNode('alert', 'Card is too deep to render.')
+  private renderComponent(surface: SurfaceState, id: string, depth: number, walk: RenderWalk): RenderedNode {
+    const nextWalk = takeRenderedNode(walk)
+    if (nextWalk.failed) return { node: statusNode('alert', 'Card exceeds the render budget.'), walk: nextWalk }
+    if (depth > 16) return { node: statusNode('alert', 'Card is too deep to render.'), walk: { remaining: nextWalk.remaining, failed: true } }
     const component = surface.components[id]
-    if (component === undefined) return null
+    if (component === undefined) return { node: null, walk: nextWalk }
     if (!isBasicComponentType(component.component)) {
-      return statusNode('alert', 'Unknown component type.')
+      return { node: statusNode('alert', 'Unknown component type.'), walk: { remaining: nextWalk.remaining, failed: true } }
     }
-    return this.renderKnown(surface, component, component.component, depth)
+    return this.renderKnown(surface, component, component.component, depth, nextWalk)
   }
 
-  private renderKnown(surface: SurfaceState, component: A2uiComponent, type: BasicComponentType, depth: number) {
+  private renderKnown(
+    surface: SurfaceState,
+    component: A2uiComponent,
+    type: BasicComponentType,
+    depth: number,
+    walk: RenderWalk,
+  ): RenderedNode {
     const tag = COMPONENT_TAGS[type]
     const element = document.createElement(tag)
     Object.assign(element, propertyBag(surface, component, type))
-    childIds(surface, component, type).forEach((childId) => {
-      const child = this.renderComponent(surface, childId, depth + 1)
-      if (child instanceof Node) element.append(child)
-    })
-    if (type !== 'Button') return element
+    const expanded = expandChildIds(surface, component, type, walk)
+    if (expanded.walk.failed) {
+      return { node: statusNode('alert', 'Card exceeds the render budget.'), walk: expanded.walk }
+    }
+    const children = appendChildren(
+      (childId, childDepth, childWalk) => this.renderComponent(surface, childId, childDepth, childWalk),
+      element,
+      expanded.ids,
+      depth,
+      expanded.walk,
+    )
+    if (children.walk.failed) return children
+    if (type !== 'Button') return { node: element, walk: children.walk }
     element.addEventListener('a2ui-activate', (event) => {
       const activated = event instanceof CustomEvent && event.detail?.userActivated === true
       this.handleButton(surface, component, activated)
     })
-    return element
+    return { node: element, walk: children.walk }
   }
 
   private handleButton(surface: SurfaceState, component: A2uiComponent, userActivated: boolean): void {
@@ -121,6 +152,23 @@ export class FoggleA2uiSurface extends LitElement {
   }
 }
 
+function appendChildren(
+  renderChild: (id: string, depth: number, walk: RenderWalk) => RenderedNode,
+  element: HTMLElement,
+  childIds: readonly string[],
+  depth: number,
+  walk: RenderWalk,
+  index = 0,
+): RenderedNode {
+  if (index >= childIds.length) return { node: element, walk }
+  const childId = childIds[index]
+  if (childId === undefined) return { node: element, walk }
+  const rendered = renderChild(childId, depth + 1, walk)
+  if (rendered.walk.failed) return rendered
+  if (rendered.node instanceof Node) element.append(rendered.node)
+  return appendChildren(renderChild, element, childIds, depth, rendered.walk, index + 1)
+}
+
 function propertyBag(
   surface: SurfaceState,
   component: A2uiComponent,
@@ -131,7 +179,11 @@ function propertyBag(
   const label = accessibleName(typeof a11y.label === 'string' ? a11y.label : undefined, type)
   const extras: Readonly<Record<BasicComponentType, Record<string, unknown>>> = {
     Text: { text: resolveString(component.text, model), variant: typeof component.variant === 'string' ? component.variant : 'body' },
-    Image: { url: resolveString(component.url, model), description: resolveString(component.description, model) },
+    Image: {
+      url: resolveString(component.url, model),
+      description: resolveString(component.description, model),
+      fit: typeof component.fit === 'string' ? component.fit : 'fill',
+    },
     Icon: { name: resolveString(component.name, model) },
     Video: { url: resolveString(component.url, model), posterUrl: resolveString(component.posterUrl, model) },
     AudioPlayer: { url: resolveString(component.url, model), description: resolveString(component.description, model) },
@@ -174,13 +226,20 @@ function tabTitles(component: A2uiComponent, model: unknown): readonly string[] 
   })
 }
 
-function childIds(surface: SurfaceState, component: A2uiComponent, type: BasicComponentType): readonly string[] {
-  if (type === 'Card' || type === 'Button') return typeof component.child === 'string' ? [component.child] : []
-  if (type === 'Modal') {
-    return [component.trigger, component.content].filter((id): id is string => typeof id === 'string')
+function expandChildIds(
+  surface: SurfaceState,
+  component: A2uiComponent,
+  type: BasicComponentType,
+  walk: RenderWalk,
+): { readonly ids: readonly string[]; readonly walk: RenderWalk } {
+  if (type === 'Card' || type === 'Button') {
+    return { ids: typeof component.child === 'string' ? [component.child] : [], walk }
   }
-  if (type === 'Tabs') return tabChildIds(component)
-  return listChildIds(surface, component.children)
+  if (type === 'Modal') {
+    return { ids: [component.trigger, component.content].filter((id): id is string => typeof id === 'string'), walk }
+  }
+  if (type === 'Tabs') return { ids: tabChildIds(component), walk }
+  return expandListChildren(surface, component.children, walk)
 }
 
 function tabChildIds(component: A2uiComponent): readonly string[] {
@@ -190,15 +249,23 @@ function tabChildIds(component: A2uiComponent): readonly string[] {
     .filter((id): id is string => typeof id === 'string')
 }
 
-function listChildIds(surface: SurfaceState, children: unknown): readonly string[] {
-  if (Array.isArray(children)) return children.filter((id): id is string => typeof id === 'string')
-  if (children === null || typeof children !== 'object') return []
+function expandListChildren(
+  surface: SurfaceState,
+  children: unknown,
+  walk: RenderWalk,
+): { readonly ids: readonly string[]; readonly walk: RenderWalk } {
+  if (Array.isArray(children)) {
+    return { ids: children.filter((id): id is string => typeof id === 'string'), walk }
+  }
+  if (children === null || typeof children !== 'object') return { ids: [], walk }
   const path = readOwn(children, 'path')
   const componentId = readOwn(children, 'componentId')
-  if (typeof path !== 'string' || typeof componentId !== 'string') return []
+  if (typeof path !== 'string' || typeof componentId !== 'string') return { ids: [], walk }
   const list = resolveDynamic({ '@path': path }, surface.dataModel)
-  if (!Array.isArray(list)) return [componentId]
-  return list.map(() => componentId)
+  if (!Array.isArray(list)) return { ids: [componentId], walk }
+  const nextWalk = rejectTemplateExpansion(list.length, walk)
+  if (nextWalk.failed) return { ids: [], walk: nextWalk }
+  return { ids: list.map(() => componentId), walk: nextWalk }
 }
 
 function statusNode(role: 'alert' | 'status', message: string): HTMLParagraphElement {
