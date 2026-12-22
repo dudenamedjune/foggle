@@ -22,6 +22,7 @@ import {
   resolveCadence,
   sessionStorageSafe,
   resolveProfile,
+  sinkConsentState,
 } from '@foggle/core'
 import type {
   FoggleConfig,
@@ -309,6 +310,19 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     clearAnonymousId(store)
   }, [resolveExplicitConsent, store])
 
+  const readSinkConsent = useCallback((): boolean | undefined => {
+    return sinkConsentState(resolveEventConsent(), resolveExplicitConsent())
+  }, [resolveEventConsent, resolveExplicitConsent])
+
+  const notifySinks = useCallback((): void => {
+    const consent = readSinkConsent()
+    const activeSinks = sinks ?? []
+    activeSinks.forEach((sink) => {
+      sink.bindConsent?.(readSinkConsent)
+      sink.onConsentChange?.(consent)
+    })
+  }, [readSinkConsent, sinks])
+
   const emitter = useMemo(
     () =>
       createEmitter({
@@ -340,10 +354,12 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
 
   // Revoking consent (boolean or function form) clears any persisted anonymousId.
   // Omitted consent keeps anonymousId off. Event collection still defaults on.
+  // Sinks that queue events drop the batch or strip anon immediately.
   useEffect(() => {
+    notifySinks()
     clearAnonymousIdUnlessGranted()
     if (!resolveEventConsent()) void emitter.flush()
-  }, [consent, emitter, clearAnonymousIdUnlessGranted, resolveEventConsent])
+  }, [consent, emitter, notifySinks, clearAnonymousIdUnlessGranted, resolveEventConsent])
 
   useEffect(() => {
     const stop = emitter.start({ flushIntervalMs: flushIntervalMs ?? 5000 })

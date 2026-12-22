@@ -34,6 +34,16 @@ export interface CloudSinkOptions {
   readonly beaconImpl?: (url: string, data?: BodyInit | null) => boolean
   readonly sleepImpl?: (ms: number) => Promise<void>
   readonly enabled?: () => boolean
+  /**
+   * Event-collection consent. When false, queued events are dropped and
+   * nothing is posted. A function is read live before every flush or beacon.
+   */
+  readonly consent?: boolean | (() => boolean)
+  /**
+   * Explicit consent for `anon`. When omitted, falls back to `consent` and
+   * treats omitted consent as not granted for anonymous ids.
+   */
+  readonly anonymousConsent?: boolean | (() => boolean)
   readonly onDrop?: (droppedCount: number) => void
   readonly onError?: (error: unknown, batch: readonly FoggleEvent[]) => void
   readonly onFlush?: (sentCount: number) => void
@@ -48,6 +58,8 @@ export interface CloudSink extends FoggleSink {
   flush(options?: CloudSinkFlushOptions): Promise<void>
   dispose(): void
   pending(): number
+  onConsentChange(consent: boolean | undefined): void
+  bindConsent(readConsent: () => boolean | undefined): void
 }
 
 const DEFAULT_MAX_BATCH_SIZE = 20
@@ -150,6 +162,37 @@ function isRetryableStatus(status: number): boolean {
   return status >= 500 || status === 429
 }
 
+function withoutAnon(event: FoggleEvent): FoggleEvent {
+  if (event.anon === undefined) return event
+  const { anon: _dropped, ...rest } = event
+  return rest
+}
+
+function readEventConsent(gate: boolean | (() => boolean) | undefined): boolean {
+  if (typeof gate === 'function') return gate()
+  return gate !== false
+}
+
+function readAnonymousConsent(gate: boolean | (() => boolean) | undefined): boolean {
+  if (typeof gate === 'function') return gate() === true
+  return gate === true
+}
+
+function consentFromGates(eventConsent: boolean, anonymousConsent: boolean): boolean | undefined {
+  if (!eventConsent) return false
+  if (!anonymousConsent) return undefined
+  return true
+}
+
+function sanitizeEvents(
+  events: readonly FoggleEvent[],
+  consent: boolean | undefined,
+): readonly FoggleEvent[] {
+  if (consent === false) return []
+  if (consent === true) return events
+  return events.map(withoutAnon)
+}
+
 interface DeliveryDeps {
   readonly url: string
   readonly writeKey: string
@@ -247,6 +290,8 @@ function createSinkRuntime() {
     queue: [] as readonly FoggleEvent[],
     disposed: false,
     activeFlush: undefined as Promise<void> | undefined,
+    lastConsent: true as boolean | undefined,
+    boundConsent: undefined as (() => boolean | undefined) | undefined,
   }
   return {
     readQueue: () => cell.queue,
@@ -261,6 +306,14 @@ function createSinkRuntime() {
     readActiveFlush: () => cell.activeFlush,
     replaceActiveFlush: (next: Promise<void> | undefined) => {
       cell.activeFlush = next
+    },
+    readLastConsent: () => cell.lastConsent,
+    replaceLastConsent: (next: boolean | undefined) => {
+      cell.lastConsent = next
+    },
+    readBoundConsent: () => cell.boundConsent,
+    replaceBoundConsent: (next: (() => boolean | undefined) | undefined) => {
+      cell.boundConsent = next
     },
   }
 }
@@ -302,24 +355,65 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
     isDisposed: runtime.isDisposed,
   }
 
+  const optionConsent = (): boolean | undefined => {
+    if (options.consent === undefined && options.anonymousConsent === undefined) {
+      return runtime.readLastConsent()
+    }
+    return consentFromGates(
+      readEventConsent(options.consent),
+      readAnonymousConsent(options.anonymousConsent ?? options.consent),
+    )
+  }
+
+  const liveConsent = (): boolean | undefined => {
+    const bound = runtime.readBoundConsent()
+    if (bound) return bound()
+    return optionConsent()
+  }
+
+  const applyConsent = (consent: boolean | undefined): void => {
+    if (runtime.isDisposed()) return
+    runtime.replaceLastConsent(consent)
+    runtime.replaceQueue(sanitizeEvents(runtime.readQueue(), consent))
+  }
+
+  const syncConsent = (): boolean | undefined => {
+    const consent = liveConsent()
+    applyConsent(consent)
+    return consent
+  }
+
+  const onConsentChange = (consent: boolean | undefined): void => {
+    applyConsent(consent)
+  }
+
+  const bindConsent = (readConsent: () => boolean | undefined): void => {
+    runtime.replaceBoundConsent(readConsent)
+    syncConsent()
+  }
+
   const deliverChunk = async (
     chunk: readonly FoggleEvent[],
     useBeacon: boolean,
   ): Promise<void> => {
     if (runtime.isDisposed()) return
-    if (useBeacon && tryBeaconChunk(chunk, url, options.writeKey, contentType, beaconFn)) {
-      options.onFlush?.(chunk.length)
+    const consent = syncConsent()
+    const outbound = sanitizeEvents(chunk, consent)
+    if (outbound.length === 0) return
+    if (useBeacon && tryBeaconChunk(outbound, url, options.writeKey, contentType, beaconFn)) {
+      options.onFlush?.(outbound.length)
       return
     }
     try {
-      await sendWithRetry(chunk, deliveryDeps, 0)
-      options.onFlush?.(chunk.length)
+      await sendWithRetry(outbound, deliveryDeps, 0)
+      options.onFlush?.(outbound.length)
     } catch (error) {
-      options.onError?.(error, chunk)
+      options.onError?.(error, outbound)
     }
   }
 
   const drainQueue = async (useBeacon: boolean): Promise<void> => {
+    syncConsent()
     if (runtime.readQueue().length === 0) return
     const snapshot = runtime.readQueue()
     runtime.replaceQueue([])
@@ -335,6 +429,7 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
 
   const flush = (flushOptions: CloudSinkFlushOptions = {}): Promise<void> => {
     if (runtime.isDisposed()) return Promise.resolve()
+    syncConsent()
     if (runtime.readQueue().length === 0) return runtime.readActiveFlush() ?? Promise.resolve()
     const useBeacon = flushOptions.useBeacon === true
     if (useBeacon) return drainQueue(true)
@@ -349,7 +444,10 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
 
   const send = async (batch: FoggleEvent[]): Promise<void> => {
     if (runtime.isDisposed() || batch.length === 0) return
-    const combined = [...runtime.readQueue(), ...batch]
+    const consent = syncConsent()
+    if (consent === false) return
+    const inbound = sanitizeEvents(batch, consent)
+    const combined = [...runtime.readQueue(), ...inbound]
     const trimmed = trimQueue(combined, maxQueueSize, overflowPolicy)
     runtime.replaceQueue(trimmed.kept)
     if (trimmed.dropped > 0) options.onDrop?.(trimmed.dropped)
@@ -399,6 +497,8 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
     flush,
     dispose,
     pending: () => runtime.readQueue().length,
+    onConsentChange,
+    bindConsent,
     ...(options.enabled ? { enabled: options.enabled } : {}),
   }
 }

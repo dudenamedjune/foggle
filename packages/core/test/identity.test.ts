@@ -175,4 +175,15 @@ describe('consent-gated anonymousId', () => {
     await emitter.flush()
     expect(sink.events[0].anon).toBeUndefined()
   })
+
+  it('ignores whitespace-only caller anon even when consent is true', async () => {
+    const sink = memorySink()
+    const emitter = createEmitter({
+      sinks: [sink],
+      consent: true,
+    })
+    emitter.emit({ kind: 'impression', widget: 'a', anon: '   ' })
+    await emitter.flush()
+    expect(sink.events[0].anon).toBeUndefined()
+  })
 })

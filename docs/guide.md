@@ -172,11 +172,15 @@ Capture never includes text content, input values, or query strings. Engagement 
 - **`anon`** is opt-in. The SDK mints and attaches an anonymous id only when
   consent is explicit (`true`, or a function that returns `true`). Omitting
   consent, passing `false`, or a caller-supplied `anon` on an event cannot
-  bypass that gate. Revoking consent clears the stored id.
+  bypass that gate. Revoking consent clears the stored id. Whitespace-only
+  caller `anon` values are ignored.
 - **`cloudSink({ endpoint, writeKey })`** posts batches to an `https:` ingest
   URL. Plain `http://` is rejected, except opted-in `http://localhost` /
   `http://127.0.0.1` for local development. The public write key travels only
-  in the JSON body, never in the URL or request headers.
+  in the JSON body, never in the URL or request headers. When consent drops to
+  omitted, queued events lose `anon` before the next flush or unload beacon.
+  When consent becomes `false`, the queued batch is dropped and nothing is
+  posted.
 - **`buildId`** is attached to every event so reports can be joined to a
   bundle, and **`sampleRate`** records the inverse probability of sampling.
 - **`statsSync`** loads an authoritative per-user stats snapshot once after

@@ -386,6 +386,62 @@ describe('cloudSink', () => {
     sink.dispose()
   })
 
+  it('strips queued anon when consent withdraws to undefined and drops the queue when consent is false', async () => {
+    const fetchStrip = vi.fn(async () => okResponse())
+    const stripSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      flushIntervalMs: 60_000,
+      fetchImpl: fetchStrip,
+      autoFlushOnUnload: false,
+    })
+
+    await stripSink.send([{ ...makeEvent(1), anon: 'a_queued' }])
+    expect(stripSink.pending()).toBe(1)
+    stripSink.onConsentChange(undefined)
+    expect(stripSink.pending()).toBe(1)
+    await stripSink.flush()
+    expect(fetchStrip).toHaveBeenCalledTimes(1)
+    expect(readCall(fetchStrip.mock.calls[0]).events[0].anon).toBeUndefined()
+    stripSink.dispose()
+
+    const fetchDrop = vi.fn(async () => okResponse())
+    const dropSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      flushIntervalMs: 60_000,
+      fetchImpl: fetchDrop,
+      autoFlushOnUnload: false,
+    })
+
+    await dropSink.send([{ ...makeEvent(2), anon: 'a_queued' }])
+    expect(dropSink.pending()).toBe(1)
+    dropSink.onConsentChange(false)
+    expect(dropSink.pending()).toBe(0)
+    await dropSink.flush()
+    expect(fetchDrop).not.toHaveBeenCalled()
+    dropSink.dispose()
+
+    const fetchLive = vi.fn(async () => okResponse())
+    const liveConsent = { allowed: true }
+    const liveSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      flushIntervalMs: 60_000,
+      fetchImpl: fetchLive,
+      autoFlushOnUnload: false,
+      consent: () => liveConsent.allowed,
+    })
+
+    await liveSink.send([{ ...makeEvent(3), anon: 'a_queued' }])
+    expect(liveSink.pending()).toBe(1)
+    liveConsent.allowed = false
+    await liveSink.flush()
+    expect(liveSink.pending()).toBe(0)
+    expect(fetchLive).not.toHaveBeenCalled()
+    liveSink.dispose()
+  })
+
   it('keeps the write key in the JSON body only, never the URL or headers', async () => {
     const fetchImpl = vi.fn(async () => okResponse())
     const sink = cloudSink({

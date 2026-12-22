@@ -37,8 +37,19 @@ function redactField(state: RedactionState, field: string): RedactionState {
 }
 
 function nonEmptyAnon(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value.length === 0) return undefined
+  if (typeof value !== 'string') return undefined
+  if (value.trim().length === 0) return undefined
   return value
+}
+
+/** Maps the two consent gates onto the sink hook: false drops, undefined strips anon. */
+export function sinkConsentState(
+  eventConsent: boolean,
+  anonymousConsent: boolean,
+): boolean | undefined {
+  if (!eventConsent) return false
+  if (!anonymousConsent) return undefined
+  return true
 }
 
 function withoutAnon(event: FoggleEvent): FoggleEvent {
@@ -124,7 +135,18 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     return anon
   }
 
+  const currentSinkConsent = (): boolean | undefined =>
+    sinkConsentState(hasConsent(), hasExplicitConsent())
+
+  const notifySinks = (): void => {
+    const consent = currentSinkConsent()
+    opts.sinks.forEach((sink) => {
+      sink.onConsentChange?.(consent)
+    })
+  }
+
   const emit = (input: EmitInput): boolean => {
+    notifySinks()
     if (!hasConsent()) return false
     if (sample <= 0) return false
     if (sample < 1 && random() >= sample) return false
@@ -150,6 +172,7 @@ export function createEmitter(opts: EmitterOptions): Emitter {
   }
 
   const flush = async (): Promise<void> => {
+    notifySinks()
     if (!hasConsent()) {
       buffer.length = 0
       return

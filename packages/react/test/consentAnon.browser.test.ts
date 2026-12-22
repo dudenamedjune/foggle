@@ -11,9 +11,13 @@ type ConsentKind = 'fn-false' | 'fn-true' | 'fn-live' | 'bool-false' | 'omitted'
 
 interface HarnessApi {
   mount(consent: unknown): void
+  mountCloud(consent: unknown): void
   rerender(consent: unknown): void
   record(): void
   flush(): void
+  flushCloud(): Promise<void>
+  hidePage(): void
+  pending(): number
   anon(): unknown
   events(): ReadonlyArray<{ anon?: string }>
 }
@@ -44,6 +48,25 @@ async function mount(kind: ConsentKind): Promise<void> {
     }
     window.foggleHarness.mount(table[k])
   }, kind)
+}
+
+async function mountCloud(kind: ConsentKind): Promise<void> {
+  const page = await currentPage()
+  await page.evaluate((k) => {
+    const table: Record<string, boolean | 'live' | (() => boolean) | undefined> = {
+      'fn-false': () => false,
+      'fn-true': () => true,
+      'fn-live': 'live',
+      'bool-false': false,
+      omitted: undefined,
+    }
+    window.foggleHarness.mountCloud(table[k])
+  }, kind)
+}
+
+async function waitForCloudQueue(): Promise<void> {
+  const page = await currentPage()
+  await page.waitForFunction(() => window.foggleHarness.pending() > 0)
 }
 
 async function anon(): Promise<unknown> {
@@ -155,5 +178,67 @@ describe('FoggleProvider clears foggle:anon:v1 when consent is not granted', () 
     const shipped = await page.evaluate(() => window.foggleHarness.events())
     expect(shipped.length).toBeGreaterThan(0)
     expect(shipped.every((event) => event.anon === undefined)).toBe(true)
+  })
+})
+
+describe('FoggleProvider + cloudSink drops or strips queued anon after consent changes', () => {
+  it('strips anon from the cloudSink queue after consent true -> omitted, including unload', async () => {
+    await mountCloud('fn-true')
+    await settle()
+    const page = await currentPage()
+    await page.evaluate(() => window.foggleHarness.record())
+    await waitForCloudQueue()
+    expect(typeof (await anon())).toBe('string')
+
+    await page.evaluate(() => window.foggleHarness.rerender(undefined))
+    await settle()
+    expect(await anon()).toBeUndefined()
+
+    await page.evaluate(() => window.foggleHarness.flushCloud())
+    await page.evaluate(() => window.foggleHarness.hidePage())
+    await settle()
+    const shipped = await page.evaluate(() => window.foggleHarness.events())
+    expect(shipped.length).toBeGreaterThan(0)
+    expect(shipped.every((event) => event.anon === undefined)).toBe(true)
+  })
+
+  it('drops the cloudSink queue after consent true -> false, including unload', async () => {
+    await mountCloud('fn-true')
+    await settle()
+    const page = await currentPage()
+    await page.evaluate(() => window.foggleHarness.record())
+    await waitForCloudQueue()
+    expect(typeof (await anon())).toBe('string')
+
+    await page.evaluate(() => window.foggleHarness.rerender(false))
+    await settle()
+    expect(await anon()).toBeUndefined()
+    expect(await page.evaluate(() => window.foggleHarness.pending())).toBe(0)
+
+    await page.evaluate(() => window.foggleHarness.flushCloud())
+    await page.evaluate(() => window.foggleHarness.hidePage())
+    await settle()
+    const shipped = await page.evaluate(() => window.foggleHarness.events())
+    expect(shipped).toHaveLength(0)
+  })
+
+  it('drops the cloudSink queue after consent true -> () => false, including unload', async () => {
+    await mountCloud('fn-true')
+    await settle()
+    const page = await currentPage()
+    await page.evaluate(() => window.foggleHarness.record())
+    await waitForCloudQueue()
+    expect(typeof (await anon())).toBe('string')
+
+    await page.evaluate(() => window.foggleHarness.rerender(() => false))
+    await settle()
+    expect(await anon()).toBeUndefined()
+    expect(await page.evaluate(() => window.foggleHarness.pending())).toBe(0)
+
+    await page.evaluate(() => window.foggleHarness.flushCloud())
+    await page.evaluate(() => window.foggleHarness.hidePage())
+    await settle()
+    const shipped = await page.evaluate(() => window.foggleHarness.events())
+    expect(shipped).toHaveLength(0)
   })
 })
