@@ -72,6 +72,41 @@ describe('F11 security regressions', () => {
     expect(validateA2uiMessages(surfaceWith({ component: 'Text', text: 'ok', extra: deep })).ok).toBe(false)
   })
 
+  it('rejects oversized object payloads at the same byte-size cap as strings', () => {
+    const oversized = {
+      version: '1.0',
+      deleteSurface: { surfaceId: 'sec_surface' },
+      blob: 'a'.repeat(81_000),
+    }
+    expect(JSON.stringify(oversized).length).toBeGreaterThan(81_000)
+    const blocked = validateA2uiMessages(oversized)
+    expect(blocked.ok).toBe(false)
+    if (!blocked.ok) expect(blocked.code).toBe('payload_too_large')
+  })
+
+  it('rejects prototype pollution keys on object inputs', () => {
+    const proto = JSON.parse(
+      '{"version":"1.0","deleteSurface":{"surfaceId":"sec_surface"},"__proto__":{"polluted":true}}',
+    ) as unknown
+    const ctor = {
+      version: '1.0',
+      deleteSurface: { surfaceId: 'sec_surface' },
+      constructor: { prototype: { polluted: true } },
+    }
+    const nested = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'sec_surface',
+        catalogId: BASIC_CATALOG_ID,
+        components: [{ id: 'root', component: 'Text', text: 'ok' }],
+        dataModel: JSON.parse('{"safe":true,"prototype":{"polluted":true}}') as Record<string, unknown>,
+      },
+    }
+    expect(validateA2uiMessages(proto).ok).toBe(false)
+    expect(validateA2uiMessages(ctor).ok).toBe(false)
+    expect(validateA2uiMessages(nested).ok).toBe(false)
+  })
+
   it('enforces openUrl user activation and rendererOnly', () => {
     expect(executeOpenUrl('https://example.com', false).ok).toBe(false)
     expect(executeOpenUrl('https://example.com', true).ok).toBe(true)

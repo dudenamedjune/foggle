@@ -64,10 +64,11 @@ Shadow DOM encapsulates style. It is not an XSS boundary. Every A2UI payload fie
 - Markdown uses a strict allowlist tokenizer. Raw HTML is stripped and never executed.
 - `url`, `src`, and `href` accept `https:` only. `openUrl` also accepts `mailto:`. `javascript:`, `data:`, `vbscript:`, `blob:`, and plain `http:` are blocked.
 - Entitlement `upgradeUrl` is `https:`-only and falls back to `https://foggle.dev/pricing`. There is no in-chat checkout.
-- `openUrl` runs only after user activation and is `rendererOnly`.
-- Style values must match an allowlist. Raw CSS strings are rejected.
-- JSON parsing uses own-property checks. `__proto__`, `constructor`, and `prototype` keys are rejected in objects and `updateDataModel` paths.
-- Payloads are capped by byte size, message count, component count, tree depth, and string length.
+- `openUrl` runs only after a trusted user activation (`event.isTrusted`) and is `rendererOnly`.
+- Style values must match an allowlist. Raw CSS strings are rejected. Image `fit` maps to CSS classes in `adoptedStyleSheets`, never inline `style` attributes.
+- JSON parsing uses own-property checks. `__proto__`, `constructor`, and `prototype` keys are rejected on string and object inputs, including `updateDataModel` paths.
+- Payloads are capped by byte size on both string and object inputs, plus message count, component count, tree depth, and string length.
+- Surfaces fail closed when rendered nodes exceed 512 or a template list expands past 32 items.
 
 ## Package boundary
 

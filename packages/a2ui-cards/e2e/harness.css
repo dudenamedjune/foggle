@@ -60,6 +60,9 @@
   --foggle-focus-ring: #1D4ED8;
 }
 
+html[data-chat-width="520"] { --chat-col-width: 520px; }
+html[data-chat-width="340"] { --chat-col-width: 340px; }
+
 * { box-sizing: border-box; }
 html, body {
   margin: 0;

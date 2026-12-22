@@ -84,6 +84,66 @@ test('keeps loading skeletons within 0px of populated height at 520px', async ({
   }
 })
 
+test('renders Image fit variants and Flow cards with zero CSP violations', async ({ page }) => {
+  const violations: string[] = []
+  await page.addInitScript(() => {
+    const recorded: string[] = []
+    ;(window as Window & { __cspViolations?: string[] }).__cspViolations = recorded
+    document.addEventListener('securitypolicyviolation', (event) => {
+      recorded.push(`${event.violatedDirective} ${event.blockedURI}`)
+    })
+  })
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /Content Security Policy|CSP/i.test(message.text())) {
+      violations.push(message.text())
+    }
+  })
+  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.goto('/?view=security')
+  await expect(page.locator('a2ui-image')).toHaveCount(5)
+  await expect(page.locator('foggle-overview-card')).toHaveCount(1)
+  await expect(page.locator('foggle-widget-rank-card')).toHaveCount(1)
+  await expect(page.locator('foggle-si-brief-card')).toHaveCount(1)
+  await expect(page.locator('foggle-entitlement-card')).toHaveCount(1)
+  const inlineStyles = await page.evaluate(() => {
+    const hosts = [...document.querySelectorAll('*')]
+    const fromLight = hosts.filter((node) => node.hasAttribute('style')).length
+    const fromShadow = hosts.reduce((total, node) => {
+      const root = node.shadowRoot
+      if (root === null) return total
+      return total + [...root.querySelectorAll('[style]')].length
+    }, 0)
+    return fromLight + fromShadow
+  })
+  expect(inlineStyles).toBe(0)
+  const recorded = await page.evaluate(() => (window as Window & { __cspViolations?: string[] }).__cspViolations ?? [])
+  expect(recorded).toEqual([])
+  expect(violations).toEqual([])
+})
+
+test('blocks programmatic openUrl clicks and allows a trusted user click', async ({ page }) => {
+  await page.addInitScript(() => {
+    const opened: string[] = []
+    ;(window as Window & { __openedUrls?: string[] }).__openedUrls = opened
+    window.open = ((url?: string | URL) => {
+      opened.push(String(url ?? ''))
+      return null
+    }) as typeof window.open
+  })
+  await page.goto('/?view=openurl')
+  const host = page.locator('a2ui-button')
+  await expect(host).toHaveCount(1)
+  await host.evaluate((node) => {
+    const button = node.shadowRoot?.querySelector('button')
+    button?.click()
+  })
+  expect(await page.evaluate(() => (window as Window & { __openedUrls?: string[] }).__openedUrls ?? [])).toEqual([])
+  await host.click()
+  expect(await page.evaluate(() => (window as Window & { __openedUrls?: string[] }).__openedUrls ?? [])).toEqual([
+    'https://example.com/docs',
+  ])
+})
+
 for (const view of VIEWS) {
   test(`captures ${view.name}`, async ({ page }) => {
     await page.setViewportSize({ width: Math.max(view.width + 80, 420), height: 1600 })
