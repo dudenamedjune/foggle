@@ -7,7 +7,9 @@ import {
   applyImpression,
   applyInteraction,
   applySignal,
+  clearAnonymousId,
   createEmitter,
+  getOrCreateSessionId,
   mergeLegacyRankingStats,
   sanitizeStatsMap,
   ranksEngagement,
@@ -16,7 +18,9 @@ import {
   historySource,
   localStorageSafe,
   memoryStorage,
+  resolveAnonymousId,
   resolveCadence,
+  sessionStorageSafe,
   resolveProfile,
 } from '@foggle/core'
 import type {
@@ -45,15 +49,19 @@ export interface FoggleProviderProps {
   /** Router adapter or manual source. Defaults to the History API. */
   source?: LocationSource
   storage?: FoggleStorage
+  /** Session-scoped storage for tab session id. Defaults to sessionStorageSafe(). */
+  sessionStorage?: FoggleStorage
   sinks?: FoggleSink[]
   /** Event sampling, 0..1. Defaults to 1. */
   sample?: number
   /** Build identifier attached to every event so beacons join the byte report. */
   buildId?: string
   /**
-   * Consent gate for event collection. When false, no event is buffered or
-   * sent. A function is read live, so a consent platform can flip it at any
-   * time. Local stats still resolve the profile on device.
+   * Consent gate for event collection. When omitted, events are collected.
+   * When false, no event is buffered or sent. A function is read live, so a
+   * consent platform can flip it at any time. Local stats still resolve the
+   * profile on device. Anonymous ids are opt-in and attach only when consent
+   * is explicit (`true`, or a function that returns `true`).
    */
   consent?: boolean | (() => boolean)
   /** Cross-device stats store. Loaded once after mount; saves follow stats changes. */
@@ -129,6 +137,7 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     profile,
     source: sourceProp,
     storage,
+    sessionStorage: sessionStorageProp,
     sinks,
     sample,
     buildId,
@@ -153,6 +162,12 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const store = useMemo<FoggleStorage>(
     () => storage ?? (typeof window === 'undefined' ? memoryStorage() : localStorageSafe()),
     [storage],
+  )
+  const sessionStore = useMemo<FoggleStorage>(
+    () =>
+      sessionStorageProp ??
+      (typeof window === 'undefined' ? memoryStorage() : sessionStorageSafe()),
+    [sessionStorageProp],
   )
   const source = useMemo<LocationSource>(
     () =>
@@ -271,11 +286,28 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     if (!profile) store.set(STORAGE_KEYS.profile, resolved)
   }, [profile, resolved, store])
 
-  const session = useMemo(() => `s_${Math.random().toString(36).slice(2, 10)}`, [])
+  const session = useMemo(() => getOrCreateSessionId(sessionStore), [sessionStore])
 
-  // Consent is read live from a ref so the emitter survives prop changes.
-  const consentRef = useRef<boolean | (() => boolean)>(consent ?? true)
-  consentRef.current = consent ?? true
+  // Consent is read live from refs so the emitter survives prop changes.
+  const consentRef = useRef<boolean | (() => boolean) | undefined>(consent)
+  consentRef.current = consent
+
+  const resolveEventConsent = useCallback((): boolean => {
+    const gate = consentRef.current
+    if (typeof gate === 'function') return gate()
+    return gate !== false
+  }, [])
+
+  const resolveExplicitConsent = useCallback((): boolean => {
+    const gate = consentRef.current
+    if (typeof gate === 'function') return gate() === true
+    return gate === true
+  }, [])
+
+  const clearAnonymousIdUnlessGranted = useCallback((): void => {
+    if (resolveExplicitConsent()) return
+    clearAnonymousId(store)
+  }, [resolveExplicitConsent, store])
 
   const emitter = useMemo(
     () =>
@@ -286,17 +318,32 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
         redact: config.privacy?.redact ?? ['url.query'],
         buildId,
         consent: () => {
-          const gate = consentRef.current
-          return typeof gate === 'function' ? gate() : gate
+          const allowed = resolveEventConsent()
+          if (!allowed) clearAnonymousIdUnlessGranted()
+          return allowed
         },
+        anonymousConsent: () => resolveExplicitConsent(),
+        anonymousId: () => resolveAnonymousId({ consent: resolveExplicitConsent(), storage: store }),
       }),
-    [sinks, sample, nowFn, config, buildId],
+    [
+      sinks,
+      sample,
+      nowFn,
+      config,
+      buildId,
+      store,
+      resolveEventConsent,
+      resolveExplicitConsent,
+      clearAnonymousIdUnlessGranted,
+    ],
   )
 
-  // Revoking consent clears anything already buffered without sending it.
+  // Revoking consent (boolean or function form) clears any persisted anonymousId.
+  // Omitted consent keeps anonymousId off. Event collection still defaults on.
   useEffect(() => {
-    if (consent === false) void emitter.flush()
-  }, [consent, emitter])
+    clearAnonymousIdUnlessGranted()
+    if (!resolveEventConsent()) void emitter.flush()
+  }, [consent, emitter, clearAnonymousIdUnlessGranted, resolveEventConsent])
 
   useEffect(() => {
     const stop = emitter.start({ flushIntervalMs: flushIntervalMs ?? 5000 })
