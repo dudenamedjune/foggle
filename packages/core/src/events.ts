@@ -59,13 +59,27 @@ export interface EmitterOptions {
   /** Attached to every event so beacons join the widget audit for this build. */
   buildId?: string
   /**
-   * Consent gate. When false, events are neither buffered nor sent; anything
-   * already buffered is discarded on the next flush. A function is read live,
-   * so a consent management platform can flip it at any time.
+   * Consent gate for event collection. When omitted, events are collected.
+   * When false, events are neither buffered nor sent; anything already
+   * buffered is discarded on the next flush. A function is read live, so a
+   * consent management platform can flip it at any time.
+   *
+   * Anonymous ids are stricter: `anon` is attached only when consent is
+   * explicit (`true`, or a function that returns `true`). Caller-supplied
+   * `input.anon` cannot bypass that gate.
    */
   consent?: boolean | (() => boolean)
-  /** Optional consent-gated anonymousId resolver attached to emitted events. */
+  /**
+   * Optional anonymousId resolver. Used only when consent is explicit.
+   * Caller-supplied `input.anon` is ignored unless that same gate is open.
+   */
   anonymousId?: string | (() => string | undefined)
+  /**
+   * Explicit consent for anonymous ids. When omitted, falls back to `consent`
+   * and treats omitted consent as not granted. Event collection still uses
+   * `consent`, which defaults on.
+   */
+  anonymousConsent?: boolean | (() => boolean)
 }
 
 export interface Emitter {
@@ -87,6 +101,12 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     return typeof consent === 'function' ? consent() : consent !== false
   }
 
+  const hasExplicitConsent = (): boolean => {
+    const consent = opts.anonymousConsent ?? opts.consent
+    if (typeof consent === 'function') return consent() === true
+    return consent === true
+  }
+
   const resolveAnon = (): string | undefined => {
     const anon = opts.anonymousId
     if (typeof anon === 'function') return anon()
@@ -97,10 +117,11 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     if (!hasConsent()) return false
     if (sample <= 0) return false
     if (sample < 1 && random() >= sample) return false
-    const anon = input.anon ?? resolveAnon()
+    const { anon: callerAnon, ...withoutAnon } = input
+    const anon = hasExplicitConsent() ? (callerAnon ?? resolveAnon()) : undefined
     const event = redactEvent(
       {
-        ...input,
+        ...withoutAnon,
         v: 1,
         id: input.id ?? `e_${shortId(now(), random())}`,
         ts: input.ts ?? now(),

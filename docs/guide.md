@@ -165,9 +165,18 @@ Capture never includes text content, input values, or query strings. Engagement 
 >
 ```
 
-- **`consent`** gates event collection live. When false, `emit` buffers
-  nothing; if consent is revoked, buffered events are discarded on the next
-  flush. `consent` may be a boolean or a function read at emit/flush time.
+- **`consent`** gates event collection live. When omitted, events are still
+  collected. When false, `emit` buffers nothing; if consent is revoked,
+  buffered events are discarded on the next flush. `consent` may be a boolean
+  or a function read at emit/flush time.
+- **`anon`** is opt-in. The SDK mints and attaches an anonymous id only when
+  consent is explicit (`true`, or a function that returns `true`). Omitting
+  consent, passing `false`, or a caller-supplied `anon` on an event cannot
+  bypass that gate. Revoking consent clears the stored id.
+- **`cloudSink({ endpoint, writeKey })`** posts batches to an `https:` ingest
+  URL. Plain `http://` is rejected, except opted-in `http://localhost` /
+  `http://127.0.0.1` for local development. The public write key travels only
+  in the JSON body, never in the URL or request headers.
 - **`buildId`** is attached to every event so reports can be joined to a
   bundle, and **`sampleRate`** records the inverse probability of sampling.
 - **`statsSync`** loads an authoritative per-user stats snapshot once after

@@ -84,6 +84,7 @@ describe('consent-gated anonymousId', () => {
     const redactedSink = memorySink()
     const redactedEmitter = createEmitter({
       sinks: [redactedSink],
+      consent: true,
       redact: ['anon'],
       anonymousId: () => 'a_redacted',
     })
@@ -91,5 +92,36 @@ describe('consent-gated anonymousId', () => {
     await redactedEmitter.flush()
     expect(redactedSink.events[0].anon).toBeUndefined()
     expect(redactedSink.events[0].redacted).toContain('anon')
+  })
+
+  it('drops caller-supplied anon when consent is false or omitted', async () => {
+    const omittedSink = memorySink()
+    const omittedEmitter = createEmitter({
+      sinks: [omittedSink],
+      anonymousId: () => 'a_from-resolver',
+    })
+    omittedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })
+    await omittedEmitter.flush()
+    expect(omittedSink.events).toHaveLength(1)
+    expect(omittedSink.events[0].anon).toBeUndefined()
+
+    const deniedSink = memorySink()
+    const deniedEmitter = createEmitter({
+      sinks: [deniedSink],
+      consent: false,
+      anonymousId: () => 'a_from-resolver',
+    })
+    expect(deniedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })).toBe(false)
+    await deniedEmitter.flush()
+    expect(deniedSink.events).toHaveLength(0)
+
+    const grantedSink = memorySink()
+    const grantedEmitter = createEmitter({
+      sinks: [grantedSink],
+      consent: true,
+    })
+    grantedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })
+    await grantedEmitter.flush()
+    expect(grantedSink.events[0].anon).toBe('a_caller')
   })
 })

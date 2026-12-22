@@ -44,8 +44,10 @@ export function getOrCreateSessionId(
 }
 
 /**
- * Resolves the consent-gated anonymousId. Omitted and cleared from storage
- * whenever consent is false; generated and persisted only when consent is true.
+ * Resolves the consent-gated anonymousId. Anonymous ids are opt-in: omitted
+ * and cleared from storage whenever consent is not explicit (`true`);
+ * generated and persisted only when consent is true. Event collection itself
+ * still defaults on when consent is omitted.
  */
 export function resolveAnonymousId(options: AnonymousIdOptions): string | undefined {
   const storage = options.storage ?? localStorageSafe()
