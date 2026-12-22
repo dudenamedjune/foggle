@@ -474,6 +474,21 @@ export const flowCardStyles = css`
     font-weight: 600;
     color: var(--foggle-on-surface, #F3F4F6);
   }
+  .ent-rows-loading li span {
+    color: transparent;
+    background: var(--foggle-surface-highest, #1E222B);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ent-rows-loading li span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+    transform: translateX(-100%);
+    animation: foggle-shimmer 1.4s ease-in-out infinite;
+  }
   .actions-row {
     display: flex;
     align-items: center;
@@ -500,6 +515,7 @@ export const flowCardStyles = css`
   @keyframes foggle-shimmer { 100% { transform: translateX(100%); } }
   @media (prefers-reduced-motion: reduce) {
     .skel::after { animation: none; display: none; }
+    .ent-rows-loading li span::after { animation: none; display: none; }
     .btn-primary, .pill-btn { transition: none; }
   }
 
@@ -560,7 +576,7 @@ export const flowCardStyles = css`
   .skel-h-44 { height: 44px; border-radius: 10px; }
   .skel-h-48 { height: 48px; border-radius: 10px; }
   .skel-h-56 { height: 56px; border-radius: 10px; }
-  .skel-h-59 { height: 59px; }
+  .skel-h-57 { height: 57px; }
   .skel-h-174 { height: 174px; border-radius: 12px; }
   .skel-end { justify-self: end; }
   .skel-center { margin: 0 auto; }

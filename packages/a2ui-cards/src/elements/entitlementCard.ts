@@ -1,6 +1,17 @@
 import { html } from 'lit'
 import { FoggleCardBase } from './cardBase.js'
 
+const ENTITLEMENT_ROWS = [
+  {
+    tag: 'Included',
+    copy: 'Live Golden Path Conformance, daily highlights, and suggested follow-up prompts.',
+  },
+  {
+    tag: 'Pro plan',
+    copy: '90-day historical trends and scheduled GitHub Action pull requests on foggle.dev.',
+  },
+] as const
+
 export class FoggleEntitlementCard extends FoggleCardBase {
   override render() {
     const state = this.cardState()
@@ -15,10 +26,11 @@ export class FoggleEntitlementCard extends FoggleCardBase {
       <section class="card-surface" aria-busy="true" aria-label="Loading plan information">
         <span class="skel skel-w-110 skel-h-18"></span>
         <span class="skel skel-w-240 skel-h-22"></span>
-        <span class="skel skel-w-95p skel-h-59"></span>
-        <ul class="ent-rows">
-          <li><span class="skel skel-w-68 skel-h-19"></span><span class="skel skel-flex skel-h-38"></span></li>
-          <li><span class="skel skel-w-68 skel-h-19"></span><span class="skel skel-flex skel-h-38"></span></li>
+        <span class="skel skel-w-95p skel-h-57"></span>
+        <ul class="ent-rows ent-rows-loading" aria-hidden="true">
+          ${ENTITLEMENT_ROWS.map(
+            (row) => html`<li><span class="ent-tag">${row.tag}</span><span>${row.copy}</span></li>`,
+          )}
         </ul>
         <div class="actions-row">
           <span class="skel skel-h-48 skel-flex"></span>
@@ -57,8 +69,9 @@ export class FoggleEntitlementCard extends FoggleCardBase {
         <h2 class="state-title">90-day history and automated PRs are on Pro</h2>
         <p class="state-copy">Your current workspace includes 24-hour and 7-day Golden Path views plus follow-up prompts for this chat. Plan changes happen on Foggle's website, never inside chat.</p>
         <ul class="ent-rows">
-          <li><span class="ent-tag">Included</span><span>Live Golden Path Conformance, daily highlights, and suggested follow-up prompts.</span></li>
-          <li><span class="ent-tag">Pro plan</span><span>90-day historical trends and scheduled GitHub Action pull requests on foggle.dev.</span></li>
+          ${ENTITLEMENT_ROWS.map(
+            (row) => html`<li><span class="ent-tag">${row.tag}</span><span>${row.copy}</span></li>`,
+          )}
         </ul>
         <div class="actions-row">
           <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.dev">View plans on foggle.dev ↗</a>
