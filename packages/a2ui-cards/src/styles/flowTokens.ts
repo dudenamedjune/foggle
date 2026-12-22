@@ -301,17 +301,19 @@ export const flowCardStyles = css`
     display: block;
     overflow: visible;
   }
-  .spark .area { fill-opacity: 0.12; }
+  .spark .area { fill-opacity: 0.12; stroke: none; }
   .spark .line {
     fill: none;
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .spark.ok .area, .spark.ok .line { fill: var(--foggle-ok); stroke: var(--foggle-ok); }
-  .spark.err .area, .spark.err .line { fill: var(--foggle-err); stroke: var(--foggle-err); }
-  .spark.warn .area, .spark.warn .line { fill: var(--foggle-warn); stroke: var(--foggle-warn); }
-  .spark .line { fill: none; }
+  .spark.ok .area { fill: var(--foggle-ok); }
+  .spark.err .area { fill: var(--foggle-err); }
+  .spark.warn .area { fill: var(--foggle-warn); }
+  .spark.ok .line { stroke: var(--foggle-ok); }
+  .spark.err .line { stroke: var(--foggle-err); }
+  .spark.warn .line { stroke: var(--foggle-warn); }
   .hl-status {
     justify-self: end;
     display: inline-flex;
@@ -581,6 +583,7 @@ export const flowCardStyles = css`
     }
     .spark { grid-column: 1 / -1; width: 100%; height: 28px; }
     .actions-row { flex-direction: column; align-items: stretch; }
-    .actions-row .btn-primary, .actions-row .btn-secondary { width: 100%; }
+    .actions-row .btn-primary { flex: 0 0 auto; min-height: 48px; width: 100%; }
+    .actions-row .btn-secondary { flex: 0 0 auto; width: 100%; }
   }
 `

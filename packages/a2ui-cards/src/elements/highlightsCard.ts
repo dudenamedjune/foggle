@@ -116,7 +116,7 @@ export class FoggleHighlightsCard extends FoggleCardBase {
                   <p class="hl-desc">${row.desc}</p>
                 </div>
                 <svg class="spark ${row.tone}" viewBox="0 0 110 32" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="area" d=${row.area}></path>
+                  <path class="area" d=${row.area} stroke="none"></path>
                   <path class="line" d=${row.line}></path>
                 </svg>
                 <span class="hl-status ${row.tone}"><span class="dot ${row.tone}"></span>${row.status}</span>
