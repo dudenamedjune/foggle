@@ -202,6 +202,7 @@ interface DeliveryDeps {
   readonly fetchImpl: typeof fetch
   readonly sleepImpl: (ms: number) => Promise<void>
   readonly isDisposed: () => boolean
+  readonly readConsent: () => boolean | undefined
 }
 
 class DeliveryError extends Error {
@@ -218,13 +219,24 @@ function describeError(error: unknown): string {
   return typeof error === 'string' ? error : 'unknown delivery error'
 }
 
+function retryBatch(
+  chunk: readonly FoggleEvent[],
+  consent: boolean | undefined,
+): readonly FoggleEvent[] {
+  if (consent === false) return []
+  if (consent === true) return chunk
+  return chunk.map(withoutAnon)
+}
+
 async function sendWithRetry(
   chunk: readonly FoggleEvent[],
   deps: DeliveryDeps,
   attempt: number,
 ): Promise<void> {
   if (deps.isDisposed()) throw new DeliveryError('foggle cloudSink disposed', false, undefined)
-  const body = serializePayload(deps.writeKey, chunk)
+  const outbound = attempt === 0 ? chunk : retryBatch(chunk, deps.readConsent())
+  if (outbound.length === 0) return
+  const body = serializePayload(deps.writeKey, outbound)
   const giveUp = (error: unknown, retryable: boolean): DeliveryError =>
     new DeliveryError(describeError(error), retryable, error)
 
@@ -234,7 +246,7 @@ async function sendWithRetry(
     const delay = Math.min(MAX_RETRY_DELAY_MS, deps.retryBaseDelayMs * 2 ** attempt)
     await deps.sleepImpl(delay)
     if (deps.isDisposed()) throw giveUp(error, false)
-    return sendWithRetry(chunk, deps, attempt + 1)
+    return sendWithRetry(outbound, deps, attempt + 1)
   }
 
   try {
@@ -344,17 +356,6 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
   const bufferedByInterval = (options.flushIntervalMs ?? 0) > 0
   const runtime = createSinkRuntime()
 
-  const deliveryDeps: DeliveryDeps = {
-    url,
-    writeKey: options.writeKey,
-    contentType,
-    maxRetries,
-    retryBaseDelayMs,
-    fetchImpl,
-    sleepImpl,
-    isDisposed: runtime.isDisposed,
-  }
-
   const optionConsent = (): boolean | undefined => {
     if (options.consent === undefined && options.anonymousConsent === undefined) {
       return runtime.readLastConsent()
@@ -369,6 +370,18 @@ export function cloudSink(options: CloudSinkOptions): CloudSink {
     const bound = runtime.readBoundConsent()
     if (bound) return bound()
     return optionConsent()
+  }
+
+  const deliveryDeps: DeliveryDeps = {
+    url,
+    writeKey: options.writeKey,
+    contentType,
+    maxRetries,
+    retryBaseDelayMs,
+    fetchImpl,
+    sleepImpl,
+    isDisposed: runtime.isDisposed,
+    readConsent: liveConsent,
   }
 
   const applyConsent = (consent: boolean | undefined): void => {

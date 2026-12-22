@@ -442,6 +442,53 @@ describe('cloudSink', () => {
     liveSink.dispose()
   })
 
+  it('rechecks consent after retry backoff and strips anon or aborts the retry', async () => {
+    const stripConsent = { value: true as boolean | undefined }
+    const fetchStrip = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('server error', { status: 503 }))
+      .mockResolvedValueOnce(okResponse())
+    const stripSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      fetchImpl: fetchStrip,
+      autoFlushOnUnload: false,
+      maxRetries: 2,
+      retryBaseDelayMs: 10,
+      consent: () => stripConsent.value !== false,
+      anonymousConsent: () => stripConsent.value === true,
+      sleepImpl: async () => {
+        stripConsent.value = undefined
+      },
+    })
+
+    await stripSink.send([{ ...makeEvent(1), anon: 'a_retry' }])
+    expect(fetchStrip).toHaveBeenCalledTimes(2)
+    expect(readCall(fetchStrip.mock.calls[0]).events[0].anon).toBe('a_retry')
+    expect(readCall(fetchStrip.mock.calls[1]).events[0].anon).toBeUndefined()
+    stripSink.dispose()
+
+    const dropConsent = { value: true as boolean | undefined }
+    const fetchDrop = vi.fn(async () => new Response('server error', { status: 503 }))
+    const dropSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      fetchImpl: fetchDrop,
+      autoFlushOnUnload: false,
+      maxRetries: 2,
+      retryBaseDelayMs: 10,
+      consent: () => dropConsent.value !== false,
+      anonymousConsent: () => dropConsent.value === true,
+      sleepImpl: async () => {
+        dropConsent.value = false
+      },
+    })
+
+    await dropSink.send([{ ...makeEvent(2), anon: 'a_retry' }])
+    expect(fetchDrop).toHaveBeenCalledTimes(1)
+    dropSink.dispose()
+  })
+
   it('keeps the write key in the JSON body only, never the URL or headers', async () => {
     const fetchImpl = vi.fn(async () => okResponse())
     const sink = cloudSink({

@@ -180,7 +180,8 @@ Capture never includes text content, input values, or query strings. Engagement 
   in the JSON body, never in the URL or request headers. When consent drops to
   omitted, queued events lose `anon` before the next flush or unload beacon.
   When consent becomes `false`, the queued batch is dropped and nothing is
-  posted.
+  posted. The same live consent check runs before each retry after a 5xx/429
+  backoff.
 - **`buildId`** is attached to every event so reports can be joined to a
   bundle, and **`sampleRate`** records the inverse probability of sampling.
 - **`statsSync`** loads an authoritative per-user stats snapshot once after

@@ -1,8 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { cloudSink } from '../src/cloudSink.js'
 import { createEmitter } from '../src/events.js'
 import { clearAnonymousId, getOrCreateSessionId, resolveAnonymousId } from '../src/identity.js'
 import { memorySink } from '../src/sinks.js'
 import { STORAGE_KEYS, memoryStorage, sessionStorageSafe } from '../src/storage.js'
+import type { FoggleEvent } from '../src/types.js'
+
+function readPostedEvents(call: readonly unknown[]): readonly FoggleEvent[] {
+  const init = call[1] as RequestInit
+  const parsed = JSON.parse(String(init.body)) as { events: FoggleEvent[] }
+  return parsed.events
+}
 
 describe('sessionStorage-backed session id', () => {
   it('persists the same session id across repeated calls against shared storage', () => {
@@ -185,5 +193,59 @@ describe('consent-gated anonymousId', () => {
     emitter.emit({ kind: 'impression', widget: 'a', anon: '   ' })
     await emitter.flush()
     expect(sink.events[0].anon).toBeUndefined()
+  })
+
+  it('binds live consent so a direct cloudSink flush strips or drops without another emit', async () => {
+    const stripConsent = { value: true as boolean | undefined }
+    const fetchStrip = vi.fn(async () => new Response('{"accepted":1}', { status: 202 }))
+    const stripSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      flushIntervalMs: 60_000,
+      fetchImpl: fetchStrip,
+      autoFlushOnUnload: false,
+    })
+    const stripEmitter = createEmitter({
+      sinks: [stripSink],
+      consent: () => stripConsent.value !== false,
+      anonymousConsent: () => stripConsent.value === true,
+      anonymousId: () => 'a_direct',
+    })
+    stripEmitter.emit({ kind: 'impression', widget: 'a' })
+    await stripEmitter.flush()
+    expect(stripSink.pending()).toBe(1)
+
+    stripConsent.value = undefined
+    await stripSink.flush()
+    expect(fetchStrip).toHaveBeenCalledTimes(1)
+    expect(readPostedEvents(fetchStrip.mock.calls[0]).every((event) => event.anon === undefined)).toBe(
+      true,
+    )
+    stripSink.dispose()
+
+    const dropConsent = { value: true as boolean | undefined }
+    const fetchDrop = vi.fn(async () => new Response('{"accepted":1}', { status: 202 }))
+    const dropSink = cloudSink({
+      endpoint: 'https://in.foggle.dev/v1/events',
+      writeKey: 'test-write-key',
+      flushIntervalMs: 60_000,
+      fetchImpl: fetchDrop,
+      autoFlushOnUnload: false,
+    })
+    const dropEmitter = createEmitter({
+      sinks: [dropSink],
+      consent: () => dropConsent.value !== false,
+      anonymousConsent: () => dropConsent.value === true,
+      anonymousId: () => 'a_direct',
+    })
+    dropEmitter.emit({ kind: 'impression', widget: 'a' })
+    await dropEmitter.flush()
+    expect(dropSink.pending()).toBe(1)
+
+    dropConsent.value = false
+    await dropSink.flush()
+    expect(dropSink.pending()).toBe(0)
+    expect(fetchDrop).not.toHaveBeenCalled()
+    dropSink.dispose()
   })
 })

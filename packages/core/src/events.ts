@@ -141,9 +141,12 @@ export function createEmitter(opts: EmitterOptions): Emitter {
   const notifySinks = (): void => {
     const consent = currentSinkConsent()
     opts.sinks.forEach((sink) => {
+      sink.bindConsent?.(currentSinkConsent)
       sink.onConsentChange?.(consent)
     })
   }
+
+  notifySinks()
 
   const emit = (input: EmitInput): boolean => {
     notifySinks()
