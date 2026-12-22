@@ -13,24 +13,46 @@ export function readOwn(value: object, key: string): unknown {
   return (value as Record<string, unknown>)[key]
 }
 
-export function findPollutionKey(value: unknown, depth = 0): string | null {
-  if (depth > 32) return 'depth'
-  if (value === null || typeof value !== 'object') return null
-  if (Array.isArray(value)) return findPollutionInList(value, depth)
-  return findPollutionInObject(value, depth)
+const MAX_POLLUTION_NODES = 20_000
+
+export function findPollutionKey(value: unknown, depth = 0, remaining = MAX_POLLUTION_NODES): string | null {
+  return walkPollution(value, depth, remaining).key
 }
 
-function findPollutionInList(values: readonly unknown[], depth: number): string | null {
-  const hit = values.map((entry) => findPollutionKey(entry, depth + 1)).find((key) => key !== null)
-  return hit ?? null
+type PollutionWalk = {
+  readonly key: string | null
+  readonly remaining: number
 }
 
-function findPollutionInObject(value: object, depth: number): string | null {
+function walkPollution(value: unknown, depth: number, remaining: number): PollutionWalk {
+  if (remaining <= 0) return { key: 'nodes', remaining: 0 }
+  if (depth > 32) return { key: 'depth', remaining }
+  if (value === null || typeof value !== 'object') return { key: null, remaining: remaining - 1 }
+  if (Array.isArray(value)) return walkPollutionList(value, depth, remaining - 1)
+  return walkPollutionObject(value, depth, remaining - 1)
+}
+
+function walkPollutionList(values: readonly unknown[], depth: number, remaining: number): PollutionWalk {
+  return values.reduce<PollutionWalk>(
+    (state, entry) => {
+      if (state.key !== null) return state
+      return walkPollution(entry, depth + 1, state.remaining)
+    },
+    { key: null, remaining },
+  )
+}
+
+function walkPollutionObject(value: object, depth: number, remaining: number): PollutionWalk {
   const keys = ownKeys(value)
   const polluted = keys.find((key) => isPollutionKey(key))
-  if (polluted !== undefined) return polluted
-  const nested = keys.map((key) => findPollutionKey(readOwn(value, key), depth + 1)).find((key) => key !== null)
-  return nested ?? null
+  if (polluted !== undefined) return { key: polluted, remaining }
+  return keys.reduce<PollutionWalk>(
+    (state, key) => {
+      if (state.key !== null) return state
+      return walkPollution(readOwn(value, key), depth + 1, state.remaining)
+    },
+    { key: null, remaining },
+  )
 }
 
 export function pathHasPollution(path: string): boolean {
