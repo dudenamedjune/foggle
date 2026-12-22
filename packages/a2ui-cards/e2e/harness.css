@@ -2,44 +2,49 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --host-bg: #0A0B0E;
-  --host-bubble-user: #1C2028;
-  --host-text: #ECEEF2;
+  --host-rail-bg: #0E1015;
+  --host-text: #F3F4F6;
   --host-muted: #9AA1AE;
-  --host-border: #252A34;
+  --host-border: #1C2029;
+  --host-bubble-user: #171B24;
   --foggle-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --foggle-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --foggle-canvas: #0A0B0E;
   --foggle-surface: #111318;
-  --foggle-surface-elevated: #161920;
+  --foggle-surface-canvas-box: #090B0F;
+  --foggle-surface-elevated: #151821;
   --foggle-surface-highest: #1E222B;
-  --foggle-on-surface: #ECEEF2;
-  --foggle-on-surface-variant: #B4BBC8;
+  --foggle-on-surface: #F3F4F6;
+  --foggle-on-surface-variant: #C3C8D2;
   --foggle-muted: #9AA1AE;
-  --foggle-primary: #6B9EFF;
+  --foggle-primary: #6F9BFF;
   --foggle-on-primary: #0A0B0E;
-  --foggle-primary-hover: #82AEFF;
-  --foggle-outline: #6B7382;
-  --foggle-outline-variant: #2A2F3A;
+  --foggle-primary-hover: #85ABFF;
+  --foggle-outline: #5B6373;
+  --foggle-outline-variant: #1F2430;
+  --foggle-hairline: rgba(255, 255, 255, 0.08);
   --foggle-ok: #34D399;
-  --foggle-ok-bg: rgba(52, 211, 153, 0.12);
-  --foggle-warn: #E5C07B;
-  --foggle-warn-bg: rgba(229, 192, 123, 0.12);
-  --foggle-err: #F59B9B;
-  --foggle-err-bg: rgba(245, 155, 155, 0.12);
+  --foggle-warn: #E2BE79;
+  --foggle-err: #F08A8A;
   --foggle-gold: #E8C56B;
-  --foggle-radius-card: 16px;
-  --foggle-radius-inner: 10px;
-  --foggle-radius-pill: 999px;
-  --foggle-focus-ring: #6B9EFF;
+  --foggle-bar: #5B87E8;
+  --foggle-bar-snag: #C98282;
+  --foggle-track: #1C2029;
+  --foggle-radius-card: 14px;
+  --foggle-focus-ring: #6F9BFF;
 }
 
 [data-theme="light"] {
   color-scheme: light;
   --host-bg: #F4F5F7;
-  --host-bubble-user: #E6E9EF;
+  --host-rail-bg: #FFFFFF;
   --host-text: #111318;
   --host-muted: #555D6D;
-  --host-border: #D0D5DE;
+  --host-border: #D6DBE4;
+  --host-bubble-user: #E6E9EF;
+  --foggle-canvas: #F4F5F7;
   --foggle-surface: #FFFFFF;
+  --foggle-surface-canvas-box: #F2F4F8;
   --foggle-surface-elevated: #F6F7F9;
   --foggle-surface-highest: #E6E9EF;
   --foggle-on-surface: #111318;
@@ -48,15 +53,16 @@
   --foggle-primary: #1D4ED8;
   --foggle-on-primary: #FFFFFF;
   --foggle-primary-hover: #1E40AF;
-  --foggle-outline: #6E7787;
-  --foggle-outline-variant: #D0D5DE;
-  --foggle-ok: #065F46;
-  --foggle-ok-bg: rgba(4, 120, 87, 0.10);
-  --foggle-warn: #7A4600;
-  --foggle-warn-bg: rgba(154, 91, 0, 0.10);
+  --foggle-outline: #687182;
+  --foggle-outline-variant: #D6DBE4;
+  --foggle-hairline: rgba(17, 19, 24, 0.10);
+  --foggle-ok: #047857;
+  --foggle-warn: #8A5200;
   --foggle-err: #B91C1C;
-  --foggle-err-bg: rgba(185, 28, 28, 0.10);
   --foggle-gold: #8A5A00;
+  --foggle-bar: #2563EB;
+  --foggle-bar-snag: #B91C1C;
+  --foggle-track: #E5E7EB;
   --foggle-focus-ring: #1D4ED8;
 }
 
@@ -70,6 +76,7 @@ html, body {
   background: var(--host-bg);
   color: var(--host-text);
   font-family: var(--foggle-font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 .stage {
@@ -80,6 +87,60 @@ html, body {
   gap: 20px;
 }
 
+body.is-still .stage {
+  padding: 0;
+  align-items: stretch;
+}
+
+.desktop-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(360px, 440px);
+  min-height: 800px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  background: var(--host-bg);
+}
+.desktop-main {
+  padding: 28px 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  border-right: 1px solid var(--host-border);
+  min-width: 0;
+}
+.desktop-rail {
+  background: var(--host-rail-bg);
+  padding: 28px 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.mobile-frame {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--host-bg);
+}
+.mobile-divider {
+  height: 1px;
+  background: var(--host-border);
+  margin: 0 -16px;
+}
+
+.chat-stage {
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
 .chat-column {
   width: 100%;
   max-width: var(--chat-col-width, 520px);
@@ -87,7 +148,6 @@ html, body {
   flex-direction: column;
   gap: 16px;
 }
-
 .host-header {
   display: flex;
   align-items: center;
@@ -97,7 +157,20 @@ html, body {
   font-size: 12px;
   color: var(--host-muted);
 }
-
+.host-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--host-text);
+  font-size: 13px;
+}
+.host-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--foggle-ok);
+}
 .msg-user {
   align-self: flex-end;
   max-width: 86%;
@@ -108,31 +181,65 @@ html, body {
   font-size: 14px;
   line-height: 20px;
 }
-
 .msg-assistant {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
 }
-
 .msg-prose {
   margin: 0;
   font-size: 14px;
   line-height: 21px;
+  color: var(--host-text);
 }
 
 .states-sheet {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.states-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--host-border);
+  padding-bottom: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.states-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.states-header span {
+  font-size: 12px;
+  color: var(--host-muted);
+  font-family: var(--foggle-font-mono);
+}
+.states-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 24px;
+  align-items: start;
 }
-
-.sheet-label {
-  margin: 0 0 8px;
+.state-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.state-label {
   font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--host-muted);
 }
 

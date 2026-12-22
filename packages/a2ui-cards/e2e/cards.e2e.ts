@@ -5,20 +5,32 @@ import AxeBuilder from '@axe-core/playwright'
 const ARTIFACTS = '/opt/cursor/artifacts'
 mkdirSync(ARTIFACTS, { recursive: true })
 
-const VIEWS = [
-  { name: 'chat-host-dark-520', query: 'chat-dark-520', width: 520 },
-  { name: 'chat-host-light-520', query: 'chat-light-520', width: 520 },
-  { name: 'chat-host-mobile-340-dark', query: 'chat-dark-340', width: 340 },
-  { name: 'card-states-sheet-dark', query: 'states', width: 1120 },
+const CARD_TAGS = [
+  'foggle-conformance-card',
+  'foggle-highlights-card',
+  'foggle-path-card',
+  'foggle-entitlement-card',
 ] as const
 
-test('renders Flow cards, keeps CTAs labeled, and reports zero axe violations', async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 1400 })
+const STILLS = [
+  { name: 'chat-host-dark-520', query: 'chat-dark-520', width: 640, height: 1800 },
+  { name: 'chat-host-light-520', query: 'chat-light-520', width: 640, height: 1800 },
+  { name: 'chat-host-mobile-340-dark', query: 'chat-dark-340', width: 420, height: 1800 },
+  { name: 'card-states-sheet-dark', query: 'states', width: 1140, height: 1200 },
+] as const
+
+test('renders Flow v2 cards, keeps CTAs labeled, and reports zero axe violations', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1800 })
   await page.goto('/?view=chat-dark-520')
-  await expect(page.locator('foggle-overview-card')).toHaveCount(1)
-  await expect(page.locator('foggle-widget-rank-card')).toHaveCount(1)
-  await expect(page.locator('foggle-si-brief-card')).toHaveCount(1)
+  await expect(page.locator('foggle-conformance-card')).toHaveCount(1)
+  await expect(page.locator('foggle-highlights-card')).toHaveCount(1)
+  await expect(page.locator('foggle-path-card')).toHaveCount(1)
   await expect(page.locator('foggle-entitlement-card')).toHaveCount(1)
+  await expect(page.locator('foggle-conformance-card')).toContainText('Your product is fast and healthy')
+  await expect(page.locator('foggle-path-card')).toContainText('Most common path')
+  await expect(page.locator('foggle-path-card')).not.toContainText('AI Helper')
+  await expect(page.locator('foggle-path-card')).not.toContainText('Copy prompt for your AI')
+  await expect(page.locator('input')).toHaveCount(0)
 
   const unlabeled = await page.locator('button, a.btn-primary, a.btn-secondary').evaluateAll((nodes) =>
     nodes.filter((node) => {
@@ -32,55 +44,58 @@ test('renders Flow cards, keeps CTAs labeled, and reports zero axe violations', 
   expect(accessibility.violations).toEqual([])
 })
 
-test('uses adoptedStyleSheets, 48px primary CTAs, and no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 1400 })
+test('uses adoptedStyleSheets, 48px primary CTAs, AI copy, and no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1800 })
   await page.goto('/?view=chat-dark-520')
-  const metrics = await page.evaluate(() => {
-    const tags = ['foggle-overview-card', 'foggle-widget-rank-card', 'foggle-si-brief-card', 'foggle-entitlement-card']
+  const metrics = await page.evaluate((tags) => {
     return tags.map((tag) => {
       const host = document.querySelector(tag)
       const root = host?.shadowRoot
       const primary = root?.querySelector('[data-primary-cta="true"]') as HTMLElement | null
-      const card = root?.querySelector('.card') as HTMLElement | null
+      const card = (root?.querySelector('.card-editorial, .card-surface') ?? host) as HTMLElement | null
       return {
         tag,
         sheets: root?.adoptedStyleSheets.length ?? 0,
         primaryHeight: primary?.getBoundingClientRect().height ?? 0,
+        hasPrimary: primary !== null,
         overflow: card === null ? 1 : card.scrollWidth - card.clientWidth,
         text: root?.textContent ?? '',
+        inlineStyles: root === null || root === undefined ? 1 : root.querySelectorAll('[style]').length,
       }
     })
-  })
+  }, CARD_TAGS)
   metrics.forEach((row) => {
     expect(row.sheets).toBeGreaterThan(0)
-    expect(row.primaryHeight).toBeGreaterThanOrEqual(48)
     expect(row.overflow).toBeLessThanOrEqual(0)
-    expect(row.text).not.toMatch(/(^|[^A-Za-z])AI([^A-Za-z]|$)/)
+    expect(row.inlineStyles).toBe(0)
+    expect(row.text).not.toMatch(/(^|[^A-Za-z])SI([^A-Za-z]|$)/)
+    if (row.hasPrimary) expect(row.primaryHeight).toBeGreaterThanOrEqual(48)
   })
+  expect(metrics.find((row) => row.tag === 'foggle-path-card')?.text).toContain('Most common path')
+  expect(metrics.some((row) => /AI Helper|Copy prompt for your AI|Ask anything about your visitors/.test(row.text))).toBe(false)
 
   await page.goto('/?view=chat-dark-340')
-  const mobileOverflow = await page.evaluate(() => {
-    const tags = ['foggle-overview-card', 'foggle-widget-rank-card', 'foggle-si-brief-card', 'foggle-entitlement-card']
+  const mobileOverflow = await page.evaluate((tags) => {
     return tags.map((tag) => {
-      const card = document.querySelector(tag)?.shadowRoot?.querySelector('.card') as HTMLElement | null
+      const host = document.querySelector(tag)
+      const card = (host?.shadowRoot?.querySelector('.card-editorial, .card-surface') ?? host) as HTMLElement | null
       return card === null ? 1 : card.scrollWidth - card.clientWidth
     })
-  })
+  }, CARD_TAGS)
   mobileOverflow.forEach((delta) => expect(delta).toBeLessThanOrEqual(0))
 })
 
 test('keeps loading skeletons within 0px of populated height at 520px', async ({ page }) => {
-  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.setViewportSize({ width: 800, height: 2000 })
   await page.goto('/?view=chat-dark-520')
-  const tags = ['foggle-overview-card', 'foggle-widget-rank-card', 'foggle-si-brief-card', 'foggle-entitlement-card']
-  for (const tag of tags) {
+  for (const tag of CARD_TAGS) {
     const populated = await page.locator(tag).evaluate((node) => node.getBoundingClientRect().height)
     await page.locator(tag).evaluate(async (node) => {
       node.setAttribute('state', 'loading')
       await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
     })
     const loading = await page.locator(tag).evaluate((node) => node.getBoundingClientRect().height)
-    expect(Math.abs(loading - populated)).toBeLessThanOrEqual(1)
+    expect(Math.abs(loading - populated), `${tag} populated ${populated} loading ${loading}`).toBeLessThanOrEqual(1)
   }
 })
 
@@ -98,12 +113,12 @@ test('renders Image fit variants and Flow cards with zero CSP violations', async
       violations.push(message.text())
     }
   })
-  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.setViewportSize({ width: 800, height: 2000 })
   await page.goto('/?view=security')
   await expect(page.locator('a2ui-image')).toHaveCount(5)
-  await expect(page.locator('foggle-overview-card')).toHaveCount(1)
-  await expect(page.locator('foggle-widget-rank-card')).toHaveCount(1)
-  await expect(page.locator('foggle-si-brief-card')).toHaveCount(1)
+  await expect(page.locator('foggle-conformance-card')).toHaveCount(1)
+  await expect(page.locator('foggle-highlights-card')).toHaveCount(1)
+  await expect(page.locator('foggle-path-card')).toHaveCount(1)
   await expect(page.locator('foggle-entitlement-card')).toHaveCount(1)
   const inlineStyles = await page.evaluate(() => {
     const hosts = [...document.querySelectorAll('*')]
@@ -121,7 +136,7 @@ test('renders Image fit variants and Flow cards with zero CSP violations', async
   expect(violations).toEqual([])
 })
 
-test('blocks programmatic openUrl clicks and allows a trusted user click', async ({ page }) => {
+test('blocks programmatic openUrl clicks and opens exactly once on a trusted click', async ({ page }) => {
   await page.addInitScript(() => {
     const opened: string[] = []
     ;(window as Window & { __openedUrls?: string[] }).__openedUrls = opened
@@ -138,17 +153,18 @@ test('blocks programmatic openUrl clicks and allows a trusted user click', async
     button?.click()
   })
   expect(await page.evaluate(() => (window as Window & { __openedUrls?: string[] }).__openedUrls ?? [])).toEqual([])
-  await host.click()
+  await page.getByRole('button', { name: 'Open docs' }).click()
   expect(await page.evaluate(() => (window as Window & { __openedUrls?: string[] }).__openedUrls ?? [])).toEqual([
     'https://example.com/docs',
   ])
 })
 
-for (const view of VIEWS) {
+for (const view of STILLS) {
   test(`captures ${view.name}`, async ({ page }) => {
-    await page.setViewportSize({ width: Math.max(view.width + 80, 420), height: 1600 })
+    await page.setViewportSize({ width: view.width, height: view.height })
     await page.goto(`/?view=${view.query}`)
-    await expect(page.locator('foggle-overview-card, foggle-entitlement-card').first()).toBeVisible()
+    await expect(page.locator('foggle-conformance-card, foggle-entitlement-card, foggle-highlights-card').first()).toBeVisible()
+    await page.waitForTimeout(80)
     await page.screenshot({ path: `${ARTIFACTS}/${view.name}.png`, fullPage: true })
   })
 }

@@ -346,6 +346,7 @@ export class A2uiButton extends LitElement {
     `
   }
   private onActivate(event: Event): void {
+    event.stopPropagation()
     this.dispatchEvent(
       new CustomEvent('a2ui-activate', {
         detail: { userActivated: isTrustedUserActivation(event) },

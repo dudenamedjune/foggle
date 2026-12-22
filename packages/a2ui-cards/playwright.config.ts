@@ -7,6 +7,7 @@ export default defineConfig({
   use: {
     headless: true,
     baseURL: 'http://127.0.0.1:4177',
+    deviceScaleFactor: 2,
   },
   webServer: {
     command: 'node e2e/serve.mjs',

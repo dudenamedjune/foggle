@@ -22,9 +22,9 @@ import {
   FoggleCardShell,
 } from './primitives.js'
 import { FoggleA2uiSurface } from './surface.js'
-import { FoggleOverviewCard, overviewCardTag } from './overviewCard.js'
-import { FoggleWidgetRankCard, widgetRankCardTag } from './widgetRankCard.js'
-import { FoggleSiBriefCard, siBriefCardTag } from './siBriefCard.js'
+import { FoggleConformanceCard, conformanceCardTag } from './conformanceCard.js'
+import { FoggleHighlightsCard, highlightsCardTag } from './highlightsCard.js'
+import { FogglePathCard, pathCardTag } from './pathCard.js'
 import { FoggleEntitlementCard, entitlementCardTag } from './entitlementCard.js'
 
 const PRIMITIVE_CTORS = {
@@ -54,17 +54,17 @@ export function registerFoggleA2uiElements(): void {
   })
   defineElement('foggle-a2ui-surface', FoggleA2uiSurface)
   defineElement('foggle-card-shell', FoggleCardShell)
-  defineElement(overviewCardTag, FoggleOverviewCard)
-  defineElement(widgetRankCardTag, FoggleWidgetRankCard)
-  defineElement(siBriefCardTag, FoggleSiBriefCard)
+  defineElement(conformanceCardTag, FoggleConformanceCard)
+  defineElement(highlightsCardTag, FoggleHighlightsCard)
+  defineElement(pathCardTag, FogglePathCard)
   defineElement(entitlementCardTag, FoggleEntitlementCard)
 }
 
 export {
   FoggleA2uiSurface,
   FoggleCardShell,
-  FoggleOverviewCard,
-  FoggleWidgetRankCard,
-  FoggleSiBriefCard,
+  FoggleConformanceCard,
+  FoggleHighlightsCard,
+  FogglePathCard,
   FoggleEntitlementCard,
 }

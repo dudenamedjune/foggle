@@ -17,6 +17,8 @@ export abstract class FoggleCardBase extends LitElement {
     dataModel: { attribute: false },
     upgradeUrl: { type: String, attribute: 'upgrade-url' },
     theme: { type: String, reflect: true, attribute: 'data-theme' },
+    health: { type: String, reflect: true },
+    mobileCtaFirst: { type: Boolean, attribute: 'mobile-cta-first', reflect: true },
   }
 
   declare surfaceId: string
@@ -24,6 +26,8 @@ export abstract class FoggleCardBase extends LitElement {
   declare dataModel: Readonly<Record<string, unknown>>
   declare upgradeUrl: string
   declare theme: 'dark' | 'light' | ''
+  declare health: string
+  declare mobileCtaFirst: boolean
 
   constructor() {
     super()
@@ -32,6 +36,8 @@ export abstract class FoggleCardBase extends LitElement {
     this.dataModel = {}
     this.upgradeUrl = DEFAULT_UPGRADE_URL
     this.theme = ''
+    this.health = 'healthy'
+    this.mobileCtaFirst = false
   }
 
   protected cardState(): FoggleCardState {

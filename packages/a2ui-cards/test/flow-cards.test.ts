@@ -7,18 +7,18 @@ import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerFoggleA2uiElements } from '../src/elements/register.js'
 import { CARD_STATES, DEFAULT_UPGRADE_URL, safeUpgradeUrl } from '../src/elements/cardModel.js'
-import type { FoggleOverviewCard } from '../src/elements/overviewCard.js'
-import type { FoggleWidgetRankCard } from '../src/elements/widgetRankCard.js'
-import type { FoggleSiBriefCard } from '../src/elements/siBriefCard.js'
+import type { FoggleConformanceCard } from '../src/elements/conformanceCard.js'
+import type { FoggleHighlightsCard } from '../src/elements/highlightsCard.js'
+import type { FogglePathCard } from '../src/elements/pathCard.js'
 import type { FoggleEntitlementCard } from '../src/elements/entitlementCard.js'
 import type { FoggleActionDetail } from '../src/elements/cardModel.js'
 
 registerFoggleA2uiElements()
 
 const TAGS = [
-  'foggle-overview-card',
-  'foggle-widget-rank-card',
-  'foggle-si-brief-card',
+  'foggle-conformance-card',
+  'foggle-highlights-card',
+  'foggle-path-card',
   'foggle-entitlement-card',
 ] as const
 
@@ -36,10 +36,10 @@ describe('Flow Lit cards', () => {
     })
   })
 
-  it('renders every required state on every card without standalone AI copy', async () => {
+  it('renders every required state on every card with plain-English AI copy', async () => {
     for (const tag of TAGS) {
       for (const state of CARD_STATES) {
-        const element = document.createElement(tag) as FoggleOverviewCard
+        const element = document.createElement(tag) as FoggleConformanceCard
         element.state = state
         document.body.append(element)
         await element.updateComplete
@@ -49,15 +49,19 @@ describe('Flow Lit cards', () => {
         } else {
           expect(text.trim().length, `${tag} ${state}`).toBeGreaterThan(0)
         }
-        expect(standaloneAi(text)).toBe(false)
+        expect(standaloneSi(text)).toBe(false)
+        expect(text).not.toContain('AI Helper')
+        expect(text).not.toContain('Copy prompt for your AI')
+        expect(element.shadowRoot?.querySelector('form, input')).toBeNull()
+        expect(element.shadowRoot?.querySelectorAll('[style]').length).toBe(0)
         element.remove()
       }
     }
   })
 
   it('escapes untrusted dataModel strings instead of parsing HTML', async () => {
-    const card = document.createElement('foggle-overview-card') as FoggleOverviewCard
-    card.dataModel = { project: '<img src=x onerror=alert(1)>', statusText: '<script>alert(1)</script>' }
+    const card = document.createElement('foggle-conformance-card') as FoggleConformanceCard
+    card.dataModel = { headline: '<img src=x onerror=alert(1)>', subtitle: '<script>alert(1)</script>' }
     document.body.append(card)
     await card.updateComplete
     expect(card.shadowRoot?.innerHTML ?? '').not.toContain('<img')
@@ -75,11 +79,12 @@ describe('Flow Lit cards', () => {
     await card.updateComplete
     const link = card.shadowRoot?.querySelector('a.btn-primary')
     expect(link?.getAttribute('href')).toBe(DEFAULT_UPGRADE_URL)
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer')
     expect(card.shadowRoot?.querySelector('form')).toBeNull()
     expect(card.shadowRoot?.textContent ?? '').not.toMatch(/stripe|checkout|credit card/i)
   })
 
-  it('emits composed foggle-action events from the overview primary CTA', async () => {
+  it('sends follow-up prompts straight to the chat host', async () => {
     const host = document.createElement('div')
     document.body.append(host)
     const received: FoggleActionDetail[] = []
@@ -87,36 +92,57 @@ describe('Flow Lit cards', () => {
       received.push((event as CustomEvent<FoggleActionDetail>).detail)
     })
     render(
-      html`<foggle-overview-card surface-id="foggle_get_conformance_acme"></foggle-overview-card>`,
+      html`<foggle-path-card surface-id="foggle_path_acme"></foggle-path-card>`,
       host,
     )
-    const card = host.querySelector('foggle-overview-card') as FoggleOverviewCard
+    const card = host.querySelector('foggle-path-card') as FogglePathCard
     await card.updateComplete
-    card.shadowRoot?.querySelector<HTMLButtonElement>('[data-primary-cta="true"]')?.click()
+    card.shadowRoot?.querySelector<HTMLButtonElement>('.pill-btn')?.click()
     expect(received[0]).toMatchObject({
-      surfaceId: 'foggle_get_conformance_acme',
-      actionId: 'inspect_top_cut',
+      surfaceId: 'foggle_path_acme',
+      actionId: 'send_prompt',
+      payload: { prompt: 'Show where people drop off' },
     })
   })
 
-  it('copies the SI prompt label in place', async () => {
-    const card = document.createElement('foggle-si-brief-card') as FoggleSiBriefCard
+  it('renders CSP-safe funnel bars and no in-card chat controls', async () => {
+    const card = document.createElement('foggle-path-card') as FogglePathCard
     document.body.append(card)
     await card.updateComplete
-    const button = card.shadowRoot?.querySelector<HTMLButtonElement>('[data-primary-cta="true"]')
-    expect(button?.textContent).toContain('Copy prompt for your SI')
-    button?.click()
-    await card.updateComplete
-    expect(card.shadowRoot?.textContent).toContain('Copied for your SI')
+    expect(card.shadowRoot?.textContent).toContain('Most common path')
+    expect(card.shadowRoot?.querySelectorAll('.path-bar').length).toBe(4)
+    expect(card.shadowRoot?.querySelector('.path-bar.snag')).not.toBeNull()
+    expect(card.shadowRoot?.querySelectorAll('.pill-btn').length).toBe(4)
+    expect(card.shadowRoot?.querySelector('form, input')).toBeNull()
+    expect(card.shadowRoot?.querySelector('[data-primary-cta="true"]')).toBeNull()
+    expect(card.shadowRoot?.querySelectorAll('[style]').length).toBe(0)
   })
 
-  it('caps widget rank rows and keeps verdict text with shape glyphs', async () => {
-    const card = document.createElement('foggle-widget-rank-card') as FoggleWidgetRankCard
+  it('renders healthy and degraded conformance headlines with canvas and KPI hairlines', async () => {
+    const healthy = document.createElement('foggle-conformance-card') as FoggleConformanceCard
+    document.body.append(healthy)
+    await healthy.updateComplete
+    expect(healthy.shadowRoot?.textContent).toContain('Your product is fast and healthy')
+    expect(healthy.shadowRoot?.textContent).toContain('88%')
+    expect(healthy.shadowRoot?.querySelector('canvas')?.getAttribute('aria-hidden')).toBe('true')
+    expect(healthy.shadowRoot?.querySelectorAll('.kpi-item').length).toBe(3)
+
+    const degraded = document.createElement('foggle-conformance-card') as FoggleConformanceCard
+    degraded.health = 'degraded'
+    document.body.append(degraded)
+    await degraded.updateComplete
+    expect(degraded.shadowRoot?.textContent).toContain('Your product has a few snags today')
+    expect(degraded.shadowRoot?.textContent).toContain('62%')
+  })
+
+  it('renders three highlight rows with sparklines and status labels', async () => {
+    const card = document.createElement('foggle-highlights-card') as FoggleHighlightsCard
     document.body.append(card)
     await card.updateComplete
-    expect(card.shadowRoot?.querySelectorAll('.rank-row').length).toBe(4)
-    expect(card.shadowRoot?.textContent).toContain('Dead weight')
-    expect(card.shadowRoot?.querySelector('.badge.err .badge-glyph')).not.toBeNull()
+    expect(card.shadowRoot?.textContent).toContain('What stood out today')
+    expect(card.shadowRoot?.querySelectorAll('.hl-row').length).toBe(3)
+    expect(card.shadowRoot?.querySelectorAll('svg.spark').length).toBe(3)
+    expect(card.shadowRoot?.textContent).toContain('Needs a fix')
   })
 })
 
@@ -124,19 +150,19 @@ describe('Flow cards cross-renderer hosts', () => {
   it('mounts the four cards in Lit, React, and Angular-style hosts without wrappers', async () => {
     const litHost = document.createElement('div')
     document.body.append(litHost)
-    render(html`<foggle-overview-card></foggle-overview-card>`, litHost)
-    const litCard = litHost.querySelector('foggle-overview-card') as FoggleOverviewCard
+    render(html`<foggle-conformance-card></foggle-conformance-card>`, litHost)
+    const litCard = litHost.querySelector('foggle-conformance-card') as FoggleConformanceCard
     await litCard.updateComplete
     expect(litCard.shadowRoot?.textContent).toContain('Golden Path Conformance')
 
     const reactHost = document.createElement('div')
     document.body.append(reactHost)
     const root = createRoot(reactHost)
-    root.render(createElement('foggle-widget-rank-card'))
-    await waitForHost(reactHost, 'foggle-widget-rank-card')
-    const reactCard = reactHost.querySelector('foggle-widget-rank-card') as FoggleWidgetRankCard
+    root.render(createElement('foggle-highlights-card'))
+    await waitForHost(reactHost, 'foggle-highlights-card')
+    const reactCard = reactHost.querySelector('foggle-highlights-card') as FoggleHighlightsCard
     await reactCard.updateComplete
-    expect(reactCard.shadowRoot?.textContent).toContain('Top 4 widgets to act on')
+    expect(reactCard.shadowRoot?.textContent).toContain('What stood out today')
     root.unmount()
 
     const angularHost = document.createElement('div')
@@ -149,8 +175,8 @@ describe('Flow cards cross-renderer hosts', () => {
   })
 })
 
-function standaloneAi(text: string): boolean {
-  return /(^|[^A-Za-z])AI([^A-Za-z]|$)/.test(text)
+function standaloneSi(text: string): boolean {
+  return /(^|[^A-Za-z])SI([^A-Za-z]|$)/.test(text)
 }
 
 async function waitForHost(host: ParentNode, tag: string): Promise<void> {

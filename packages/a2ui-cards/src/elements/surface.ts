@@ -21,6 +21,8 @@ type RenderedNode = {
 }
 
 export class FoggleA2uiSurface extends LitElement {
+  private openUrlLocked = false
+  private readonly handledActivations = new WeakSet<Event>()
   static override styles = [foggleCardTokens]
   static override properties = {
     messages: { attribute: false },
@@ -29,6 +31,7 @@ export class FoggleA2uiSurface extends LitElement {
   constructor() {
     super()
     this.messages = []
+    this.openUrlLocked = false
   }
 
   override render() {
@@ -106,6 +109,9 @@ export class FoggleA2uiSurface extends LitElement {
     if (children.walk.failed) return children
     if (type !== 'Button') return { node: element, walk: children.walk }
     element.addEventListener('a2ui-activate', (event) => {
+      event.stopPropagation()
+      if (this.handledActivations.has(event)) return
+      this.handledActivations.add(event)
       const activated = event instanceof CustomEvent && event.detail?.userActivated === true
       this.handleButton(surface, component, activated)
     })
@@ -131,7 +137,12 @@ export class FoggleA2uiSurface extends LitElement {
     if (typeof result.value !== 'string') return
     const safe = sanitizeNavigationUrl(result.value)
     if (!safe.ok) return
+    if (this.openUrlLocked) return
+    this.openUrlLocked = true
     window.open(safe.href, '_blank', 'noopener,noreferrer')
+    queueMicrotask(() => {
+      this.openUrlLocked = false
+    })
   }
 
   private dispatchAction(surface: SurfaceState, component: A2uiComponent, event: object): void {
