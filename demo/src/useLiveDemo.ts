@@ -1,9 +1,16 @@
 import { startTransition, useCallback, useMemo, useRef, useState } from 'react'
 import type { FoggleEvent } from '@foggle/core'
 import { DEMO_BUILD_ID } from './config'
-import { clearDemoStorage, loadCollectedEvents, saveCollectedEvents } from './eventStore'
+import {
+  clearCollectedEvents,
+  clearDemoStorage,
+  loadCollectedEvents,
+  loadDemoMode,
+  saveCollectedEvents,
+  saveDemoMode,
+} from './eventStore'
 
-export type DemoMode = 'personalized' | 'holdout' | 'plain'
+export type DemoMode = 'personalized' | 'holdout' | 'refresh'
 
 export interface DemoController {
   events: FoggleEvent[]
@@ -17,13 +24,12 @@ export interface DemoController {
   failRemote: boolean
   setFailRemote: (value: boolean) => void
   sessionKey: number
-  newSession: () => void
   reset: () => void
 }
 
 export function useLiveDemo(): DemoController {
   const [events, setEvents] = useState<FoggleEvent[]>(() => loadCollectedEvents(DEMO_BUILD_ID))
-  const [mode, setMode] = useState<DemoMode>('personalized')
+  const [mode, setModeState] = useState<DemoMode>(() => loadDemoMode())
   const [consent, setConsentState] = useState(true)
   const [consentEpoch, setConsentEpoch] = useState(0)
   const [failRemote, setFailRemote] = useState(false)
@@ -57,6 +63,11 @@ export function useLiveDemo(): DemoController {
     })
   }, [])
 
+  const setMode = useCallback((next: DemoMode) => {
+    saveDemoMode(next)
+    setModeState(next)
+  }, [])
+
   const setConsent = useCallback((value: boolean) => {
     const previous = previousConsent.current
     previousConsent.current = value
@@ -66,21 +77,22 @@ export function useLiveDemo(): DemoController {
     }
   }, [])
 
-  const newSession = useCallback(() => {
+  const freshWindow = useCallback(() => {
+    resetEpoch.current += 1
+    resetAt.current = Date.now()
+    clearCollectedEvents()
+    setEvents([])
     setSessionKey((value) => value + 1)
   }, [])
 
   const reset = useCallback(() => {
-    resetEpoch.current += 1
-    resetAt.current = Date.now()
     clearDemoStorage()
-    setEvents([])
-    setMode('personalized')
+    freshWindow()
+    setModeState('personalized')
     previousConsent.current = true
     setConsentState(true)
     setFailRemote(false)
-    setSessionKey((value) => value + 1)
-  }, [])
+  }, [freshWindow])
 
   return useMemo(
     () => ({
@@ -94,9 +106,8 @@ export function useLiveDemo(): DemoController {
       failRemote,
       setFailRemote,
       sessionKey,
-      newSession,
       reset,
     }),
-    [events, addEvents, mode, consent, setConsent, consentEpoch, failRemote, sessionKey, newSession, reset],
+    [events, addEvents, mode, consent, setConsent, consentEpoch, failRemote, sessionKey, reset],
   )
 }

@@ -204,18 +204,21 @@ The demo is a Northstar consumer-finance app (`demo/src/main.tsx` shell,
 cards, and a live widget feed of seven real components. A mode switch renders
 the same slot three ways:
 
-- **Personalized**. `FoggleProvider` with ranking, load guards, consent gate,
-  `statsSync`, and vitals.
-- **Holdout**. Provider with `rollout.holdout` forced to 1: declared order,
+- **Personalized**. `FoggleProvider` with live ranking, load guards, consent
+  gate, `statsSync`, and vitals. Clicks and Enter update the order immediately.
+- **Holdout**. Provider with `rollout.holdout` forced to 1: original order,
   events and vitals still flowing.
-- **Plain**. No provider: the slot renders declared order with no tracking or
-  storage.
+- **On refresh**. Provider with session cadence: the order stays fixed while you
+  interact and re-resolves on a page refresh. Events and vitals still flow, and
+  the selected mode persists across reloads.
 
 The **Under the hood** inspector shows the resolved order with reason and load
-mode chips, profile id, bucket, live event list, and controls to revoke consent,
-force the remote support widget (`help.link`, loaded through `loadWidget`) to
-fail, start a new session, or reset. Impressions land after a card is half
-visible for one second; clicks record interactions; Reset clears `localStorage`.
+mode chips, profile id, bucket, live event list, and controls to revoke consent
+or force the remote support widget (`help.link`, loaded through `loadWidget`) to
+fail. The standalone demo topbar and the Studio sidebar capture card hold
+**Reset demo**, which clears `localStorage`, rotates the session id and restores
+the default demo state. Impressions land after a card is half visible for one
+second; clicks record interactions.
 Opening `demo/dist/index.html` directly from disk also works (it falls back to a
 manual source, since `file://` cannot use `pushState`).
 
@@ -319,8 +322,16 @@ Instead `dashboard/build.mjs` does two real things on every build:
    in memory to produce a real metafile, and injects it into the bundle.
 2. Bundles the studio and the shared `<DemoExperience>` from `demo/src/`.
 
-The app mounts the same Northstar widget feed as the standalone demo (kept
-alive while you switch tabs) and recomputes
+The workspace card in the sidebar carries a two-option **Scope** control.
+**Personalized** is the browser-local Studio described below. **Global** is the
+seam for the dev backend's global routing and global usage; no backend read
+client ships yet, so Global shows a coming-soon shell and never falls back to
+local data. When the backend is wired, activity from this browser will count in
+Global once the backend receives it, never by merging the local event store
+into backend aggregates.
+
+In Personalized scope the app mounts the same Northstar widget feed as the
+standalone demo (kept alive while you switch tabs) and recomputes
 `analyze({ metafile, widgets, events, buildId, minBytes, minImpressions, minCtr })`
 and `suggestWidgets(report, { lazyBytes, intentBytes })` from that browser's
 persisted events on every 300ms flush. Views:

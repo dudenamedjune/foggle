@@ -1601,8 +1601,17 @@ code {
 
 .demo-mode-nav .segmented {
   flex: none;
-  width: 336px;
-  max-width: 336px;
+  width: auto;
+  max-width: none;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+}
+
+.demo-mode-nav .segmented-button {
+  padding: 7px 14px;
 }
 
 .demo-mode-nav-hint {
@@ -1615,11 +1624,11 @@ code {
   color: var(--muted);
 }
 
-/* Active segment reads by fill, weight and accent text, with no extra dark stroke. */
+/* Active segment reads by fill, weight and accent text, with no extra stroke. */
 .demo-mode-nav .segmented-button.is-active {
   border-color: transparent;
   color: var(--accent-ink);
-  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--line);
+  box-shadow: var(--shadow-xs);
 }
 
 @media (max-width: 720px) {
@@ -1638,6 +1647,11 @@ code {
     flex: 1 1 auto;
     width: auto;
     max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .demo-mode-nav .segmented-button {
+    padding: 7px 6px;
   }
 }
 
@@ -1890,10 +1904,10 @@ code {
   color: var(--amber-ink);
 }
 
-.mode-chip.is-plain {
-  background: var(--surface-2);
-  border-color: var(--line);
-  color: var(--ink-soft);
+.mode-chip.is-refresh {
+  background: var(--violet-soft);
+  border-color: var(--violet-line);
+  color: var(--violet-ink);
 }
 
 .demo-feed {
@@ -1913,15 +1927,8 @@ code {
   min-width: 0;
 }
 
-/* Provider mode: the slot wraps each widget in .feed-item[data-foggle-widget]. */
 .feed-item[data-foggle-widget='wallet.balance'],
 .feed-item[data-foggle-widget='insights.chart'] {
-  grid-column: span 2;
-}
-
-/* Plain mode: no provider, so widgets are direct grid children. */
-.demo-feed > .widget-wallet,
-.demo-feed > .widget-insights {
   grid-column: span 2;
 }
 
@@ -2352,23 +2359,6 @@ code {
 
 .switch.is-warn.is-on:hover {
   background: var(--amber-ink);
-}
-
-.inspector-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.inspector-actions .ui-button {
-  padding: 7px 12px;
-  font-size: 12.5px;
-}
-
-.inspector-actions .ui-button-quiet {
-  margin-left: -6px;
 }
 
 .event-list {

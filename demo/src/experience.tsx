@@ -3,12 +3,12 @@ import type { ComponentType, ReactNode } from 'react'
 import { createSource } from '@foggle/core'
 import { FoggleProvider, FoggleSlot, useFoggleRuntime } from 'foggle'
 import type { FoggleConfig, FoggleEvent, FoggleSink, FoggleStatsSync } from 'foggle'
-import { BASE_CONFIG, DECLARED_ORDER, DEMO_BUILD_ID, DEMO_USER_ID, WIDGET_LABELS } from './config'
+import { BASE_CONFIG, DEMO_BUILD_ID, DEMO_USER_ID, WIDGET_LABELS } from './config'
 import { createDemoStatsSync } from './eventStore'
 import { formatCurrency, formatPoints } from './lib/format'
 import { Icon } from './lib/icons'
 import type { IconName } from './lib/icons'
-import { Button, ProgressBar } from './lib/ui'
+import { ProgressBar } from './lib/ui'
 import type { DemoController, DemoMode } from './useLiveDemo'
 import { HelpLink } from './widgets/help.link'
 import { InsightsChart } from './widgets/insights.chart'
@@ -26,14 +26,25 @@ export interface DemoExperienceProps {
 
 type WidgetComponent = ComponentType<Record<string, unknown>>
 
-/** Holdout mode pins every visitor to the control bucket: declared order, tracking on. */
+/** Holdout pins every visitor to the control bucket: original order, tracking on. */
 const HOLDOUT_CONFIG: FoggleConfig = {
   ...BASE_CONFIG,
   rollout: { ...BASE_CONFIG.rollout, holdout: 1 },
 }
 
-// Everything the feed can render, inserted in declared order so plain mode
-// (no provider) lays the cards out exactly as the config lists them.
+/** On refresh mode holds the order for the session and re-resolves it on reload. */
+const REFRESH_CONFIG: FoggleConfig = {
+  ...BASE_CONFIG,
+  ranking: { ...BASE_CONFIG.ranking, cadence: { mode: 'session' } },
+}
+
+const MODE_CONFIGS: Record<DemoMode, FoggleConfig> = {
+  personalized: BASE_CONFIG,
+  holdout: HOLDOUT_CONFIG,
+  refresh: REFRESH_CONFIG,
+}
+
+// Everything the feed can render, in declared order.
 const ALL_COMPONENTS: Record<string, WidgetComponent> = {
   'wallet.balance': WalletBalance as WidgetComponent,
   'insights.chart': InsightsChart as WidgetComponent,
@@ -68,26 +79,21 @@ const manualSource = openedAsFile ? createSource('/') : undefined
 
 const MODES: { id: DemoMode; label: string }[] = [
   { id: 'personalized', label: 'Personalized' },
+  { id: 'refresh', label: 'On refresh' },
   { id: 'holdout', label: 'Holdout' },
-  { id: 'plain', label: 'Plain' },
 ]
 
 const MODE_HINTS: Record<DemoMode, string> = {
-  personalized:
-    'Provider on. Ranking, load guards, consent gate, statsSync and vitals are all live.',
-  holdout:
-    'Provider on with rollout.holdout forced to 1. Cards stay in declared order while events and vitals still flow.',
-  plain:
-    'Provider off. The same slot renders declared order with no ranking, tracking or storage.',
+  personalized: 'Live ordering. Cards move as you click or press Enter.',
+  holdout: 'Original order every visit. Events are still collected.',
+  refresh: 'Order changes on refresh, not live.',
 }
 
 const FEED_COPY: Record<DemoMode, string> = {
   personalized:
-    'Click a card or press Enter on it to record an interaction. foggle re-ranks on clicks and Enter only. Scrolling past a card records a view and never moves it.',
-  holdout:
-    'You are in the control group. Cards keep their declared order so you can compare against personalization; events are still collected.',
-  plain:
-    'No provider is mounted. The slot renders the declared order you passed in, so you can see the layout without foggle.',
+    'Click a card or press Enter to move it. Views are counted, but they never change the order.',
+  holdout: 'Cards keep the original order. Events are still collected so you can compare.',
+  refresh: 'Click around and the order stays put. Refresh the page to see the new order.',
 }
 
 function summaryCards() {
@@ -186,7 +192,7 @@ function ModeChip({ mode }: { mode: DemoMode }) {
     return (
       <span className="mode-chip is-live">
         <Icon name="pulse" size={12} />
-        Personalized
+        Personalized · live
       </span>
     )
   }
@@ -194,14 +200,14 @@ function ModeChip({ mode }: { mode: DemoMode }) {
     return (
       <span className="mode-chip is-holdout">
         <Icon name="shield" size={12} />
-        Holdout · declared order
+        Holdout · original order
       </span>
     )
   }
   return (
-    <span className="mode-chip is-plain">
-      <Icon name="eye" size={12} />
-      Plain · no tracking
+    <span className="mode-chip is-refresh">
+      <Icon name="clock" size={12} />
+      On refresh · changes on reload
     </span>
   )
 }
@@ -530,14 +536,6 @@ function RuntimeInspector() {
           warn
           onChange={() => controller.setFailRemote(!controller.failRemote)}
         />
-        <div className="inspector-actions">
-          <Button variant="secondary" onClick={controller.newSession}>
-            New session
-          </Button>
-          <Button variant="quiet" className="is-danger" onClick={controller.reset}>
-            Reset
-          </Button>
-        </div>
       </section>
 
       <section className="inspector-section">
@@ -560,81 +558,6 @@ function RuntimeInspector() {
           </ul>
         )}
       </section>
-    </aside>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* Inspector (plain mode: no provider above it)                        */
-/* ------------------------------------------------------------------ */
-
-function PlainInspector() {
-  const controller = useDemoController()
-  return (
-    <aside className="inspector" id="demo-inspector" aria-label="Under the hood">
-      <header className="inspector-head">
-        <div>
-          <p className="inspector-eyebrow">Inspector</p>
-          <h3 className="inspector-title">Under the hood</h3>
-        </div>
-        <span className="chip chip-neutral">
-          <Icon name="eye" size={12} />
-          Plain · no provider
-        </span>
-      </header>
-
-      <section className="inspector-section">
-        <p className="inspector-note">
-          No FoggleProvider is mounted above this slot. It renders every component you passed in,
-          in declared order, and nothing is ranked, tracked, buffered or stored.
-        </p>
-        <div className="inspector-label-row">
-          <p className="inspector-label">Declared order</p>
-          <span className="inspector-count">{DECLARED_ORDER.length}</span>
-        </div>
-        <ol className="inspector-order">
-          {DECLARED_ORDER.map((id, index) => (
-            <li className="inspector-order-item" key={id}>
-              <span className="order-pos">{index + 1}</span>
-              <div className="order-body">
-                <div className="order-top">
-                  <span className="order-name">{WIDGET_LABELS[id] ?? id}</span>
-                  {REMOTE_IDS.has(id) && (
-                    <span
-                      className="order-remote"
-                      title="Rendered locally in plain mode; provider mode loads it through loadWidget"
-                    >
-                      local in plain mode
-                    </span>
-                  )}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="inspector-section">
-        <p className="inspector-hint">
-          Switch to Personalized or Holdout with the mode switcher at the top to mount the
-          provider again. Events collected in those modes stay in the list below until you reset.
-        </p>
-        <div className="inspector-actions">
-          <Button variant="quiet" className="is-danger" onClick={controller.reset}>
-            Reset demo
-          </Button>
-        </div>
-      </section>
-
-      {controller.events.length > 0 && (
-        <section className="inspector-section">
-          <div className="inspector-label-row">
-            <p className="inspector-label">Events from tracked modes</p>
-            <span className="inspector-count">{controller.events.length}</span>
-          </div>
-          <p className="inspector-hint">Nothing new is being added while plain mode is active.</p>
-        </section>
-      )}
     </aside>
   )
 }
@@ -708,31 +631,13 @@ const DemoSurface = memo(function DemoSurface({
     </header>
   )
 
-  if (mode === 'plain') {
-    return (
-      <div className="demo-surface">
-        <ModeNav />
-        {hero}
-        <SummaryStrip />
-        <div className={workspaceClass}>
-          <FeedSection mode="plain">
-            <FoggleSlot name="home.feed" components={ALL_COMPONENTS} className="feed-item" />
-          </FeedSection>
-          {showInspector && <PlainInspector />}
-        </div>
-      </div>
-    )
-  }
-
-  const holdout = mode === 'holdout'
-
   return (
     <div className="demo-surface">
       <ModeNav />
       {hero}
       <FoggleProvider
         key={`${sessionKey}-${mode}-${consentEpoch}`}
-        config={holdout ? HOLDOUT_CONFIG : BASE_CONFIG}
+        config={MODE_CONFIGS[mode]}
         userId={DEMO_USER_ID}
         buildId={DEMO_BUILD_ID}
         consent={consent}
