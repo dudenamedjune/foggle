@@ -1,6 +1,8 @@
+import { STORAGE_KEYS, sessionStorageSafe } from '@foggle/core'
 import type { FoggleEvent, FoggleStatsSync, StatsMap } from '@foggle/core'
 
 const EVENTS_KEY = 'foggle:events:v1'
+const MODE_KEY = 'foggle:demo-mode:v1'
 const SYNC_PREFIX = 'foggle:sync:v1:'
 const MAX_EVENTS = 800
 
@@ -30,6 +32,32 @@ export function saveCollectedEvents(events: FoggleEvent[]): void {
   local()?.setItem(EVENTS_KEY, JSON.stringify(events.slice(-MAX_EVENTS)))
 }
 
+export function clearCollectedEvents(): void {
+  local()?.removeItem(EVENTS_KEY)
+}
+
+export type StoredDemoMode = 'personalized' | 'holdout' | 'refresh'
+
+export function loadDemoMode(): StoredDemoMode {
+  const store = local()
+  if (!store) return 'personalized'
+  try {
+    const raw = store.getItem(MODE_KEY)
+    if (raw === 'holdout' || raw === 'refresh') return raw
+    return 'personalized'
+  } catch {
+    return 'personalized'
+  }
+}
+
+export function saveDemoMode(mode: StoredDemoMode): void {
+  try {
+    local()?.setItem(MODE_KEY, mode)
+  } catch {
+    // Storage may be unavailable in private mode; the mode still applies in memory.
+  }
+}
+
 /** A browser-local stand-in for a cross-device store, used by the demo's statsSync. */
 export function createDemoStatsSync(): FoggleStatsSync {
   return {
@@ -50,6 +78,7 @@ export function createDemoStatsSync(): FoggleStatsSync {
 }
 
 export function clearDemoStorage(): void {
+  sessionStorageSafe().remove(STORAGE_KEYS.session)
   const store = local()
   if (!store) return
   try {

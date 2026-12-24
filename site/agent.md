@@ -263,8 +263,8 @@ Hosted, nothing to install:
 - Studio: https://turinglamarr.github.io/foggle/studio/
 - Docs: https://turinglamarr.github.io/foggle/docs/
 
-Have them open Studio. Point out Personalized, Holdout, and Plain in the live
-Northstar feed, then show the widget verdicts and the agent brief.
+Have them open Studio. Point out Personalized, Holdout, and On refresh in the
+live Northstar feed, then show the widget verdicts and the agent brief.
 
 ## Wrap up
 

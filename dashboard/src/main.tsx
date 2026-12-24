@@ -44,6 +44,7 @@ const FEED_FLUSH_MS = 300
 /* ------------------------------------------------------------------ */
 
 type Tab = 'demo' | 'overview' | 'suggestions' | 'widgets' | 'events'
+type Scope = 'personalized' | 'global'
 type SuggestionFilter = 'all' | SuggestionKind
 
 const VERDICTS: Verdict[] = ['defer', 'split', 'keep', 'insufficient-data']
@@ -175,7 +176,6 @@ type IconName =
   | 'suggestions'
   | 'widgets'
   | 'events'
-  | 'refresh'
   | 'reset'
   | 'arrow'
   | 'check'
@@ -227,12 +227,6 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   events: (
     <>
       <path d="M2.4 10.6h3.4L8 5.2l3.4 9.6 2-4.2h4.2" />
-    </>
-  ),
-  refresh: (
-    <>
-      <path d="M16 10a6 6 0 1 1-1.9-4.4" />
-      <path d="M16.2 3.4v3.4h-3.4" />
     </>
   ),
   reset: (
@@ -640,26 +634,31 @@ const NAV_GROUPS: Array<{ label: string; items: Array<{ id: Tab; icon: IconName 
 
 function Sidebar({
   tab,
+  scope,
+  onScopeChange,
   onSelectTab,
   controller,
   suggestionCount,
   widgetCount,
-  onNewSession,
   onReset,
 }: {
   tab: Tab
+  scope: Scope
+  onScopeChange: (scope: Scope) => void
   onSelectTab: (tab: Tab) => void
   controller: DemoController
   suggestionCount: number
   widgetCount: number
-  onNewSession: () => void
   onReset: () => void
 }) {
-  const badges: Partial<Record<Tab, number>> = {
-    suggestions: suggestionCount,
-    widgets: widgetCount,
-    events: controller.events.length,
-  }
+  const badges: Partial<Record<Tab, number>> =
+    scope === 'personalized'
+      ? {
+          suggestions: suggestionCount,
+          widgets: widgetCount,
+          events: controller.events.length,
+        }
+      : { widgets: widgetCount }
   const consent = controller.consent
 
   return (
@@ -677,15 +676,40 @@ function Sidebar({
         <span className="studio-brand-pill">Studio</span>
       </div>
 
-      <div className="studio-workspace" title="Workspace feeding this studio">
-        <span className="studio-workspace-mark" aria-hidden="true">
-          N
-        </span>
-        <span className="studio-workspace-text">
-          <span className="studio-workspace-label">Workspace</span>
-          <strong className="studio-workspace-name">Northstar</strong>
-        </span>
-        <span className="studio-workspace-tag">demo</span>
+      <div
+        className="studio-workspace"
+        title="Workspace feeding this studio. Scope chooses which data the live demo and report read."
+      >
+        <div className="studio-workspace-row">
+          <span className="studio-workspace-mark" aria-hidden="true">
+            N
+          </span>
+          <span className="studio-workspace-text">
+            <span className="studio-workspace-label">Workspace</span>
+            <strong className="studio-workspace-name">Northstar</strong>
+          </span>
+          <span className="studio-workspace-tag">demo</span>
+        </div>
+        <div className="studio-scope" role="group" aria-label="Data scope">
+          <button
+            type="button"
+            className={`studio-scope-option${scope === 'personalized' ? ' is-active' : ''}`}
+            aria-pressed={scope === 'personalized'}
+            title="This browser's data: local stats, events and resolved order"
+            onClick={() => onScopeChange('personalized')}
+          >
+            Personalized
+          </button>
+          <button
+            type="button"
+            className={`studio-scope-option${scope === 'global' ? ' is-active' : ''}`}
+            aria-pressed={scope === 'global'}
+            title="Dev backend: global routing and global usage aggregates"
+            onClick={() => onScopeChange('global')}
+          >
+            Global
+          </button>
+        </div>
       </div>
 
       <nav className="studio-nav" aria-label="Studio sections">
@@ -719,87 +743,111 @@ function Sidebar({
         ))}
       </nav>
 
-      <section className="studio-capture" aria-label="Event capture controls">
-        <div className="studio-capture-head">
-          <div className="studio-capture-titles">
-            <span className="studio-capture-title">
-              <Icon name="shield" size={14} />
-              Event capture
-            </span>
-            <span
-              className={`studio-capture-status${consent ? ' is-on' : ' is-off'}`}
-              role="status"
-            >
-              <i className="studio-dot" aria-hidden="true" />
-              {consent ? 'Consent on' : 'Consent off'}
-            </span>
+      {scope === 'personalized' ? (
+        <section className="studio-capture" aria-label="Event capture controls">
+          <div className="studio-capture-head">
+            <div className="studio-capture-titles">
+              <span className="studio-capture-title">
+                <Icon name="shield" size={14} />
+                Event capture
+              </span>
+              <span
+                className={`studio-capture-status${consent ? ' is-on' : ' is-off'}`}
+                role="status"
+              >
+                <i className="studio-dot" aria-hidden="true" />
+                {consent ? 'Consent on' : 'Consent off'}
+              </span>
+            </div>
+            <label className="studio-switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={consent}
+                onChange={(event) => controller.setConsent(event.target.checked)}
+                aria-label="Event capture"
+              />
+              <span className="studio-switch-track" aria-hidden="true">
+                <span className="studio-switch-thumb" />
+              </span>
+            </label>
           </div>
-          <label className="studio-switch">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={consent}
-              onChange={(event) => controller.setConsent(event.target.checked)}
-              aria-label="Event capture"
-            />
-            <span className="studio-switch-track" aria-hidden="true">
-              <span className="studio-switch-thumb" />
+
+          <div className="studio-capture-build">
+            <span className="studio-capture-build-label">
+              <Icon name="cube" size={12} />
+              Build
             </span>
-          </label>
-        </div>
+            <code>{BUILD_ID}</code>
+          </div>
 
-        <div className="studio-capture-build">
-          <span className="studio-capture-build-label">
-            <Icon name="cube" size={12} />
-            Build
-          </span>
-          <code>{BUILD_ID}</code>
-        </div>
+          <div className="studio-capture-actions">
+            <button
+              type="button"
+              className="studio-rail-btn studio-rail-btn-quiet"
+              title="Clear all demo data and settings"
+              onClick={onReset}
+            >
+              <Icon name="reset" size={13} />
+              Reset demo
+            </button>
+          </div>
 
-        <div className="studio-capture-actions">
-          <button type="button" className="studio-rail-btn" onClick={onNewSession}>
-            <Icon name="refresh" size={13} />
-            New session
-          </button>
-          <button
-            type="button"
-            className="studio-rail-btn studio-rail-btn-quiet"
-            onClick={onReset}
-          >
-            <Icon name="reset" size={13} />
-            Reset
-          </button>
-        </div>
-
-        <p className="studio-capture-note">
-          <i aria-hidden="true" />
-          {FEED_FLUSH_MS}ms flush · local only
-        </p>
-      </section>
+          <p className="studio-capture-note">
+            <i aria-hidden="true" />
+            {FEED_FLUSH_MS}ms flush · local only
+          </p>
+        </section>
+      ) : (
+        <section className="studio-capture" aria-label="Global scope controls">
+          <div className="studio-capture-head">
+            <div className="studio-capture-titles">
+              <span className="studio-capture-title">
+                <Icon name="layers" size={14} />
+                Global source
+              </span>
+              <span className="studio-capture-status" role="status">
+                <i className="studio-dot" aria-hidden="true" />
+                Coming soon
+              </span>
+            </div>
+          </div>
+          <p className="studio-capture-note">
+            <i aria-hidden="true" />
+            Session and reset controls apply to Personalized only
+          </p>
+        </section>
+      )}
     </aside>
   )
 }
 
 function Topbar({
   tab,
+  scope,
   controller,
   events,
   fromThisBuild,
   notice,
 }: {
   tab: Tab
+  scope: Scope
   controller: DemoController
   events: FoggleEvent[]
   fromThisBuild: number
   notice: string | null
 }) {
   const meta = VIEW_META[tab]
+  const subtitle =
+    scope === 'global'
+      ? 'Global routing and global usage are coming soon.'
+      : meta.subtitle
   const consent = controller.consent
   return (
     <header className="studio-topbar">
       <div className="studio-topbar-head">
         <h1 className="studio-topbar-title">{meta.title}</h1>
-        <p className="studio-topbar-sub">{meta.subtitle}</p>
+        <p className="studio-topbar-sub">{subtitle}</p>
       </div>
       <div className="studio-topbar-chips">
         {notice && (
@@ -819,17 +867,24 @@ function Topbar({
           <Icon name="pulse" size={13} />
           {consent ? 'Live' : 'Paused'}
         </span>
-        <span
-          className="studio-chip studio-chip-quiet"
-          title="Events persisted in this browser, and how many carry this build id"
-        >
-          <Icon name="list" size={13} />
-          <strong>{events.length}</strong> events
-          <span className="studio-chip-sep" aria-hidden="true">
-            ·
+        {scope === 'personalized' ? (
+          <span
+            className="studio-chip studio-chip-quiet"
+            title="Events persisted in this browser, and how many carry this build id"
+          >
+            <Icon name="list" size={13} />
+            <strong>{events.length}</strong> events
+            <span className="studio-chip-sep" aria-hidden="true">
+              ·
+            </span>
+            {fromThisBuild} from this build
           </span>
-          {fromThisBuild} from this build
-        </span>
+        ) : (
+          <span className="studio-chip studio-chip-quiet" title="Global scope uses backend aggregates">
+            <Icon name="layers" size={13} />
+            Global · dev backend
+          </span>
+        )}
         <span className="studio-chip studio-chip-build" title="Build id attached to every emitted event">
           <Icon name="cube" size={13} />
           <span className="studio-chip-label">Build</span>
@@ -898,7 +953,6 @@ function OverviewView({
   onOpenDemo,
   onOpenSuggestions,
   onOpenEvents,
-  onNewSession,
 }: {
   report: AuditReport
   suggestions: Suggestion[]
@@ -907,7 +961,6 @@ function OverviewView({
   onOpenDemo: () => void
   onOpenSuggestions: (filter: SuggestionFilter) => void
   onOpenEvents: () => void
-  onNewSession: () => void
 }) {
   const totals = report.totals
   const counts = useMemo(() => countEvents(events), [events])
@@ -1022,10 +1075,6 @@ function OverviewView({
             <button type="button" className="studio-btn studio-btn-primary" onClick={onOpenDemo}>
               <Icon name="demo" size={15} />
               Open live demo
-            </button>
-            <button type="button" className="studio-btn" onClick={onNewSession}>
-              <Icon name="refresh" size={14} />
-              New session
             </button>
           </div>
         </div>
@@ -1420,7 +1469,6 @@ function SuggestionsView({
   minBytes,
   minImpressions,
   onOpenDemo,
-  onNewSession,
   onShowInWidgets,
 }: {
   report: AuditReport
@@ -1430,7 +1478,6 @@ function SuggestionsView({
   minBytes: number
   minImpressions: number
   onOpenDemo: () => void
-  onNewSession: () => void
   onShowInWidgets: (widgetId: string) => void
 }) {
   const [agentStatus, setAgentStatus] = useState<string | null>(null)
@@ -1516,10 +1563,6 @@ function SuggestionsView({
               <Icon name="demo" size={15} />
               Open live demo
             </button>
-            <button type="button" className="studio-btn" onClick={onNewSession}>
-              <Icon name="refresh" size={14} />
-              New session
-            </button>
           </div>
         </div>
 
@@ -1547,11 +1590,11 @@ function SuggestionsView({
         </div>
 
         <p className="studio-hint">
-          Scroll the demo or click <strong>New session</strong> to collect impressions. Once a
+          Scroll the demo to collect impressions. Once a
           widget reaches {minImpressions} effective impressions, its verdict moves from
           "insufficient data" to "defer" or "keep"; below {formatPct(MIN_CTR)} corrected CTR it
           becomes a high-priority <strong>defer</strong>. Use Holdout in the mode switcher at the top of the demo to
-          compare the declared order.
+          keep the original order, or On refresh to update the order only when the page reloads.
         </p>
       </section>
 
@@ -2266,8 +2309,34 @@ function EventsView({ events }: { events: FoggleEvent[] }) {
 /* App                                                                 */
 /* ------------------------------------------------------------------ */
 
+function GlobalScopeView({ onUsePersonalized }: { onUsePersonalized: () => void }) {
+  return (
+    <div className="studio-stack">
+      <section className="studio-panel studio-global-panel" aria-label="Global source">
+        <EmptyState
+          icon="layers"
+          title="Global is coming soon"
+          action={
+            <button
+              type="button"
+              className="studio-btn studio-btn-primary"
+              onClick={onUsePersonalized}
+            >
+              Back to Personalized
+            </button>
+          }
+        >
+          Global routing and global usage will appear here once the dev backend is connected.
+          Personalized scope is live now and uses this browser’s routing and usage.
+        </EmptyState>
+      </section>
+    </div>
+  )
+}
+
 function App() {
   const controller = useLiveDemo()
+  const [scope, setScope] = useState<Scope>('personalized')
   const [tab, setTab] = useState<Tab>('demo')
   const [suggestionFilter, setSuggestionFilter] = useState<SuggestionFilter>('all')
   const [focusWidget, setFocusWidget] = useState<string | null>(null)
@@ -2281,18 +2350,9 @@ function App() {
     [],
   )
 
-  const clearNotice = () => {
-    if (noticeTimer.current !== null) {
-      clearTimeout(noticeTimer.current)
-      noticeTimer.current = null
-    }
-    setSessionNotice(null)
-  }
-
-  const handleNewSession = () => {
-    controller.newSession()
+  const showNotice = (message: string) => {
     if (noticeTimer.current !== null) clearTimeout(noticeTimer.current)
-    setSessionNotice('New session started · impressions reset')
+    setSessionNotice(message)
     noticeTimer.current = setTimeout(() => {
       noticeTimer.current = null
       setSessionNotice(null)
@@ -2301,13 +2361,18 @@ function App() {
 
   const handleReset = () => {
     controller.reset()
-    clearNotice()
+    showNotice('Demo reset · local data cleared')
     setFocusWidget(null)
   }
 
   const selectTab = (next: Tab) => {
     setFocusWidget(null)
     setTab(next)
+  }
+
+  const selectScope = (next: Scope) => {
+    setFocusWidget(null)
+    setScope(next)
   }
 
   const showInWidgets = (widgetId: string) => {
@@ -2358,80 +2423,86 @@ function App() {
     <div className="studio-app">
       <Sidebar
         tab={tab}
+        scope={scope}
+        onScopeChange={selectScope}
         onSelectTab={selectTab}
         controller={controller}
         suggestionCount={suggestions.length}
         widgetCount={report.widgets.length}
-        onNewSession={handleNewSession}
         onReset={handleReset}
       />
       <div className="studio-main">
         <Topbar
           tab={tab}
+          scope={scope}
           controller={controller}
           events={events}
           fromThisBuild={fromThisBuild}
           notice={sessionNotice}
         />
         <main className="studio-content">
-          <section className="studio-pane studio-pane-demo" hidden={tab !== 'demo'}>
-            <div className="studio-demo-note">
-              <div className="studio-demo-note-copy">
-                <span className="studio-demo-note-label">Live demo</span>
-                <p>
-                  This is the real Northstar app, mounted once and kept alive while you switch
-                  tabs. Scroll the feed to record impressions, click a card to record an
-                  interaction, then watch Overview, Suggestions, Widgets and Events recompute from
-                  those events.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="studio-btn studio-btn-primary"
-                onClick={() => selectTab('overview')}
-              >
-                See live report
-                <Icon name="arrow" size={14} />
-              </button>
-            </div>
-            <DemoExperience controller={controller} showInspector />
-          </section>
+          {scope === 'global' ? (
+            <GlobalScopeView onUsePersonalized={() => selectScope('personalized')} />
+          ) : (
+            <>
+              <section className="studio-pane studio-pane-demo" hidden={tab !== 'demo'}>
+                <div className="studio-demo-note">
+                  <div className="studio-demo-note-copy">
+                    <span className="studio-demo-note-label">Live demo</span>
+                    <p>
+                      This is the real Northstar app, mounted once and kept alive while you switch
+                      tabs. Scroll the feed to record impressions, click a card to record an
+                      interaction, then watch Overview, Suggestions, Widgets and Events recompute
+                      from those events.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="studio-btn studio-btn-primary"
+                    onClick={() => selectTab('overview')}
+                  >
+                    See live report
+                    <Icon name="arrow" size={14} />
+                  </button>
+                </div>
+                <DemoExperience controller={controller} showInspector />
+              </section>
 
-          {tab === 'overview' && (
-            <OverviewView
-              report={report}
-              suggestions={suggestions}
-              events={deferredEvents}
-              consent={controller.consent}
-              onOpenDemo={() => selectTab('demo')}
-              onOpenSuggestions={openSuggestions}
-              onOpenEvents={() => selectTab('events')}
-              onNewSession={handleNewSession}
-            />
+              {tab === 'overview' && (
+                <OverviewView
+                  report={report}
+                  suggestions={suggestions}
+                  events={deferredEvents}
+                  consent={controller.consent}
+                  onOpenDemo={() => selectTab('demo')}
+                  onOpenSuggestions={openSuggestions}
+                  onOpenEvents={() => selectTab('events')}
+                />
+              )}
+
+              {tab === 'suggestions' && (
+                <SuggestionsView
+                  report={report}
+                  suggestions={suggestions}
+                  filter={suggestionFilter}
+                  onFilterChange={setSuggestionFilter}
+                  minBytes={MIN_BYTES}
+                  minImpressions={MIN_IMPRESSIONS}
+                  onOpenDemo={() => selectTab('demo')}
+                  onShowInWidgets={showInWidgets}
+                />
+              )}
+
+              {tab === 'widgets' && <WidgetsView report={report} focusWidget={focusWidget} />}
+
+              {tab === 'events' && <EventsView events={events} />}
+            </>
           )}
-
-          {tab === 'suggestions' && (
-            <SuggestionsView
-              report={report}
-              suggestions={suggestions}
-              filter={suggestionFilter}
-              onFilterChange={setSuggestionFilter}
-              minBytes={MIN_BYTES}
-              minImpressions={MIN_IMPRESSIONS}
-              onOpenDemo={() => selectTab('demo')}
-              onNewSession={handleNewSession}
-              onShowInWidgets={showInWidgets}
-            />
-          )}
-
-          {tab === 'widgets' && <WidgetsView report={report} focusWidget={focusWidget} />}
-
-          {tab === 'events' && <EventsView events={events} />}
 
           <footer className="studio-foot">
-            Live data from this browser only. No server, no collector, no fixture. Bytes come from
-            the real esbuild metafile of the demo widgets; usage comes from foggle events emitted
-            by the live demo above.
+            {scope === 'global'
+              ? `Global scope is coming soon. Personalized scope shows live data from this browser for build ${BUILD_ID}.`
+              : 'Live data from this browser only. No server, no collector, no fixture. Bytes come from the real esbuild metafile of the demo widgets; usage comes from foggle events emitted by the live demo above.'}
           </footer>
         </main>
       </div>

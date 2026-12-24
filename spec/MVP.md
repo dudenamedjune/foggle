@@ -406,14 +406,16 @@ surface in `demo/src/experience.tsx`:
 - `DemoExperience` renders a greeting, four summary cards, and a `FoggleSlot`
   named `home.feed` with seven real widget components. It takes a
   `DemoController` (`useLiveDemo`) and supports three modes: **personalized**
-  (provider on), **holdout** (provider with `rollout.holdout` forced to 1, so
-  declared order with events still flowing), and **plain** (no provider; slot
-  renders declared order with no tracking or storage). The provider uses a
-  browser-local `statsSync`, a 300ms flush sink that feeds the controller's
-  event log, `loadWidget` for the remote-configured `help.link` widget (with a
-  switch to force rejection), and vitals enabled. An "Under the hood" inspector
-  shows bucket, profile id, resolved order with reason and load chips, recent
-  events, consent and remote-failure switches, New session and Reset.
+  (provider on with live ordering), **holdout** (provider with
+  `rollout.holdout` forced to 1: original order with events and vitals still
+  flowing), and **on refresh** (provider with session cadence: the order stays
+  fixed during the session and re-resolves on refresh; events and vitals still
+  flow). The selected mode persists in `localStorage`. The provider uses a browser-local `statsSync`, a 300ms flush
+  sink that feeds the controller's event log, `loadWidget` for the
+  remote-configured `help.link` widget (with a switch to force rejection), and
+  vitals enabled. An "Under the hood" inspector shows bucket, profile id,
+  resolved order with reason and load chips, recent events, and consent and
+  remote-failure switches. The standalone demo topbar holds Reset demo.
 - `dashboard/` is the live Studio. `dashboard/build.mjs` runs esbuild over the
   six demo widget entry points (`tips.ts` exports `tip.survey` and `quick.tip`
   together, making them genuinely co-bundled) to obtain a real metafile, then
@@ -435,13 +437,20 @@ surface in `demo/src/experience.tsx`:
   guide), **Widgets** (build totals, per-widget allocation/usage/verdict table
   with reason tokens, output chunks, shared modules), and **Events** (counts by
   kind, kind filters, raw event table with detail tokens, `buildId` and
-  `sampleRate`). The sidebar holds navigation, a consent switch, build id,
-  New session and Reset; the topbar shows live/paused status and captured event
-  counts.
-- Reset clears demo `localStorage` keys, resets the controller state, and bumps
-  the provider key. Events from the outgoing provider's final unmount flush
-  carry timestamps older than the reset cutoff and are ignored so the fresh log
-  starts clean.
+  `sampleRate`). The sidebar holds a workspace Scope control (Personalized |
+  Global), navigation, a consent switch, build id and Reset demo;
+  the topbar shows live/paused status and captured event counts. Personalized
+  scope is the browser-local Studio described here. Global scope is reserved
+  for the dev backend's global routing and global usage: this browser's
+  activity will be included once the backend receives it, never by merging
+  local event storage into backend aggregates, and without a configured
+  backend read client it shows a coming-soon shell.
+- Reset demo clears demo `localStorage` keys, clears the event log, rotates the
+  tab-scoped session id, restores the default mode/consent/remote state, and
+  bumps the provider key. Events from the outgoing provider's final unmount
+  flush carry timestamps older than the reset cutoff and are ignored so the
+  fresh log starts clean. Session rotation is an integration concern, not a
+  Studio control.
 
 ## 9. Integration
 
@@ -607,9 +616,9 @@ Acceptance criteria for the MVP:
   suggests `lazy-load` only above the configured byte threshold.
 - A navigation event fires on provider mount and on route changes only; a
   profile re-resolution after an impression or interaction does not emit one.
-- The demo builds and serves the Northstar app with Personalised, Holdout and
-  Plain modes, and the inspector reflects resolved order, reasons, live events,
-  consent and remote-load failure.
+- The demo builds and serves the Northstar app with Personalized, Holdout and
+  On refresh modes, and the inspector reflects resolved order, reasons, live
+  events, consent and remote-load failure.
 - The Studio builds from a real esbuild metafile of the demo widgets (no
   fixture), mounts the live demo, and renders Overview, Suggestions, Widgets
   and Events from actual report + captured event data; a click in the demo

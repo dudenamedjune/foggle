@@ -119,12 +119,8 @@ function App() {
               <span className="ns-build-dot" aria-hidden="true" />
               Build {DEMO_BUILD_ID}
             </span>
-            <button type="button" className="ui-button ui-button-primary" onClick={controller.newSession}>
-              <Icon name="refresh" size={14} />
-              New session
-            </button>
             <button type="button" className="ui-button ui-button-secondary" onClick={controller.reset}>
-              Reset
+              Reset demo
             </button>
           </div>
         </header>
