@@ -26,6 +26,7 @@ import { FoggleConformanceCard, conformanceCardTag } from './conformanceCard.js'
 import { FoggleHighlightsCard, highlightsCardTag } from './highlightsCard.js'
 import { FogglePathCard, pathCardTag } from './pathCard.js'
 import { FoggleEntitlementCard, entitlementCardTag } from './entitlementCard.js'
+import { FogglePropertyApprovalCard, propertyApprovalCardTag } from './propertyApprovalCard.js'
 
 const PRIMITIVE_CTORS = {
   Text: A2uiText,
@@ -58,6 +59,7 @@ export function registerFoggleA2uiElements(): void {
   defineElement(highlightsCardTag, FoggleHighlightsCard)
   defineElement(pathCardTag, FogglePathCard)
   defineElement(entitlementCardTag, FoggleEntitlementCard)
+  defineElement(propertyApprovalCardTag, FogglePropertyApprovalCard)
 }
 
 export {
@@ -67,4 +69,5 @@ export {
   FoggleHighlightsCard,
   FogglePathCard,
   FoggleEntitlementCard,
+  FogglePropertyApprovalCard,
 }

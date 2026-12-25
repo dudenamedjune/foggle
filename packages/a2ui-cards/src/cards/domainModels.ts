@@ -154,6 +154,62 @@ export const AGRI_FUNNEL_MODEL = {
   ],
 } as const
 
+export const GOLF_APPROVAL_MODEL = {
+  pending: [
+    {
+      key: 'hcp_band',
+      inferredType: 'string',
+      firstSeen: '2026-12-20T15:04:05Z',
+      seenCount: 412,
+      suggestedDescription: 'hcp band',
+    },
+    {
+      key: 'green_speed',
+      inferredType: 'string',
+      firstSeen: '2026-12-22T09:10:00Z',
+      seenCount: 37,
+      suggestedDescription: 'green speed',
+    },
+    {
+      key: 'club_speed_mph',
+      inferredType: 'number',
+      firstSeen: '2026-12-22T09:12:00Z',
+      seenCount: 48,
+      suggestedDescription: 'club speed mph',
+    },
+    {
+      key: 'fairway_hit',
+      inferredType: 'boolean',
+      firstSeen: '2026-12-23T11:00:00Z',
+      seenCount: 48,
+      suggestedDescription: 'tee shot in fairway',
+    },
+  ],
+  pendingTruncated: false,
+  appliesFromNote: 'Approved fields apply to events received after approval.',
+} as const
+
+export const FACTORY_APPROVAL_MODEL = {
+  pending: [
+    {
+      key: 'torque_nm',
+      inferredType: 'number',
+      firstSeen: '2026-12-21T08:00:00Z',
+      seenCount: 86,
+      suggestedDescription: 'fastener torque nm',
+    },
+    {
+      key: 'cell_ok',
+      inferredType: 'boolean',
+      firstSeen: '2026-12-21T08:04:00Z',
+      seenCount: 86,
+      suggestedDescription: 'cell passed check',
+    },
+  ],
+  pendingTruncated: false,
+  appliesFromNote: 'Approved fields apply to events received after approval.',
+} as const
+
 export const WEB_COPY_MARKERS = [
   'Golden Path',
   'active today',

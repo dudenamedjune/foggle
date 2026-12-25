@@ -1,5 +1,6 @@
 import { readOwn } from '../security/prototype.js'
 import { sanitizePromptList } from '../security/promptGuard.js'
+import { humanizePropertyKey, isSafePropertyKey, plainTypeLabel, sanitizeDescription } from '../security/propertyGuard.js'
 import { readModelNumber, readModelString } from './cardModel.js'
 import { readSparkPoints } from './svgGeometry.js'
 
@@ -137,6 +138,7 @@ function hasDomainSlots(model: Readonly<Record<string, unknown>>): boolean {
   if (readOwn(model, 'items') !== undefined) return true
   if (readOwn(model, 'steps') !== undefined) return true
   if (readOwn(model, 'heroVisual') !== undefined) return true
+  if (readOwn(model, 'pending') !== undefined) return true
   return false
 }
 
@@ -419,4 +421,62 @@ export function suppressionNote(actorKind: 'person' | 'device', suppressedGroups
   if (actorKind !== 'person') return undefined
   if (suppressedGroups <= 0) return undefined
   return 'Groups under 5 excluded for privacy'
+}
+
+export type PendingInferredType = 'string' | 'number' | 'boolean'
+
+export interface PendingPropertyRow {
+  readonly key: string
+  readonly label: string
+  readonly typeLabel: string
+  readonly seenCount: number
+  readonly suggestedDescription: string
+}
+
+export interface PropertyApprovalSlots {
+  readonly pending: readonly PendingPropertyRow[]
+  readonly pendingTruncated: boolean
+  readonly appliesFromNote: string
+  readonly eyebrow: string
+  readonly headline: string
+  readonly copy: string
+}
+
+export const APPROVAL_PAGE_SIZE = 3
+
+function inferredTypeOf(value: unknown): PendingInferredType {
+  if (value === 'number' || value === 'boolean' || value === 'string') return value
+  return 'string'
+}
+
+function pendingFromUnknown(entry: unknown): readonly PendingPropertyRow[] {
+  const record = asRecord(entry)
+  if (record === undefined) return []
+  const key = readOwn(record, 'key')
+  if (!isSafePropertyKey(key)) return []
+  const inferredType = inferredTypeOf(readOwn(record, 'inferredType'))
+  const seen = optionalNumber(record, 'seenCount') ?? 0
+  return [
+    {
+      key,
+      label: firstString(record, ['label']) ?? humanizePropertyKey(key),
+      typeLabel: plainTypeLabel(inferredType),
+      seenCount: Math.max(0, Math.floor(seen)),
+      suggestedDescription: sanitizeDescription(readOwn(record, 'suggestedDescription') ?? '') ?? '',
+    },
+  ]
+}
+
+export function readPropertyApprovalSlots(model: Readonly<Record<string, unknown>>): PropertyApprovalSlots {
+  const raw = readOwn(model, 'pending')
+  const pending = Array.isArray(raw) ? raw.flatMap(pendingFromUnknown) : []
+  const remaining = pending.length
+  return {
+    pending,
+    pendingTruncated: readOwn(model, 'pendingTruncated') === true,
+    appliesFromNote: readModelString(model, 'appliesFromNote', 'Approved fields apply to events received after approval.'),
+    eyebrow: readModelString(model, 'eyebrow', remaining === 0 ? 'All caught up' : `${remaining} new fields to review`),
+    headline: readModelString(model, 'headline', 'New details waiting for review'),
+    copy: readModelString(model, 'copy', 'Approve fields you want to slice and ask questions about.'),
+  }
 }
