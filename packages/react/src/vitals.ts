@@ -1,7 +1,7 @@
 "use client";
 
-import { createVitalsTracker } from '@foggle/core'
-import type { VitalSnapshot, VitalsTracker } from '@foggle/core'
+import { createVitalsTracker } from '@foggle/web'
+import type { VitalSnapshot, VitalsTracker } from '@foggle/web'
 
 interface LayoutShiftLike extends PerformanceEntry {
   value: number

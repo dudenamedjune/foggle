@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { VitalSnapshot } from '@foggle/core'
+import type { VitalSnapshot } from '@foggle/web'
 import { observeVitals } from '../src/vitals.js'
 
 class FakeObserver {

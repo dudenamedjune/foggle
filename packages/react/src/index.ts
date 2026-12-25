@@ -19,13 +19,24 @@ export {
   clearAnonymousId,
   sessionStorageSafe,
 } from '@foggle/core'
+export { productWebAdapter, toWebEventView } from '@foggle/web'
+
+export type {
+  FoggleEvent,
+  FoggleEventV2,
+  FoggleSink,
+  FoggleStorage,
+  CloudSink,
+  CloudSinkOptions,
+  CloudSinkContentType,
+  CloudSinkOverflowPolicy,
+  CloudSinkFlushOptions,
+  AnonymousIdOptions,
+} from '@foggle/core'
 
 export type {
   FoggleConfig,
-  FoggleEvent,
-  FoggleSink,
   FoggleStatsSync,
-  FoggleStorage,
   LoadMode,
   LocationSource,
   Profile,
@@ -39,10 +50,5 @@ export type {
   ScoreContext,
   SignalRule,
   CadenceConfig,
-  CloudSink,
-  CloudSinkOptions,
-  CloudSinkContentType,
-  CloudSinkOverflowPolicy,
-  CloudSinkFlushOptions,
-  AnonymousIdOptions,
-} from '@foggle/core'
+  WebEventView,
+} from '@foggle/web'

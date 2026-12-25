@@ -1,4 +1,4 @@
-import type { FoggleConfig } from '@foggle/core'
+import type { FoggleConfig } from '@foggle/web'
 
 /** Bump together with dashboard/build.mjs when widget code changes. */
 export const DEMO_BUILD_ID = 'northstar-2026.12'

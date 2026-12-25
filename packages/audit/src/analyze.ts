@@ -1,5 +1,6 @@
-import { correctedRates } from '@foggle/core'
-import type { FoggleEvent, PositionSample } from '@foggle/core'
+import type { FoggleEventV2 } from '@foggle/core'
+import { correctedRates, toWebEventView } from '@foggle/web'
+import type { PositionSample } from '@foggle/web'
 import { matchAny } from './match.js'
 import type {
   AuditReport,
@@ -8,6 +9,8 @@ import type {
   WidgetMapping,
   WidgetReport,
 } from './types.js'
+
+type FoggleEvent = FoggleEventV2
 
 export const DEFAULT_INFRA = ['node_modules/', '*/node_modules/*']
 
@@ -79,32 +82,22 @@ function closure(metafile: EsbuildMetafile, seeds: string[]): Set<string> {
 }
 
 function samplesFromEvents(events: FoggleEvent[], buildId?: string): PositionSample[] {
-  const samples: PositionSample[] = []
-  for (const event of events) {
-    if (!event.widget) continue
-    if (buildId !== undefined && event.buildId !== buildId) continue
-    // Sampled events are weighted back to the population they came from.
+  return events.flatMap((raw) => {
+    const event = toWebEventView(raw)
+    if (!event.widget) return []
+    if (buildId !== undefined && event.buildId !== buildId) return []
     const rate = event.sampleRate
-    if (typeof rate === 'number' && rate <= 0) continue
+    if (typeof rate === 'number' && rate <= 0) return []
     const weight = typeof rate === 'number' && rate < 1 ? 1 / rate : 1
     const position = event.position ?? 0
     if (event.kind === 'impression') {
-      samples.push({
-        widget: event.widget,
-        position,
-        impressions: weight,
-        interactions: 0,
-      })
-    } else if (event.kind === 'interaction') {
-      samples.push({
-        widget: event.widget,
-        position,
-        impressions: 0,
-        interactions: weight,
-      })
+      return [{ widget: event.widget, position, impressions: weight, interactions: 0 }]
     }
-  }
-  return samples
+    if (event.kind === 'interaction') {
+      return [{ widget: event.widget, position, impressions: 0, interactions: weight }]
+    }
+    return []
+  })
 }
 
 function count(value: number): string {

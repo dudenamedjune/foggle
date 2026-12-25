@@ -1,4 +1,4 @@
-import type { LoadMode } from '@foggle/core'
+import type { LoadMode } from '@foggle/web'
 import type { AuditReport, WidgetReport } from './types.js'
 
 export type SuggestionKind = 'split' | 'defer' | 'lazy-load' | 'collect-data' | 'keep'

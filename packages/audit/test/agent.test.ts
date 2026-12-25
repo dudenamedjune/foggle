@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { FoggleEvent } from '@foggle/core'
+import type { FoggleEventV2 } from '@foggle/core'
 import { createAgentPlan, renderAgentBrief } from '../src/agent.js'
 import { analyze } from '../src/analyze.js'
 import { suggestWidgets } from '../src/suggestions.js'
 import type { EsbuildMetafile, WidgetMapping } from '../src/types.js'
+
+type FoggleEvent = FoggleEventV2
 
 const metafile: EsbuildMetafile = {
   inputs: {
@@ -53,10 +55,9 @@ function events(): FoggleEvent[] {
       list.push({
         id: `${widget}-${kind}-${i}`,
         ts: 0,
-        v: 1,
-        kind,
-        widget,
-        position: 0,
+        v: 2,
+        event: kind === 'impression' ? '$impression' : '$interaction',
+        properties: { widget, position: 0 },
         buildId: 'b1',
       })
     }

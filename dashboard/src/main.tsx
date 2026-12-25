@@ -11,7 +11,15 @@ import type {
   WidgetMapping,
   WidgetReport,
 } from '@foggle/audit'
-import type { FoggleEvent, FoggleEventKind } from '@foggle/core'
+import type { FoggleEventV2 } from '@foggle/core'
+import { toWebEventView } from '@foggle/web'
+import type { FoggleEventKind, WebEventView } from '@foggle/web'
+
+type FoggleEvent = WebEventView
+
+function asViews(events: readonly FoggleEventV2[]): FoggleEvent[] {
+  return events.map(toWebEventView)
+}
 import { WIDGET_LABELS } from '../../demo/src/config'
 import { DemoExperience } from '../../demo/src/experience'
 import { useLiveDemo } from '../../demo/src/useLiveDemo'
@@ -443,7 +451,7 @@ function countEvents(events: FoggleEvent[]): Record<FoggleEventKind, number> {
     vital: 0,
   }
   for (const event of events) {
-    if (event.kind in counts) counts[event.kind] += 1
+    if (event.kind !== undefined && event.kind in counts) counts[event.kind] += 1
   }
   return counts
 }
@@ -465,6 +473,7 @@ function eventTokens(event: FoggleEvent): EventToken[] {
   const push = (label: string, value: string | number | undefined) => {
     if (value !== undefined && value !== '') tokens.push({ label, value: String(value) })
   }
+  if (event.kind === undefined) return tokens
   switch (event.kind) {
     case 'impression':
       push('pos', event.position)
@@ -1084,10 +1093,10 @@ function OverviewView({
             <>
               <span className="studio-hero-signal">
                 <i
-                  className={`studio-ev-dot studio-ev-kind-${lastEvent.kind}`}
+                  className={`studio-ev-dot studio-ev-kind-${lastEvent.kind ?? 'unknown'}`}
                   aria-hidden="true"
                 />
-                <span className="studio-hero-signal-label">{EVENT_KIND_LABEL[lastEvent.kind]}</span>
+                <span className="studio-hero-signal-label">{EVENT_KIND_LABEL[lastEvent.kind ?? 'navigation']}</span>
                 <span className="studio-hero-signal-target">
                   {lastEvent.widget ?? lastEvent.route ?? 'app'}
                 </span>
@@ -1340,9 +1349,9 @@ function OverviewView({
             {recent.map((event) => (
               <li className="studio-recent-row" key={event.id}>
                 <span className="studio-recent-time">{formatTime(event.ts)}</span>
-                <span className={`studio-ev-kind studio-ev-kind-${event.kind}`}>
-                  <Icon name={EVENT_KIND_ICON[event.kind]} size={13} />
-                  {EVENT_KIND_LABEL[event.kind]}
+                <span className={`studio-ev-kind studio-ev-kind-${event.kind ?? 'unknown'}`}>
+                  <Icon name={EVENT_KIND_ICON[event.kind ?? 'navigation']} size={13} />
+                  {EVENT_KIND_LABEL[event.kind ?? 'navigation']}
                 </span>
                 <code className="studio-recent-widget">{event.widget ?? 'n/a'}</code>
                 <span className="studio-recent-detail">
@@ -2263,9 +2272,9 @@ function EventsView({ events }: { events: FoggleEvent[] }) {
                       <time dateTime={new Date(event.ts).toISOString()}>{formatTime(event.ts)}</time>
                     </td>
                     <td>
-                      <span className={`studio-ev-kind studio-ev-kind-${event.kind}`}>
-                        <Icon name={EVENT_KIND_ICON[event.kind]} size={13} />
-                        {EVENT_KIND_LABEL[event.kind]}
+                      <span className={`studio-ev-kind studio-ev-kind-${event.kind ?? 'unknown'}`}>
+                        <Icon name={EVENT_KIND_ICON[event.kind ?? 'navigation']} size={13} />
+                        {EVENT_KIND_LABEL[event.kind ?? 'navigation']}
                       </span>
                     </td>
                     <td>
@@ -2380,7 +2389,7 @@ function App() {
     setTab('widgets')
   }
 
-  const events = controller.events
+  const events = asViews(controller.events)
 
   // Counting events is cheap and drives the always-visible Topbar, so it stays
   // urgent. The report (analyze) and suggestions are heavier and only feed the
@@ -2394,7 +2403,7 @@ function App() {
       analyze({
         metafile: METAFILE,
         widgets: WIDGET_MAP,
-        events: deferredEvents,
+        events: controller.events,
         buildId: BUILD_ID,
         minBytes: MIN_BYTES,
         minImpressions: MIN_IMPRESSIONS,

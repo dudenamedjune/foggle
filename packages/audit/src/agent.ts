@@ -1,4 +1,4 @@
-import type { LoadMode } from '@foggle/core'
+import type { LoadMode } from '@foggle/web'
 import type { Suggestion, SuggestionKind } from './suggestions.js'
 import type { AuditReport, WidgetReport } from './types.js'
 

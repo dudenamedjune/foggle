@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
-import type { LoadMode, Profile, WidgetConfig } from '@foggle/core'
+import type { LoadMode, Profile, WidgetConfig } from '@foggle/web'
 import { useFoggleRuntime } from './context.js'
 import type { FoggleRuntime } from './context.js'
 import { useContinuousDwell, useDwell, useInView, useLiveInView } from './hooks.js'

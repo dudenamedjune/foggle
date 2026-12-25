@@ -14,6 +14,7 @@
     "paths": {
       "@foggle/audit": ["../packages/audit/src/index.ts"],
       "@foggle/core": ["../packages/core/src/index.ts"],
+      "@foggle/web": ["../packages/web/src/index.ts"],
       "foggle": ["../packages/react/src/index.ts"]
     }
   },

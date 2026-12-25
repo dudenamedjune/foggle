@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { memoryStorage } from '@foggle/core'
-import type { FoggleConfig, Profile } from '@foggle/core'
+import type { FoggleConfig, Profile } from '@foggle/web'
 import { FoggleProvider } from '../src/provider.js'
 import { FoggleSlot } from '../src/slot.js'
 

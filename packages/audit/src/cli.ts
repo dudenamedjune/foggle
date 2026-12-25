@@ -60,7 +60,7 @@ export function runCli(argv: string[]): number {
   const metafile = readJson<EsbuildMetafile>(values.metafile)
   const widgets = readJson<WidgetMapping[]>(values.map)
   const events = values.events
-    ? readJson<import('@foggle/core').FoggleEvent[]>(values.events)
+    ? readJson<import('@foggle/core').FoggleEventV2[]>(values.events)
     : undefined
   const infra = values.infra ? values.infra.split(',').map((s) => s.trim()) : undefined
 

@@ -2,11 +2,13 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { FoggleEvent } from '@foggle/core'
+import type { FoggleEventV2 } from '@foggle/core'
 import { analyze } from '../src/analyze.js'
 import { runCli } from '../src/cli.js'
 import { renderMarkdown } from '../src/report.js'
 import type { EsbuildMetafile, WidgetMapping } from '../src/types.js'
+
+type FoggleEvent = FoggleEventV2
 
 function fixture<T>(name: string): T {
   return JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8')) as T
@@ -18,14 +20,14 @@ const widgets = fixture<WidgetMapping[]>('widgets.json')
 function events(): FoggleEvent[] {
   const list: FoggleEvent[] = []
   for (let i = 0; i < 10; i++) {
-    list.push({ id: `ai${i}`, ts: 0, v: 1, kind: 'impression', widget: 'widget.a', position: 0 })
-    list.push({ id: `bi${i}`, ts: 0, v: 1, kind: 'impression', widget: 'widget.b', position: 1 })
+    list.push({ id: `ai${i}`, ts: 0, v: 2, event: '$impression', properties: { widget: 'widget.a', position: 0 } })
+    list.push({ id: `bi${i}`, ts: 0, v: 2, event: '$impression', properties: { widget: 'widget.b', position: 1 } })
   }
   for (let i = 0; i < 3; i++) {
-    list.push({ id: `ax${i}`, ts: 0, v: 1, kind: 'interaction', widget: 'widget.a', position: 0 })
+    list.push({ id: `ax${i}`, ts: 0, v: 2, event: '$interaction', properties: { widget: 'widget.a', position: 0 } })
   }
   for (let i = 0; i < 2; i++) {
-    list.push({ id: `bx${i}`, ts: 0, v: 1, kind: 'interaction', widget: 'widget.b', position: 1 })
+    list.push({ id: `bx${i}`, ts: 0, v: 2, event: '$interaction', properties: { widget: 'widget.b', position: 1 } })
   }
   return list
 }
@@ -220,18 +222,16 @@ describe('widget audit', () => {
     const lowEngagement: FoggleEvent[] = Array.from({ length: 100 }, (_, i) => ({
       id: `e${i}`,
       ts: 0,
-      v: 1 as const,
-      kind: 'impression' as const,
-      widget: 'widget.a',
-      position: 0,
+      v: 2 as const,
+      event: '$impression',
+      properties: { widget: 'widget.a', position: 0 },
     }))
     lowEngagement.push({
       id: 'click',
       ts: 0,
-      v: 1,
-      kind: 'interaction',
-      widget: 'widget.a',
-      position: 0,
+      v: 2,
+      event: '$interaction',
+      properties: { widget: 'widget.a', position: 0 },
     })
 
     const report = analyze({
@@ -288,11 +288,11 @@ describe('widget audit', () => {
     }
     const events: FoggleEvent[] = []
     for (let i = 0; i < 200; i++) {
-      events.push({ id: `ti${i}`, ts: 0, v: 1, kind: 'impression', widget: 'top', position: 0 })
+      events.push({ id: `ti${i}`, ts: 0, v: 2, event: '$impression', properties: { widget: 'top', position: 0 } })
     }
     for (let i = 0; i < 100; i++) {
-      events.push({ id: `tx${i}`, ts: 0, v: 1, kind: 'interaction', widget: 'top', position: 0 })
-      events.push({ id: `li${i}`, ts: 0, v: 1, kind: 'impression', widget: 'lower', position: 1 })
+      events.push({ id: `tx${i}`, ts: 0, v: 2, event: '$interaction', properties: { widget: 'top', position: 0 } })
+      events.push({ id: `li${i}`, ts: 0, v: 2, event: '$impression', properties: { widget: 'lower', position: 1 } })
     }
     const options = {
       metafile: meta,
@@ -331,9 +331,9 @@ describe('widget audit', () => {
     }
     const events: FoggleEvent[] = []
     for (let i = 0; i < 100; i++) {
-      events.push({ id: `i${i}`, ts: 0, v: 1, kind: 'impression', widget: 'a', position: 0 })
+      events.push({ id: `i${i}`, ts: 0, v: 2, event: '$impression', properties: { widget: 'a', position: 0 } })
     }
-    events.push({ id: 'x', ts: 0, v: 1, kind: 'interaction', widget: 'a', position: 0 })
+    events.push({ id: 'x', ts: 0, v: 2, event: '$interaction', properties: { widget: 'a', position: 0 } })
     const report = analyze({
       metafile: meta,
       widgets: [{ id: 'a', patterns: ['src/widgets/a/'] }],
@@ -353,10 +353,9 @@ describe('widget audit', () => {
       list.push({
         id: `a${i}`,
         ts: 0,
-        v: 1,
-        kind: 'impression',
-        widget: 'widget.a',
-        position: 0,
+        v: 2,
+        event: '$impression',
+        properties: { widget: 'widget.a', position: 0 },
         sampleRate: 0.5,
         buildId: 'build-1',
       })
@@ -365,10 +364,9 @@ describe('widget audit', () => {
       list.push({
         id: `ax${i}`,
         ts: 0,
-        v: 1,
-        kind: 'interaction',
-        widget: 'widget.a',
-        position: 0,
+        v: 2,
+        event: '$interaction',
+        properties: { widget: 'widget.a', position: 0 },
         buildId: 'build-1',
       })
     }
@@ -376,10 +374,9 @@ describe('widget audit', () => {
       list.push({
         id: `bi${i}`,
         ts: 0,
-        v: 1,
-        kind: 'impression',
-        widget: 'widget.a',
-        position: 0,
+        v: 2,
+        event: '$impression',
+        properties: { widget: 'widget.a', position: 0 },
         buildId: 'build-2',
       })
     }
@@ -387,10 +384,9 @@ describe('widget audit', () => {
       list.push({
         id: `bx${i}`,
         ts: 0,
-        v: 1,
-        kind: 'interaction',
-        widget: 'widget.a',
-        position: 0,
+        v: 2,
+        event: '$interaction',
+        properties: { widget: 'widget.a', position: 0 },
         buildId: 'build-2',
       })
     }
