@@ -1,5 +1,6 @@
 import { html } from 'lit'
 import { FoggleCardBase } from './cardBase.js'
+import { readModelString } from './cardModel.js'
 
 const ENTITLEMENT_ROWS = [
   {
@@ -63,11 +64,18 @@ export class FoggleEntitlementCard extends FoggleCardBase {
   }
 
   private renderInformational() {
+    const model = this.model()
+    const title = readModelString(model, 'title', '90-day history and automated PRs are on Pro')
+    const copy = readModelString(
+      model,
+      'copy',
+      "Your current workspace includes 24-hour and 7-day Golden Path views plus follow-up prompts for this chat. Plan changes happen on Foggle's website, never inside chat.",
+    )
     return html`
       <section class="card-surface" aria-label="Plan information">
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
-        <h2 class="state-title">90-day history and automated PRs are on Pro</h2>
-        <p class="state-copy">Your current workspace includes 24-hour and 7-day Golden Path views plus follow-up prompts for this chat. Plan changes happen on Foggle's website, never inside chat.</p>
+        <h2 class="state-title">${title}</h2>
+        <p class="state-copy">${copy}</p>
         <ul class="ent-rows">
           ${ENTITLEMENT_ROWS.map(
             (row) => html`<li><span class="ent-tag">${row.tag}</span><span>${row.copy}</span></li>`,

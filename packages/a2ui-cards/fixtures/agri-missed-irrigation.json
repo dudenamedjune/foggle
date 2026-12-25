@@ -1,0 +1,269 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "foggle_domain_agri_missed_irrigation",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "layout"
+        },
+        {
+          "id": "layout",
+          "component": "Column",
+          "children": [
+            "title",
+            "window",
+            "score_label",
+            "score",
+            "zones_title",
+            "zones_0",
+            "zones_1",
+            "zones_2",
+            "zones_3",
+            "zones_4",
+            "zones_div",
+            "alerts_title",
+            "alerts_0",
+            "alerts_1",
+            "alerts_2",
+            "alerts_div",
+            "path_title",
+            "path_0",
+            "path_1",
+            "path_2",
+            "path_3",
+            "path_div",
+            "prompts_title",
+            "prompts_row"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Missed irrigation summary",
+          "variant": "body"
+        },
+        {
+          "id": "window",
+          "component": "Text",
+          "text": "Last 7 days, 24 zones",
+          "variant": "caption"
+        },
+        {
+          "id": "score_label",
+          "component": "Text",
+          "text": "Scheduled cycles completed on time",
+          "variant": "caption"
+        },
+        {
+          "id": "score",
+          "component": "Text",
+          "text": {
+            "@path": "/summary/onTimeRate"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "zones_title",
+          "component": "Text",
+          "text": "Zone conformance, on-time cycles",
+          "variant": "body"
+        },
+        {
+          "id": "zones_0",
+          "component": "Text",
+          "text": "Zone A north orchard: 96%",
+          "variant": "caption"
+        },
+        {
+          "id": "zones_1",
+          "component": "Text",
+          "text": "Zone B south orchard: 91%",
+          "variant": "caption"
+        },
+        {
+          "id": "zones_2",
+          "component": "Text",
+          "text": "Zone C vineyard rows 1-20: 74%",
+          "variant": "caption"
+        },
+        {
+          "id": "zones_3",
+          "component": "Text",
+          "text": "Zone D vineyard rows 21-40: 58%, needs a fix",
+          "variant": "caption"
+        },
+        {
+          "id": "zones_4",
+          "component": "Text",
+          "text": "Zone E greenhouse: 99%",
+          "variant": "caption"
+        },
+        {
+          "id": "zones_div",
+          "component": "Divider"
+        },
+        {
+          "id": "alerts_title",
+          "component": "Text",
+          "text": "Missed irrigation alerts",
+          "variant": "body"
+        },
+        {
+          "id": "alerts_0",
+          "component": "Text",
+          "text": "Zone D missed 9 of 21 scheduled cycles, 6 of them overnight.",
+          "variant": "caption"
+        },
+        {
+          "id": "alerts_1",
+          "component": "Text",
+          "text": "Valve D-3 reported no flow on 5 consecutive cycles.",
+          "variant": "caption"
+        },
+        {
+          "id": "alerts_2",
+          "component": "Text",
+          "text": "Soil moisture in zone D fell below target on 3 days.",
+          "variant": "caption"
+        },
+        {
+          "id": "alerts_div",
+          "component": "Divider"
+        },
+        {
+          "id": "path_title",
+          "component": "Text",
+          "text": "Valve path for zone D",
+          "variant": "body"
+        },
+        {
+          "id": "path_0",
+          "component": "Text",
+          "text": "Schedule fired: 21",
+          "variant": "caption"
+        },
+        {
+          "id": "path_1",
+          "component": "Text",
+          "text": "Valve D-3 opened: 16",
+          "variant": "caption"
+        },
+        {
+          "id": "path_2",
+          "component": "Text",
+          "text": "Flow detected: 12",
+          "variant": "caption"
+        },
+        {
+          "id": "path_3",
+          "component": "Text",
+          "text": "Cycle completed: 12",
+          "variant": "caption"
+        },
+        {
+          "id": "path_div",
+          "component": "Divider"
+        },
+        {
+          "id": "prompts_title",
+          "component": "Text",
+          "text": "Suggested follow-ups",
+          "variant": "caption"
+        },
+        {
+          "id": "prompts_row",
+          "component": "Row",
+          "children": [
+            "prompt_0",
+            "prompt_1",
+            "prompt_2"
+          ]
+        },
+        {
+          "id": "prompt_0_label",
+          "component": "Text",
+          "text": "Why did valve D-3 stop opening overnight?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_0",
+          "component": "Button",
+          "child": "prompt_0_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Why did valve D-3 stop opening overnight?",
+              "context": {
+                "prompt": "Why did valve D-3 stop opening overnight?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Why did valve D-3 stop opening overnight?"
+          }
+        },
+        {
+          "id": "prompt_1_label",
+          "component": "Text",
+          "text": "Which zones are trending toward missed cycles?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_1",
+          "component": "Button",
+          "child": "prompt_1_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Which zones are trending toward missed cycles?",
+              "context": {
+                "prompt": "Which zones are trending toward missed cycles?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Which zones are trending toward missed cycles?"
+          }
+        },
+        {
+          "id": "prompt_2_label",
+          "component": "Text",
+          "text": "Show soil moisture for zone D over the last 7 days",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_2",
+          "component": "Button",
+          "child": "prompt_2_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Show soil moisture for zone D over the last 7 days",
+              "context": {
+                "prompt": "Show soil moisture for zone D over the last 7 days"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Show soil moisture for zone D over the last 7 days"
+          }
+        }
+      ],
+      "dataModel": {
+        "summary": {
+          "onTimeRate": "84%",
+          "missedCycles": 9,
+          "actors": 12
+        },
+        "domain": "agriculture"
+      }
+    }
+  }
+]

@@ -73,4 +73,4 @@ Shadow DOM encapsulates style. It is not an XSS boundary. Every A2UI payload fie
 
 ## Package boundary
 
-This package depends on `@foggle/core` for shared types such as `LoadMode`. `@foggle/core` and `pnpm pack:npm` stay free of Lit and UI dependencies.
+This package keeps `LoadMode` local to the Product Web preset types. `@foggle/core` stays domain-agnostic, and `pnpm pack:npm` stays free of Lit and UI dependencies.

@@ -1,19 +1,7 @@
 import { html } from 'lit'
 import { FoggleCardBase } from './cardBase.js'
-
-const PATH_STEPS = [
-  { name: 'Landing', pct: 100, snag: false },
-  { name: 'Pricing', pct: 48, snag: false },
-  { name: 'Checkout', pct: 19, snag: true },
-  { name: 'Completed', pct: 11, snag: false },
-] as const
-
-const PROMPTS = [
-  'Show where people drop off',
-  'Who visits most often?',
-  'Make my homepage faster',
-  'Write a fix for checkout',
-] as const
+import { readFunnelSlots, suppressionNote, type FunnelSlots } from './cardSlots.js'
+import { clampFinite } from './svgGeometry.js'
 
 export class FogglePathCard extends FoggleCardBase {
   override render() {
@@ -25,9 +13,13 @@ export class FogglePathCard extends FoggleCardBase {
     return this.renderPopulated()
   }
 
+  private slots(): FunnelSlots {
+    return readFunnelSlots(this.model())
+  }
+
   private renderLoading() {
     return html`
-      <section class="card-surface" aria-busy="true" aria-label="Loading most common path">
+      <section class="card-surface" aria-busy="true" aria-label="Loading step sequence">
         <span class="skel skel-w-160 skel-h-22"></span>
         <ul class="path-list">
           ${[0, 1, 2, 3].map(
@@ -46,21 +38,23 @@ export class FogglePathCard extends FoggleCardBase {
   }
 
   private renderEmpty() {
+    const slots = this.slots()
     return html`
-      <section class="card-surface" aria-label="Most common path empty state">
-        <h2 class="state-title">No visitor path yet</h2>
-        <p class="state-copy">Collect a few visitor sessions first so this card can show where people drop off.</p>
+      <section class="card-surface" aria-label="Step sequence empty state">
+        <h2 class="state-title">${slots.emptyTitle}</h2>
+        <p class="state-copy">${slots.emptyCopy}</p>
         <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Check local setup" @click=${() => this.emitAction('run_first_check', { card: 'path' })}>Check local setup</button>
       </section>
     `
   }
 
   private renderError() {
+    const slots = this.slots()
     return html`
-      <section class="card-surface" role="alert" aria-label="Most common path error">
+      <section class="card-surface" role="alert" aria-label="Step sequence error">
         <span class="live-line"><span class="dot err"></span>Path unavailable</span>
-        <h2 class="state-title">Could not load the most common path</h2>
-        <p class="state-copy">Retry to refresh the drop-off steps for this chat.</p>
+        <h2 class="state-title">${slots.errorTitle}</h2>
+        <p class="state-copy">${slots.errorCopy}</p>
         <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Retry path" @click=${() => this.emitAction('retry_path', { card: 'path' })}>Retry path</button>
       </section>
     `
@@ -78,26 +72,30 @@ export class FogglePathCard extends FoggleCardBase {
   }
 
   private renderPopulated() {
+    const slots = this.slots()
+    const note = suppressionNote(slots.actorKind, slots.suppressedGroups)
     return html`
-      <section class="card-surface" aria-label="Most common path">
-        <h2 class="section-title">Most common path</h2>
+      <section class="card-surface" aria-label=${slots.title}>
+        <h2 class="section-title">${slots.title}</h2>
         <ul class="path-list">
-          ${PATH_STEPS.map(
-            (step) => html`
+          ${slots.steps.map((step) => {
+            const width = clampFinite(step.pct, 0, 100, 0)
+            return html`
               <li class="path-row">
-                <span class="path-name">${step.name}</span>
-                <svg class="path-bar ${step.snag ? 'snag' : ''}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                <span class="path-name">${step.label}</span>
+                <svg class="path-bar ${step.snag === true ? 'snag' : ''}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
                   <rect class="track" x="0" y="0" width="100" height="6" rx="3"></rect>
-                  <rect class="fill" x="0" y="0" width=${step.pct} height="6" rx="3"></rect>
+                  <rect class="fill" x="0" y="0" width=${width} height="6" rx="3"></rect>
                 </svg>
-                <span class="path-pct">${step.pct}%</span>
+                <span class="path-pct">${width}%</span>
               </li>
-            `,
-          )}
+            `
+          })}
         </ul>
-        <p class="path-note">Most people drop off between Pricing and Checkout. Fixing the Safari snag should help right away.</p>
+        <p class="path-note">${slots.insight}</p>
+        ${note === undefined ? html`` : html`<p class="path-note">${note}</p>`}
         <div class="pills-grid">
-          ${PROMPTS.map(
+          ${slots.suggestedPrompts.map(
             (prompt) => html`<button type="button" class="pill-btn" aria-label=${prompt} @click=${() => this.emitAction('send_prompt', { prompt })}>${prompt}</button>`,
           )}
         </div>

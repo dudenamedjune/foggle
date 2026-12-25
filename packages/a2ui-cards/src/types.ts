@@ -1,6 +1,4 @@
-import type { LoadMode } from '@foggle/core'
-
-export type { LoadMode }
+export type LoadMode = 'eager' | 'visible' | 'intent' | 'idle'
 
 export type Plan = 'free' | 'pro'
 export type TimeWindow = '7d' | '30d' | '90d'

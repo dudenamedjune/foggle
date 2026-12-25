@@ -13,6 +13,10 @@ export { FogglePathCard, pathCardTag } from './elements/pathCard.js'
 export { FoggleEntitlementCard, entitlementCardTag } from './elements/entitlementCard.js'
 export type { FoggleActionDetail, FoggleCardState } from './elements/cardModel.js'
 export { DEFAULT_UPGRADE_URL, safeUpgradeUrl } from './elements/cardModel.js'
+export { normalizeHostCardAction, type HostCardAction } from './elements/hostAction.js'
+export { sanitizePrompt, quoteIdentifier } from './security/promptGuard.js'
+export { primitiveForQueryShape, surfaceIdForPrimitive } from './cards/slotMapping.js'
+export type { LoadMode } from './types.js'
 export {
   buildConformanceCard,
   buildFindingsCard,

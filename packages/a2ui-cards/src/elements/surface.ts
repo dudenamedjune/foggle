@@ -8,6 +8,7 @@ import { readOwn } from '../security/prototype.js'
 import { foggleCardTokens } from '../styles/tokens.js'
 import type { A2uiComponent, RendererActionEvent } from '../types.js'
 import { sanitizeNavigationUrl } from '../security/urls.js'
+import { sanitizePrompt } from '../security/promptGuard.js'
 import {
   rejectTemplateExpansion,
   startRenderWalk,
@@ -148,6 +149,8 @@ export class FoggleA2uiSurface extends LitElement {
   private dispatchAction(surface: SurfaceState, component: A2uiComponent, event: object): void {
     const name = readOwn(event, 'name')
     if (typeof name !== 'string') return
+    const context = guardedActionContext(name, resolveContext(readOwn(event, 'context'), surface.dataModel))
+    if (context === undefined) return
     const payload: RendererActionEvent = {
       version: '1.0',
       action: {
@@ -156,7 +159,7 @@ export class FoggleA2uiSurface extends LitElement {
         surfaceId: surface.surfaceId,
         sourceComponentId: component.id,
         timestamp: new Date().toISOString(),
-        context: resolveContext(readOwn(event, 'context'), surface.dataModel),
+        context,
       },
     }
     this.dispatchEvent(new CustomEvent('a2ui-action', { detail: payload, bubbles: true, composed: true }))
@@ -293,4 +296,14 @@ function resolveContext(raw: unknown, model: unknown): Readonly<Record<string, u
       .filter((key) => Object.hasOwn(raw, key))
       .map((key) => [key, resolveDynamic(readOwn(raw, key), model)]),
   )
+}
+
+function guardedActionContext(
+  name: string,
+  context: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> | undefined {
+  if (name !== 'send_prompt') return context
+  const prompt = sanitizePrompt(context.prompt)
+  if (prompt === undefined) return undefined
+  return { ...context, prompt }
 }

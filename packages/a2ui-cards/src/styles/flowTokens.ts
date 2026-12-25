@@ -350,13 +350,27 @@ export const flowCardStyles = css`
   }
   .path-row {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr) 38px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     font-size: 13px;
     line-height: 18px;
   }
-  .path-name { color: var(--foggle-on-surface-variant, #C3C8D2); }
+  .path-name {
+    color: var(--foggle-on-surface-variant, #C3C8D2);
+    overflow-wrap: anywhere;
+  }
+  .score-ring {
+    width: 96px;
+    height: 96px;
+    display: block;
+    justify-self: end;
+  }
+  .score-ring .track { stroke: var(--foggle-track, #1C2029); stroke-width: 8; }
+  .score-ring .fill { stroke: var(--foggle-gold, #E8C56B); stroke-width: 8; stroke-linecap: round; }
+  .spark.neutral .area { fill: var(--foggle-bar); }
+  .spark.neutral .line { stroke: var(--foggle-bar); }
+  .hl-status.neutral { color: var(--foggle-on-surface-variant, #C3C8D2); }
   .path-bar {
     width: 100%;
     height: 6px;

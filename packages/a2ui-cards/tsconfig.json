@@ -9,5 +9,5 @@
     "useDefineForClassFields": false
   },
   "include": ["src/**/*.ts", "src/**/*.json", "src/security/compiled/*.js"],
-  "references": [{ "path": "../core" }]
+  "references": []
 }

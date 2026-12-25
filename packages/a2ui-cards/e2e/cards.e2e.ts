@@ -17,6 +17,9 @@ const STILLS = [
   { name: 'chat-host-light-520', query: 'chat-light-520', width: 640, height: 1800 },
   { name: 'chat-host-mobile-340-dark', query: 'chat-dark-340', width: 420, height: 1800 },
   { name: 'card-states-sheet-dark', query: 'states', width: 1140, height: 1200 },
+  { name: 'golf-putting-greens', query: 'golf', width: 640, height: 2200 },
+  { name: 'factory-shift2-stalls', query: 'factory', width: 640, height: 2200 },
+  { name: 'agri-missed-irrigation', query: 'agri', width: 640, height: 2200 },
 ] as const
 
 test('renders Flow v2 cards, keeps CTAs labeled, and reports zero axe violations', async ({ page }) => {
@@ -157,6 +160,35 @@ test('blocks programmatic openUrl clicks and opens exactly once on a trusted cli
   expect(await page.evaluate(() => (window as Window & { __openedUrls?: string[] }).__openedUrls ?? [])).toEqual([
     'https://example.com/docs',
   ])
+})
+
+test('renders golf, factory, and agriculture cards with zero axe violations and no web copy', async ({ page }) => {
+  const views = [
+    { query: 'golf', marker: 'Putting greens drop-off' },
+    { query: 'factory', marker: 'Shift 2 stall breakdown' },
+    { query: 'agri', marker: 'Missed irrigation summary' },
+  ] as const
+  for (const view of views) {
+    await page.setViewportSize({ width: 800, height: 2200 })
+    await page.goto(`/?view=${view.query}`)
+    await expect(page.locator('foggle-conformance-card')).toContainText(view.marker)
+    await expect(page.locator('foggle-conformance-card')).not.toContainText('Golden Path')
+    await expect(page.locator('foggle-path-card')).not.toContainText('Most common path')
+    await expect(page.locator('foggle-highlights-card')).not.toContainText('What stood out today')
+    const inlineStyles = await page.evaluate(() => {
+      const hosts = [...document.querySelectorAll('*')]
+      const fromLight = hosts.filter((node) => node.hasAttribute('style')).length
+      const fromShadow = hosts.reduce((total, node) => {
+        const root = node.shadowRoot
+        if (root === null) return total
+        return total + [...root.querySelectorAll('[style]')].length
+      }, 0)
+      return fromLight + fromShadow
+    })
+    expect(inlineStyles).toBe(0)
+    const accessibility = await new AxeBuilder({ page }).analyze()
+    expect(accessibility.violations).toEqual([])
+  }
 })
 
 for (const view of STILLS) {
