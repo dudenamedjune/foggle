@@ -88,6 +88,51 @@ test('uses adoptedStyleSheets, 48px primary CTAs, AI copy, and no horizontal ove
   mobileOverflow.forEach((delta) => expect(delta).toBeLessThanOrEqual(0))
 })
 
+test('keeps dark cards dark when the OS prefers light', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 800, height: 1800 })
+  await page.goto('/?view=chat-dark-520')
+  const background = await page.locator('foggle-conformance-card').evaluate((node) => {
+    const card = node.shadowRoot?.querySelector('.card-editorial')
+    return card === null || card === undefined ? '' : getComputedStyle(card).backgroundColor
+  })
+  expect(background).toBe('rgb(17, 19, 24)')
+  await page.screenshot({ path: `${ARTIFACTS}/dark-host-os-light.png`, fullPage: true })
+})
+
+test('wraps KPI labels at 340px and keeps 520px status dots spaced', async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 1800 })
+  await page.goto('/?view=chat-dark-340')
+  const kpi = await page.locator('foggle-conformance-card').evaluate((node) => {
+    const label = node.shadowRoot?.querySelector('.kpi-lbl')
+    if (label === null || label === undefined) return { whiteSpace: '', height: 0 }
+    return { whiteSpace: getComputedStyle(label).whiteSpace, height: label.getBoundingClientRect().height }
+  })
+  expect(kpi.whiteSpace).not.toBe('nowrap')
+  expect(kpi.height).toBeGreaterThan(0)
+  await page.screenshot({ path: `${ARTIFACTS}/kpi-wrap-340.png`, fullPage: true })
+
+  await page.setViewportSize({ width: 800, height: 1800 })
+  await page.goto('/?view=chat-dark-520')
+  const dots = await page.locator('foggle-highlights-card').evaluate((node) => {
+    return [...(node.shadowRoot?.querySelectorAll('.hl-status') ?? [])].map((status) => {
+      const dot = status.querySelector('.dot')
+      const box = status.getBoundingClientRect()
+      const dotBox = dot?.getBoundingClientRect()
+      return {
+        gap: dotBox === undefined ? 0 : box.right - dotBox.right,
+        background: dot === null || dot === undefined ? '' : getComputedStyle(dot).backgroundColor,
+      }
+    })
+  })
+  expect(dots.length).toBeGreaterThan(0)
+  dots.forEach((dot) => {
+    expect(dot.gap).toBeGreaterThan(8)
+    expect(dot.background).not.toBe('rgba(0, 0, 0, 0)')
+  })
+  await page.screenshot({ path: `${ARTIFACTS}/dot-spacing-520.png`, fullPage: true })
+})
+
 test('keeps loading skeletons within 0px of populated height at 520px', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 2000 })
   await page.goto('/?view=chat-dark-520')
@@ -99,6 +144,17 @@ test('keeps loading skeletons within 0px of populated height at 520px', async ({
     })
     const loading = await page.locator(tag).evaluate((node) => node.getBoundingClientRect().height)
     expect(Math.abs(loading - populated), `${tag} populated ${populated} loading ${loading}`).toBeLessThanOrEqual(1)
+  }
+
+  await page.goto('/?view=golf')
+  for (const tag of ['foggle-conformance-card', 'foggle-highlights-card', 'foggle-path-card'] as const) {
+    const populated = await page.locator(tag).evaluate((node) => node.getBoundingClientRect().height)
+    await page.locator(tag).evaluate(async (node) => {
+      node.setAttribute('state', 'loading')
+      await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
+    })
+    const loading = await page.locator(tag).evaluate((node) => node.getBoundingClientRect().height)
+    expect(Math.abs(loading - populated), `${tag} golf populated ${populated} loading ${loading}`).toBeLessThanOrEqual(1)
   }
 })
 

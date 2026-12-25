@@ -251,12 +251,15 @@ function heroString(hero: Readonly<Record<string, unknown>> | undefined, key: st
   return fallback
 }
 
+const LEGEND_TONES = new Set(['ok', 'warn', 'err', 'neutral', 'unused'])
+
 function legendFromUnknown(entry: unknown): readonly { readonly tone: string; readonly label: string }[] {
   const record = asRecord(entry)
   if (record === undefined) return []
   const tone = readOwn(record, 'tone')
   const label = readOwn(record, 'label')
   if (typeof tone !== 'string' || typeof label !== 'string') return []
+  if (!LEGEND_TONES.has(tone)) return []
   return [{ tone, label }]
 }
 
@@ -269,13 +272,13 @@ function readLegend(
   if (Array.isArray(raw) && raw.length > 0) return raw.slice(0, 3).flatMap(legendFromUnknown)
   if (preset === 'product-web') {
     return [
-      { tone: 'gold', label: 'Core flows' },
+      { tone: 'ok', label: 'Core flows' },
       { tone: 'unused', label: 'Unused' },
       { tone: 'err', label: 'Needs a fix' },
     ]
   }
   return [
-    { tone: 'gold', label: 'Healthy' },
+    { tone: 'ok', label: 'Healthy' },
     { tone: 'unused', label: 'Idle' },
     { tone: 'err', label: 'Needs a look' },
   ]

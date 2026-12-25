@@ -21,8 +21,9 @@ function capUtf8Bytes(value: string, maxBytes: number): string {
 }
 
 function slotReplacement(slots: Readonly<Record<string, string>>, name: string): string {
+  if (!Object.hasOwn(slots, name)) return `{${name}}`
   const value = slots[name]
-  if (value === undefined) return `{${name}}`
+  if (typeof value !== 'string') return `{${name}}`
   return quoteIdentifier(value)
 }
 

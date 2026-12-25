@@ -71,6 +71,57 @@ describe('createFoggleClient', () => {
     client.dispose()
   })
 
+  it('drops a tracked event when adapter redact throws', async () => {
+    const sink = memorySink()
+    const client = createFoggleClient({
+      endpoint: 'https://in.foggle.test/v1/events',
+      writeKey: 'wk',
+      sinks: [sink],
+      consent: true,
+    })
+    client.use({
+      name: 'logistics',
+      version: '0.0.1',
+      events: [{ event: 'pallet.scanned' }],
+      redact() {
+        throw new Error('redact failed')
+      },
+    })
+    client.track('pallet.scanned', { warehouse: 'north' })
+    await client.flush()
+    expect(sink.events).toHaveLength(0)
+    client.dispose()
+  })
+
+  it('still flushes and disposes when collector stop throws', async () => {
+    const sink = memorySink()
+    const client = createFoggleClient({
+      endpoint: 'https://in.foggle.test/v1/events',
+      writeKey: 'wk',
+      sinks: [sink],
+      consent: true,
+    })
+    client.use({
+      name: 'logistics',
+      version: '0.0.1',
+      events: [{ event: 'pallet.scanned' }],
+      collectors: [
+        {
+          start() {
+            throw new Error('start failed')
+          },
+          stop() {
+            throw new Error('stop failed')
+          },
+        },
+      ],
+    })
+    client.track('pallet.scanned', { warehouse: 'north' })
+    expect(() => client.dispose()).not.toThrow()
+    await client.flush()
+    expect(sink.events).toHaveLength(1)
+  })
+
   it('drops tracked events when consent is false', async () => {
     const sink = memorySink()
     const client = createFoggleClient({

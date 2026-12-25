@@ -15,10 +15,10 @@ function asRecord(value: unknown): Readonly<Record<string, unknown>> {
 function guardedPayload(
   actionId: string,
   payload: Readonly<Record<string, unknown>>,
-): Readonly<Record<string, unknown>> {
+): Readonly<Record<string, unknown>> | undefined {
   if (actionId !== 'send_prompt') return payload
   const prompt = sanitizePrompt(payload.prompt)
-  if (prompt === undefined) return payload
+  if (prompt === undefined) return undefined
   return { ...payload, prompt }
 }
 
@@ -27,10 +27,12 @@ function fromFoggleAction(event: CustomEvent): HostCardAction | undefined {
   const surfaceId = detail.surfaceId
   const actionId = detail.actionId
   if (typeof surfaceId !== 'string' || typeof actionId !== 'string') return undefined
+  const payload = guardedPayload(actionId, asRecord(detail.payload))
+  if (payload === undefined) return undefined
   return {
     surfaceId,
     actionId,
-    payload: guardedPayload(actionId, asRecord(detail.payload)),
+    payload,
     source: 'foggle-action',
   }
 }
@@ -41,10 +43,12 @@ function fromA2uiAction(event: CustomEvent): HostCardAction | undefined {
   const surfaceId = action.surfaceId
   const actionId = action.name
   if (typeof surfaceId !== 'string' || typeof actionId !== 'string') return undefined
+  const payload = guardedPayload(actionId, asRecord(action.context))
+  if (payload === undefined) return undefined
   return {
     surfaceId,
     actionId,
-    payload: guardedPayload(actionId, asRecord(action.context)),
+    payload,
     source: 'a2ui-action',
   }
 }

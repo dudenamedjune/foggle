@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { registerFoggleA2uiElements } from '../src/elements/register.js'
 import { normalizeHostCardAction } from '../src/elements/hostAction.js'
-import { sanitizePrompt, quoteIdentifier } from '../src/security/promptGuard.js'
+import { sanitizePrompt, quoteIdentifier, fillPromptTemplate } from '../src/security/promptGuard.js'
+import { queryToCardSlots } from '../src/cards/queryCardMap.js'
+import { validateQueryRequest } from '../src/cards/queryValidate.js'
 import { primitiveForQueryShape, surfaceIdForPrimitive } from '../src/cards/slotMapping.js'
 import { suppressionNote } from '../src/elements/cardSlots.js'
 import { validateA2uiMessages } from '../src/security/validateMessage.js'
@@ -150,6 +152,34 @@ describe('send_prompt guard and host normalizer', () => {
     })
   })
 
+  it('fails closed on oversized, control-only, and non-string send_prompt payloads', () => {
+    const cases = [
+      { prompt: 'x'.repeat(201) },
+      { prompt: '\u0000\u202E' },
+      { prompt: 12 },
+    ] as const
+    cases.forEach((payload) => {
+      const foggle = new CustomEvent('foggle-action', {
+        detail: { surfaceId: 's1', actionId: 'send_prompt', payload },
+      })
+      const a2ui = new CustomEvent('a2ui-action', {
+        detail: {
+          version: '1.0',
+          action: { name: 'send_prompt', surfaceId: 's1', context: payload },
+        },
+      })
+      expect(normalizeHostCardAction(foggle)).toBeUndefined()
+      expect(normalizeHostCardAction(a2ui)).toBeUndefined()
+    })
+  })
+
+  it('ignores inherited prompt slots and non-string slot values', () => {
+    const slots = Object.create({ station: 'inherited' }) as Record<string, string>
+    slots.ok = 'ST6'
+    expect(fillPromptTemplate('Check {station}', slots)).toBe('Check {station}')
+    expect(fillPromptTemplate('Check {ok}', { ok: 12 as unknown as string })).toBe('Check {ok}')
+  })
+
   it('maps query shapes onto primitives and surface ids', () => {
     expect(primitiveForQueryShape({ template: 'aggregate', groupBy: [] })).toBe('metric_summary')
     expect(primitiveForQueryShape({ template: 'aggregate', groupBy: ['zone'] })).toBe('breakdown')
@@ -158,5 +188,69 @@ describe('send_prompt guard and host normalizer', () => {
     expect(surfaceIdForPrimitive('funnel', 'acme')).toBe('foggle_funnel_acme')
     expect(suppressionNote('person', 2)).toBe('Groups under 5 excluded for privacy')
     expect(suppressionNote('device', 2)).toBeUndefined()
+  })
+
+  it('maps a non-fixture projectId from catalog descriptions and quoted identifiers', () => {
+    const mapped = queryToCardSlots({
+      projectConfig: { projectId: 'proj_acme_mill', actorKind: 'device', propertyAllowlist: ['bay'] },
+      request: {
+        projectId: 'proj_acme_mill',
+        template: 'aggregate',
+        event: 'mill.jammed',
+        groupBy: ['bay'],
+      },
+      response: {
+        rows: [
+          { group: ['B2'], measures: { count: 9 } },
+          { group: ['B1'], measures: { count: 4 } },
+        ],
+        suppressedGroups: 0,
+        actorKind: 'device',
+      },
+      catalog: {
+        events: [{ name: 'mill.jammed', description: 'mill jammed during a shift' }],
+        properties: [{ key: 'bay', description: 'mill bay' }],
+      },
+    })
+    expect(mapped.surfaceId).toBe('foggle_breakdown_proj_acme_mill')
+    expect(mapped.preset).toBeUndefined()
+    expect(mapped.model?.title).toBe('mill jammed during a shift by mill bay')
+    expect(mapped.model?.items).toEqual([
+      { label: '"B2"', valueLabel: '9', barPct: 100 },
+      { label: '"B1"', valueLabel: '4', barPct: 44 },
+    ])
+  })
+
+  it('rejects NaN dates, the non-spec in operator, and identity filter keys', () => {
+    expect(
+      validateQueryRequest(
+        { projectId: 'proj_golf', from: 'not-a-date', to: '2026-12-25', template: 'aggregate' },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'invalid_window' })
+    expect(
+      validateQueryRequest(
+        {
+          projectId: 'proj_golf',
+          from: '2026-12-19',
+          to: '2026-12-25',
+          template: 'aggregate',
+          filters: [{ key: 'strokes', op: 'in', value: [1, 2] }],
+        },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'invalid_op' })
+    expect(
+      validateQueryRequest(
+        {
+          projectId: 'proj_golf',
+          from: '2026-12-19',
+          to: '2026-12-25',
+          template: 'aggregate',
+          filters: [{ key: 'user', op: 'eq', value: 'u1' }],
+        },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'identity_or_internal_column' })
   })
 })

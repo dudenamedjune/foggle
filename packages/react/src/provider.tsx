@@ -26,7 +26,7 @@ import {
   historySource,
   resolveCadence,
   resolveProfile,
-  redactRouteQuery,
+  redactWebEvent,
 } from '@foggle/web'
 import type {
   FoggleConfig,
@@ -104,19 +104,19 @@ function emitWebEvent(
   redactFields: readonly string[],
   input: { event: string; user?: string; session?: string; properties?: Record<string, FogglePrimitive> },
 ): void {
-  const draft = redactFields.includes('url.query') || redactFields.includes('route.query')
-    ? redactRouteQuery({
-        id: 'e_pending',
-        ts: 0,
-        v: 2,
-        event: input.event,
-        ...(input.properties ? { properties: input.properties } : {}),
-      })
-    : { properties: input.properties, redacted: undefined }
+  const draft = redactWebEvent({
+    id: 'e_pending',
+    ts: 0,
+    v: 2,
+    event: input.event,
+    ...(input.user === undefined ? {} : { user: input.user }),
+    ...(input.session === undefined ? {} : { session: input.session }),
+    ...(input.properties ? { properties: input.properties } : {}),
+  }, redactFields)
   emitter.emit({
     event: input.event,
-    user: input.user,
-    session: input.session,
+    ...(draft.user === undefined ? {} : { user: draft.user }),
+    ...(draft.session === undefined ? {} : { session: draft.session }),
     ...(draft.properties ? { properties: draft.properties } : {}),
     ...(draft.redacted ? { redacted: draft.redacted } : {}),
   })

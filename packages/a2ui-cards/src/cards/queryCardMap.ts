@@ -1,7 +1,13 @@
+import { quoteIdentifier } from '../security/promptGuard.js'
 import { primitiveForQueryShape, surfaceIdForPrimitive, type QueryCardPrimitive } from './slotMapping.js'
 
 export interface CatalogEventLabel {
   readonly name: string
+  readonly description?: string
+}
+
+export interface CatalogPropertyLabel {
+  readonly key: string
   readonly description?: string
 }
 
@@ -34,7 +40,10 @@ export interface QueryCardInput {
   }
   readonly request?: { readonly body?: QueryCardRequest } | QueryCardRequest
   readonly response?: { readonly body?: QueryCardResponse } | QueryCardResponse
-  readonly catalog?: { readonly events?: readonly CatalogEventLabel[] }
+  readonly catalog?: {
+    readonly events?: readonly CatalogEventLabel[]
+    readonly properties?: readonly CatalogPropertyLabel[]
+  }
   readonly card?: { readonly primitive?: string }
 }
 
@@ -42,7 +51,7 @@ export interface QueryCardResult {
   readonly primitive: string
   readonly element: string
   readonly surfaceId?: string
-  readonly preset?: 'product_web'
+  readonly preset?: 'product-web'
   readonly source?: string
   readonly model?: Readonly<Record<string, unknown>>
 }
@@ -60,34 +69,32 @@ const COUNT_NOUN: Readonly<Record<string, string>> = {
   $metric: 'metrics',
   event: 'events',
   dt: 'days',
-  hcp_band: 'bands',
-  st_code: 'stations',
 }
 
-const TITLE_BY_SHAPE: Readonly<Record<string, string>> = {
-  'proj_web_demo|aggregate||$vital|': 'Golden Path Conformance',
-  'proj_web_demo|aggregate|$widget|$impression|': 'What stood out today',
-  'proj_web_demo|aggregate|$route|$navigation|': 'Navigation by route',
-  'proj_golf|aggregate|hcp_band|putting.analysis_opened|': 'Putting greens analysis by handicap band',
-  'proj_golf|aggregate|event||': 'Rounds started vs putting greens analysis opened',
-  'proj_golf|funnel|||': 'Putting greens path',
-  'proj_factory|aggregate|st_code|station.qc_fail|': 'QC fails by station',
-  'proj_factory|sequence|||': 'QC fail followed by pallet scan within 1 day, line L2',
-  'proj_ag|funnel|||': 'Valve alert to harvest by field',
+function requestBody(request: NonNullable<QueryCardInput['request']>): QueryCardRequest | undefined {
+  if (!Object.hasOwn(request, 'body')) return undefined
+  const body = (request as { readonly body?: QueryCardRequest }).body
+  if (body === undefined) return undefined
+  return body
 }
 
-function asRequest(input: QueryCardInput): QueryCardRequest {
+function asRequest(input: QueryCardInput): QueryCardRequest | undefined {
   const request = input.request
-  if (request === undefined) return {}
-  if ('body' in request && request.body !== undefined) return request.body
-  return request as QueryCardRequest
+  if (request === undefined) return undefined
+  return requestBody(request) ?? (request as QueryCardRequest)
+}
+
+function responseBody(response: NonNullable<QueryCardInput['response']>): QueryCardResponse | undefined {
+  if (!Object.hasOwn(response, 'body')) return undefined
+  const body = (response as { readonly body?: QueryCardResponse }).body
+  if (body === undefined) return undefined
+  return body
 }
 
 function asResponse(input: QueryCardInput): QueryCardResponse {
   const response = input.response
   if (response === undefined) return {}
-  if ('body' in response && response.body !== undefined) return response.body
-  return response as QueryCardResponse
+  return responseBody(response) ?? (response as QueryCardResponse)
 }
 
 function projectIdOf(input: QueryCardInput, request: QueryCardRequest): string {
@@ -112,20 +119,26 @@ function groupLabel(row: Readonly<Record<string, unknown>>): string {
   return group.map((entry) => String(entry)).join(' / ')
 }
 
-function catalogDescription(
+function catalogEventDescription(
   catalog: QueryCardInput['catalog'],
   name: string,
 ): string | undefined {
   return catalog?.events?.find((event) => event.name === name)?.description
 }
 
-function shapeKey(projectId: string, request: QueryCardRequest): string {
-  if (request.template === 'funnel' || request.template === 'sequence') {
-    return `${projectId}|${request.template}|||`
-  }
-  const group = request.groupBy?.[0] ?? ''
-  const event = request.event ?? ''
-  return `${projectId}|${request.template ?? ''}|${group}|${event}|`
+function catalogPropertyDescription(
+  catalog: QueryCardInput['catalog'],
+  name: string,
+): string | undefined {
+  return catalog?.properties?.find((property) => property.key === name)?.description
+}
+
+function catalogDescription(catalog: QueryCardInput['catalog'], name: string): string | undefined {
+  return catalogEventDescription(catalog, name) ?? catalogPropertyDescription(catalog, name)
+}
+
+function displayLabel(name: string, catalog: QueryCardInput['catalog']): string {
+  return catalogDescription(catalog, name) ?? quoteIdentifier(name)
 }
 
 function metricName(request: QueryCardRequest): string {
@@ -148,7 +161,16 @@ function metricKpis(
   return [...p75Kpi, ...countKpi]
 }
 
-function metricModel(request: QueryCardRequest, response: QueryCardResponse): Readonly<Record<string, unknown>> {
+function metricHeadline(request: QueryCardRequest, catalog: QueryCardInput['catalog']): string {
+  if (request.event === undefined) return 'Metric summary'
+  return displayLabel(request.event, catalog)
+}
+
+function metricModel(
+  request: QueryCardRequest,
+  response: QueryCardResponse,
+  catalog: QueryCardInput['catalog'],
+): Readonly<Record<string, unknown>> {
   const row = response.rows?.[0] ?? {}
   const measures =
     row.measures !== null && typeof row.measures === 'object' && !Array.isArray(row.measures)
@@ -157,7 +179,7 @@ function metricModel(request: QueryCardRequest, response: QueryCardResponse): Re
   return {
     statusTone: 'ok',
     windowLabel: 'Last 7 days',
-    headline: 'Golden Path Conformance',
+    headline: metricHeadline(request, catalog),
     kpis: metricKpis(measures, metricName(request)),
   }
 }
@@ -165,32 +187,30 @@ function metricModel(request: QueryCardRequest, response: QueryCardResponse): Re
 function sparklineItem(
   request: QueryCardRequest,
   rows: ReadonlyArray<Readonly<Record<string, unknown>>>,
+  catalog: QueryCardInput['catalog'],
 ): Readonly<Record<string, unknown>> {
   const ordered = [...rows].sort((left, right) => groupLabel(left).localeCompare(groupLabel(right)))
   const points = ordered.map((row) => firstMeasure(row))
   const total = points.reduce((sum, value) => sum + value, 0)
+  const raw = request.event ?? groupLabel(ordered[0] ?? {})
   return {
-    label: request.event ?? groupLabel(ordered[0] ?? {}),
+    label: raw.length === 0 ? quoteIdentifier('event') : displayLabel(raw, catalog),
     valueLabel: formatCount(total),
     sparkPoints: points,
   }
 }
 
 function barItems(
-  request: QueryCardRequest,
   rows: ReadonlyArray<Readonly<Record<string, unknown>>>,
   catalog: QueryCardInput['catalog'],
 ): ReadonlyArray<Readonly<Record<string, unknown>>> {
   const ranked = [...rows].sort((left, right) => firstMeasure(right) - firstMeasure(left))
   const max = firstMeasure(ranked[0] ?? {})
-  const groupKey = request.groupBy?.[0]
   return ranked.map((row) => {
     const raw = groupLabel(row)
-    const label =
-      groupKey === 'event' ? (catalogDescription(catalog, raw) ?? raw) : raw
     const value = firstMeasure(row)
     const barPct = max <= 0 ? 0 : Math.round((value / max) * 100)
-    return { label, valueLabel: formatCount(value), barPct }
+    return { label: displayLabel(raw, catalog), valueLabel: formatCount(value), barPct }
   })
 }
 
@@ -213,17 +233,26 @@ function suppressionFields(response: QueryCardResponse): Readonly<Record<string,
   }
 }
 
+function breakdownTitle(request: QueryCardRequest, catalog: QueryCardInput['catalog']): string {
+  const eventLabel = request.event === undefined ? undefined : displayLabel(request.event, catalog)
+  const group = request.groupBy?.[0]
+  if (group === 'dt' && eventLabel !== undefined) return eventLabel
+  if (eventLabel !== undefined && group !== undefined) return `${eventLabel} by ${displayLabel(group, catalog)}`
+  if (group !== undefined) return `${displayLabel(group, catalog)} breakdown`
+  if (eventLabel !== undefined) return eventLabel
+  return 'Breakdown'
+}
+
 function breakdownModel(
   request: QueryCardRequest,
   response: QueryCardResponse,
   catalog: QueryCardInput['catalog'],
-  title: string,
 ): Readonly<Record<string, unknown>> {
   const rows = response.rows ?? []
   const spark = request.groupBy?.[0] === 'dt'
-  const items = spark ? [sparklineItem(request, rows)] : barItems(request, rows, catalog)
+  const items = spark ? [sparklineItem(request, rows, catalog)] : barItems(rows, catalog)
   return {
-    title,
+    title: breakdownTitle(request, catalog),
     countLabel: countLabelFor(request, items.length, rows.length),
     rowVisual: spark ? 'sparkline' : 'bar',
     items,
@@ -278,77 +307,91 @@ function largestDropInsight(labels: readonly string[], counts: readonly number[]
   return `Largest drop after ${worst.after}, -${worst.points} points.`
 }
 
+function funnelTitle(request: QueryCardRequest, catalog: QueryCardInput['catalog']): string {
+  const steps = request.steps ?? []
+  if (steps.length === 0) return 'Step sequence'
+  return steps.map((step) => displayLabel(step, catalog)).join(' to ')
+}
+
+function funnelInsight(
+  labels: readonly string[],
+  counts: readonly number[],
+  actorKind: string | undefined,
+): string {
+  if (actorKind === 'device') return 'Device actors skip the person-group privacy floor.'
+  return largestDropInsight(labels, counts)
+}
+
 function funnelModel(
   request: QueryCardRequest,
   response: QueryCardResponse,
-  title: string,
+  catalog: QueryCardInput['catalog'],
 ): Readonly<Record<string, unknown>> {
-  const labels = request.steps ?? []
+  const labels = (request.steps ?? []).map((step) => displayLabel(step, catalog))
   const counts = sumSteps(response.rows ?? [])
-  const deviceNote =
-    response.actorKind === 'device'
-      ? 'Small device fleet, actorKind device, no k = 5 suppression.'
-      : largestDropInsight(labels, counts)
-  const prompts =
-    request.projectId === 'proj_golf' || title === 'Putting greens path'
-      ? ['Why do golfers skip the putting greens analysis?']
-      : []
   return {
-    title,
+    title: funnelTitle(request, catalog),
     steps: funnelSteps(labels, counts),
-    insight: deviceNote,
-    suggestedPrompts: prompts,
+    insight: funnelInsight(labels, counts, response.actorKind),
+    suggestedPrompts: [],
     ...suppressionFields(response),
   }
+}
+
+function sequenceTitle(request: QueryCardRequest, catalog: QueryCardInput['catalog']): string {
+  const first = request.first === undefined ? quoteIdentifier('first') : displayLabel(request.first, catalog)
+  const then = request.then === undefined ? quoteIdentifier('then') : displayLabel(request.then, catalog)
+  return `${first} then ${then}`
 }
 
 function sequenceModel(
   request: QueryCardRequest,
   response: QueryCardResponse,
-  title: string,
+  catalog: QueryCardInput['catalog'],
 ): Readonly<Record<string, unknown>> {
   const row = response.rows?.[0] ?? {}
   const share = typeof row.share === 'number' ? row.share : 0
   const pct = Math.round(share * 100)
   const group = Array.isArray(row.group) ? String(row.group[0] ?? '') : ''
   const within = request.withinDays ?? 1
+  const first = request.first === undefined ? quoteIdentifier('first') : displayLabel(request.first, catalog)
+  const then = request.then === undefined ? quoteIdentifier('then') : displayLabel(request.then, catalog)
+  const groupLabelText = group.length === 0 ? quoteIdentifier('group') : quoteIdentifier(group)
   return {
-    title,
+    title: sequenceTitle(request, catalog),
     steps: [
-      { label: request.first ?? '', pct: 100 },
-      { label: request.then ?? '', pct },
+      { label: first, pct: 100 },
+      { label: then, pct },
     ],
-    insight: `${pct}% of ${group} actors scanned a pallet within ${within} day after a QC fail.`,
+    insight: `${pct}% of ${groupLabelText} completed ${then} within ${within} day after ${first}.`,
     suggestedPrompts: [],
     ...suppressionFields(response),
   }
 }
 
-function titleFor(
-  projectId: string,
-  request: QueryCardRequest,
-  catalog: QueryCardInput['catalog'],
-): string {
-  if (request.groupBy?.[0] === 'dt' && request.event !== undefined) {
-    return catalogDescription(catalog, request.event) ?? request.event
-  }
-  return TITLE_BY_SHAPE[shapeKey(projectId, request)] ?? request.event ?? request.template ?? 'Query'
+function usesWebBuiltins(request: QueryCardRequest): boolean {
+  if (request.event?.startsWith('$') === true) return true
+  if (request.events?.some((event) => event.startsWith('$')) === true) return true
+  if (request.groupBy?.some((key) => key.startsWith('$')) === true) return true
+  return request.filters?.some((filter) => filter.key.startsWith('$')) === true
 }
 
-function presetFor(projectId: string): 'product_web' | undefined {
-  if (projectId === 'proj_web_demo') return 'product_web'
+function presetFor(request: QueryCardRequest): 'product-web' | undefined {
+  if (usesWebBuiltins(request)) return 'product-web'
   return undefined
 }
 
-export function queryToCardSlots(input: QueryCardInput): QueryCardResult {
-  if (input.card?.primitive === 'entitlement') {
-    return {
-      primitive: 'entitlement',
-      element: 'foggle-entitlement-card',
-      source: 'project entitlement, not query',
-    }
+function entitlementResult(): QueryCardResult {
+  return {
+    primitive: 'entitlement',
+    element: 'foggle-entitlement-card',
+    source: 'project entitlement, not query',
   }
+}
+
+export function queryToCardSlots(input: QueryCardInput): QueryCardResult {
   const request = asRequest(input)
+  if (request === undefined) return entitlementResult()
   const response = asResponse(input)
   const projectId = projectIdOf(input, request)
   const primitive = primitiveForQueryShape({
@@ -357,16 +400,15 @@ export function queryToCardSlots(input: QueryCardInput): QueryCardResult {
     source: 'query',
   })
   const resolved = primitive ?? 'metric_summary'
-  const title = titleFor(projectId, request, input.catalog)
   const model =
     resolved === 'metric_summary'
-      ? metricModel(request, response)
+      ? metricModel(request, response, input.catalog)
       : resolved === 'funnel' && request.template === 'sequence'
-        ? sequenceModel({ ...request, projectId }, response, title)
+        ? sequenceModel(request, response, input.catalog)
         : resolved === 'funnel'
-          ? funnelModel({ ...request, projectId }, response, title)
-          : breakdownModel(request, response, input.catalog, title)
-  const preset = presetFor(projectId)
+          ? funnelModel(request, response, input.catalog)
+          : breakdownModel(request, response, input.catalog)
+  const preset = presetFor(request)
   return {
     primitive: resolved,
     element: ELEMENT_BY_PRIMITIVE[resolved],

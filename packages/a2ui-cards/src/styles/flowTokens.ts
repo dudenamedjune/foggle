@@ -91,6 +91,33 @@ export const flowCardStyles = css`
     }
   }
 
+  :host-context([data-theme="dark"]),
+  :host([data-theme="dark"]) {
+    color-scheme: dark;
+    --foggle-canvas: #0A0B0E;
+    --foggle-surface: #111318;
+    --foggle-surface-canvas-box: #090B0F;
+    --foggle-surface-elevated: #151821;
+    --foggle-surface-highest: #1E222B;
+    --foggle-on-surface: #F3F4F6;
+    --foggle-on-surface-variant: #C3C8D2;
+    --foggle-muted: #9AA1AE;
+    --foggle-primary: #6F9BFF;
+    --foggle-on-primary: #0A0B0E;
+    --foggle-primary-hover: #85ABFF;
+    --foggle-outline: #5B6373;
+    --foggle-outline-variant: #1F2430;
+    --foggle-hairline: rgba(255, 255, 255, 0.08);
+    --foggle-ok: #34D399;
+    --foggle-warn: #E2BE79;
+    --foggle-err: #F08A8A;
+    --foggle-gold: #E8C56B;
+    --foggle-bar: #5B87E8;
+    --foggle-bar-snag: #C98282;
+    --foggle-track: #1C2029;
+    --foggle-focus-ring: #6F9BFF;
+  }
+
   *, *::before, *::after { box-sizing: border-box; }
 
   .card-surface,
@@ -128,6 +155,7 @@ export const flowCardStyles = css`
   .dot.unused { background: #6B7486; }
   .dot.err { background: var(--foggle-err, #F08A8A); }
   .dot.warn { background: var(--foggle-warn, #E2BE79); }
+  .dot.neutral { background: var(--foggle-muted, #9AA1AE); }
 
   .hero-h1 {
     margin: 0;
@@ -168,7 +196,7 @@ export const flowCardStyles = css`
     font-size: 13px;
     line-height: 18px;
     color: var(--foggle-muted, #9AA1AE);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .gp-panel {
@@ -266,7 +294,7 @@ export const flowCardStyles = css`
   }
   .hl-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 110px 104px;
+    grid-template-columns: minmax(0, 1fr) 110px minmax(104px, auto);
     align-items: center;
     gap: 16px;
     padding: 16px 0;
@@ -518,6 +546,11 @@ export const flowCardStyles = css`
     overflow: hidden;
     display: block;
   }
+  .skel-copy {
+    color: transparent;
+    background: var(--foggle-surface-highest, #1E222B);
+    border-radius: 6px;
+  }
   .skel::after {
     content: "";
     position: absolute;
@@ -560,6 +593,8 @@ export const flowCardStyles = css`
   .skel-w-86 { width: 86px; }
   .skel-w-92 { width: 92px; }
   .skel-w-104 { width: 104px; }
+  .skel-w-96 { width: 96px; }
+  .skel-h-96 { height: 96px; border-radius: 50%; }
   .skel-w-110 { width: 110px; }
   .skel-w-128 { width: 128px; }
   .skel-w-140 { width: 140px; }
@@ -612,6 +647,7 @@ export const flowCardStyles = css`
       row-gap: 8px;
     }
     .spark { grid-column: 1 / -1; width: 100%; height: 28px; }
+    .hl-row .path-bar { grid-column: 1 / -1; width: 100%; }
     .actions-row { flex-direction: column; align-items: stretch; }
     .actions-row .btn-primary { flex: 0 0 auto; min-height: 48px; width: 100%; }
     .actions-row .btn-secondary { flex: 0 0 auto; width: 100%; }

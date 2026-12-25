@@ -32,7 +32,7 @@ interface SharedFixture {
         readonly response: {
           readonly body?: {
             readonly events?: ReadonlyArray<{ readonly name: string; readonly description?: string }>
-            readonly propertyAllowlist?: ReadonlyArray<{ readonly key: string }>
+            readonly propertyAllowlist?: ReadonlyArray<{ readonly key: string; readonly description?: string }>
           }
         }
         readonly asserts?: readonly string[]
@@ -120,9 +120,15 @@ interface ActionCase {
   }
 }
 
-function golfCatalog(): { readonly events: ReadonlyArray<{ readonly name: string; readonly description?: string }> } {
+function golfCatalog(): {
+  readonly events: ReadonlyArray<{ readonly name: string; readonly description?: string }>
+  readonly properties: ReadonlyArray<{ readonly key: string; readonly description?: string }>
+} {
   const golf = fixture.catalog.getCatalog.cases.find((entry) => entry.id === 'catalog-golf')
-  return { events: golf?.response.body?.events ?? [] }
+  return {
+    events: golf?.response.body?.events ?? [],
+    properties: golf?.response.body?.propertyAllowlist ?? [],
+  }
 }
 
 function allowlistFor(projectId: string | undefined): readonly string[] {
@@ -200,16 +206,58 @@ describe('v2 shared fixture contract', () => {
     })
   })
 
-  it('maps every queryToCardSlots case onto the fixture card', () => {
+  it('maps every queryToCardSlots case from query shape and catalog labels', () => {
     fixture.queryToCardSlots.cases.forEach((entry) => {
       const mapped = queryToCardSlots({
         projectConfig: entry.projectConfig,
         request: entry.request as never,
         response: entry.response as never,
         catalog: golfCatalog(),
-        card: entry.card,
       })
-      expect(mapped, entry.id).toEqual(entry.card)
+      expect(mapped.primitive, entry.id).toBe(entry.card.primitive)
+      expect(mapped.element, entry.id).toBe(entry.card.element)
+      if (entry.card.primitive === 'entitlement') {
+        expect(mapped.source, entry.id).toBe(entry.card.source)
+        return
+      }
+      expect(mapped.surfaceId, entry.id).toBe(entry.card.surfaceId)
+      if (entry.card.preset === 'product_web') expect(mapped.preset, entry.id).toBe('product-web')
+      const expectedModel = entry.card.model as
+        | {
+            readonly items?: ReadonlyArray<{ readonly valueLabel?: string; readonly barPct?: number; readonly sparkPoints?: readonly number[] }>
+            readonly steps?: ReadonlyArray<{ readonly pct?: number; readonly countLabel?: string }>
+            readonly kpis?: ReadonlyArray<{ readonly value?: string; readonly label?: string }>
+            readonly suppressedGroups?: number
+            readonly actorKind?: string
+          }
+        | undefined
+      const model = mapped.model as typeof expectedModel
+      expect(model?.suppressedGroups, entry.id).toBe(expectedModel?.suppressedGroups)
+      expect(model?.actorKind, entry.id).toBe(expectedModel?.actorKind)
+      expect(model?.kpis, entry.id).toEqual(expectedModel?.kpis)
+      expect(
+        model?.items?.map((item) => ({ valueLabel: item.valueLabel, barPct: item.barPct, sparkPoints: item.sparkPoints })),
+        entry.id,
+      ).toEqual(
+        expectedModel?.items?.map((item) => ({
+          valueLabel: item.valueLabel,
+          barPct: item.barPct,
+          sparkPoints: item.sparkPoints,
+        })),
+      )
+      expect(
+        model?.steps?.map((step) => ({ pct: step.pct, countLabel: step.countLabel })),
+        entry.id,
+      ).toEqual(expectedModel?.steps?.map((step) => ({ pct: step.pct, countLabel: step.countLabel })))
+      const labels = [
+        ...(model?.items ?? []).map((item) => (item as { label?: string }).label),
+        ...(model?.steps ?? []).map((step) => (step as { label?: string }).label),
+      ].filter((label): label is string => typeof label === 'string')
+      labels.forEach((label) => {
+        const quoted = label.startsWith('"') && label.endsWith('"')
+        const described = golfCatalog().events.some((event) => event.description === label)
+        expect(quoted || described, `${entry.id} ${label}`).toBe(true)
+      })
     })
   })
 

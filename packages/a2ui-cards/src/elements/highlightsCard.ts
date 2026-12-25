@@ -18,29 +18,51 @@ export class FoggleHighlightsCard extends FoggleCardBase {
   }
 
   private renderLoading() {
+    const slots = this.slots()
+    const rows = slots.items.length > 0 ? slots.items : PRODUCT_LOADING_ROWS
+    const note = suppressionNote(slots.actorKind, slots.suppressedGroups)
     return html`
       <section class="card-editorial tight" aria-busy="true" aria-label="Loading breakdown">
         <div class="section-head">
-          <span class="skel skel-w-160 skel-h-22"></span>
-          <span class="skel skel-w-52 skel-h-18"></span>
+          <span class="section-title skel-copy" aria-hidden="true">${slots.title}</span>
+          <span class="section-count skel-copy" aria-hidden="true">${slots.countLabel}</span>
         </div>
         <ul class="hl-list">
-          ${[0, 1, 2].map(
-            () => html`
-              <li class="hl-row">
-                <div class="hl-copy">
-                  <span class="skel skel-w-74 skel-h-16"></span>
-                  <span class="skel skel-w-190 skel-h-21"></span>
-                  <span class="skel skel-w-280 skel-h-36"></span>
-                </div>
-                <span class="skel skel-w-110 skel-h-32"></span>
-                <span class="skel skel-w-84 skel-h-18 skel-end"></span>
-              </li>
-            `,
-          )}
+          ${rows.map((row) => this.renderLoadingRow(row, slots.rowVisual))}
         </ul>
+        ${slots.footnote === undefined ? html`` : html`<p class="path-note skel-copy" aria-hidden="true">${slots.footnote}</p>`}
+        ${note === undefined ? html`` : html`<p class="path-note skel-copy" aria-hidden="true">${note}</p>`}
+        ${slots.suggestedPrompts.length === 0
+          ? html``
+          : html`
+              <div class="pills-grid">
+                ${slots.suggestedPrompts.map(
+                  (prompt) => html`<span class="pill-btn skel-copy" aria-hidden="true">${prompt}</span>`,
+                )}
+              </div>
+            `}
       </section>
     `
+  }
+
+  private renderLoadingRow(row: BreakdownItem, visual: BreakdownSlots['rowVisual']) {
+    return html`
+      <li class="hl-row">
+        <div class="hl-copy">
+          ${row.eyebrow === undefined ? html`` : html`<span class="hl-eyebrow skel-copy" aria-hidden="true">${row.eyebrow}</span>`}
+          <span class="hl-title skel-copy" aria-hidden="true">${row.label}</span>
+          ${row.detail === undefined ? html`` : html`<p class="hl-desc skel-copy" aria-hidden="true">${row.detail}</p>`}
+        </div>
+        ${this.renderLoadingVisual(visual)}
+        <span class="hl-status ${row.tone ?? 'neutral'}" aria-hidden="true"><span class="dot ${row.tone ?? 'neutral'}"></span><span class="skel-copy">${rowStatusText(row)}</span></span>
+      </li>
+    `
+  }
+
+  private renderLoadingVisual(visual: BreakdownSlots['rowVisual']) {
+    if (visual === 'none') return html``
+    if (visual === 'bar') return html`<span class="skel skel-w-full skel-h-6"></span>`
+    return html`<span class="skel skel-w-110 skel-h-32"></span>`
   }
 
   private renderEmpty() {
@@ -61,16 +83,16 @@ export class FoggleHighlightsCard extends FoggleCardBase {
         <span class="live-line"><span class="dot err"></span>Breakdown unavailable</span>
         <h2 class="state-title">${slots.errorTitle}</h2>
         <p class="state-copy">${slots.errorCopy}</p>
-        <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Retry highlights" @click=${() => this.emitAction('retry_highlights', { card: 'highlights' })}>Retry highlights</button>
+        <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Retry breakdown" @click=${() => this.emitAction('retry_highlights', { card: 'highlights' })}>Retry breakdown</button>
       </section>
     `
   }
 
   private renderEntitlement() {
     return html`
-      <section class="card-surface" aria-label="Highlights plan information">
+      <section class="card-surface" aria-label="Breakdown plan information">
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
-        <h2 class="state-title">Daily highlights stay on Free</h2>
+        <h2 class="state-title">Daily breakdowns stay on Free</h2>
         <p class="state-copy">Longer trend history is on Pro. Plan changes happen on Foggle's website, never inside chat.</p>
         <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.turinglamarr.xyz">View plans on foggle.turinglamarr.xyz ↗</a>
       </section>
@@ -114,7 +136,7 @@ export class FoggleHighlightsCard extends FoggleCardBase {
           ${row.detail === undefined ? html`` : html`<p class="hl-desc">${row.detail}</p>`}
         </div>
         ${this.renderVisual(row, visual)}
-        <span class="hl-status ${tone}"><span class="dot ${tone}"></span>${row.statusLabel ?? row.valueLabel}</span>
+        <span class="hl-status ${tone}"><span class="dot ${tone}"></span>${rowStatusText(row)}</span>
       </li>
     `
   }
@@ -139,6 +161,19 @@ export class FoggleHighlightsCard extends FoggleCardBase {
       </svg>
     `
   }
+}
+
+const PRODUCT_LOADING_ROWS: readonly BreakdownItem[] = [
+  { label: 'row-1', valueLabel: '', eyebrow: 'Core flow', detail: 'detail' },
+  { label: 'row-2', valueLabel: '', eyebrow: 'Needs a look', detail: 'detail' },
+  { label: 'row-3', valueLabel: '', eyebrow: 'Quiet corners', detail: 'detail' },
+]
+
+function rowStatusText(row: BreakdownItem): string {
+  if (row.statusLabel === undefined) return row.valueLabel
+  if (row.valueLabel.length === 0) return row.statusLabel
+  if (row.statusLabel === row.valueLabel) return row.statusLabel
+  return `${row.valueLabel} · ${row.statusLabel}`
 }
 
 export const highlightsCardTag = 'foggle-highlights-card'

@@ -18,21 +18,27 @@ export class FogglePathCard extends FoggleCardBase {
   }
 
   private renderLoading() {
+    const slots = this.slots()
+    const steps = slots.steps.length > 0 ? slots.steps : PRODUCT_LOADING_STEPS
+    const prompts = slots.suggestedPrompts.length > 0 ? slots.suggestedPrompts : PRODUCT_LOADING_PROMPTS
+    const note = suppressionNote(slots.actorKind, slots.suppressedGroups)
     return html`
       <section class="card-surface" aria-busy="true" aria-label="Loading step sequence">
-        <span class="skel skel-w-160 skel-h-22"></span>
+        <span class="section-title skel-copy" aria-hidden="true">${slots.title}</span>
         <ul class="path-list">
-          ${[0, 1, 2, 3].map(
-            () => html`<li class="path-row"><span class="skel skel-w-64 skel-h-18"></span><span class="skel skel-w-full skel-h-6"></span><span class="skel skel-w-32 skel-h-18"></span></li>`,
+          ${steps.map(
+            (step) => html`<li class="path-row"><span class="path-name skel-copy" aria-hidden="true">${step.label}</span><span class="skel skel-w-full skel-h-6"></span><span class="path-pct skel-copy" aria-hidden="true">${'pct' in step ? `${step.pct}%` : '100%'}</span></li>`,
           )}
         </ul>
-        <span class="skel skel-w-full skel-h-40"></span>
-        <div class="pills-grid">
-          <span class="skel skel-h-44"></span>
-          <span class="skel skel-h-44"></span>
-          <span class="skel skel-h-44"></span>
-          <span class="skel skel-h-44"></span>
-        </div>
+        <p class="path-note skel-copy" aria-hidden="true">${slots.insight}</p>
+        ${note === undefined ? html`` : html`<p class="path-note skel-copy" aria-hidden="true">${note}</p>`}
+        ${prompts.length === 0
+          ? html``
+          : html`
+              <div class="pills-grid">
+                ${prompts.map((prompt) => html`<span class="pill-btn skel-copy" aria-hidden="true">${prompt}</span>`)}
+              </div>
+            `}
       </section>
     `
   }
@@ -52,19 +58,19 @@ export class FogglePathCard extends FoggleCardBase {
     const slots = this.slots()
     return html`
       <section class="card-surface" role="alert" aria-label="Step sequence error">
-        <span class="live-line"><span class="dot err"></span>Path unavailable</span>
+        <span class="live-line"><span class="dot err"></span>Sequence unavailable</span>
         <h2 class="state-title">${slots.errorTitle}</h2>
         <p class="state-copy">${slots.errorCopy}</p>
-        <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Retry path" @click=${() => this.emitAction('retry_path', { card: 'path' })}>Retry path</button>
+        <button type="button" class="btn-primary" data-primary-cta="true" aria-label="Retry sequence" @click=${() => this.emitAction('retry_path', { card: 'path' })}>Retry sequence</button>
       </section>
     `
   }
 
   private renderEntitlement() {
     return html`
-      <section class="card-surface" aria-label="Most common path plan information">
+      <section class="card-surface" aria-label="Step sequence plan information">
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
-        <h2 class="state-title">Path follow-ups stay on Free</h2>
+        <h2 class="state-title">Sequence follow-ups stay on Free</h2>
         <p class="state-copy">Suggested prompts still send straight into this chat. Plan changes happen on Foggle's website, never inside chat.</p>
         <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.turinglamarr.xyz">View plans on foggle.turinglamarr.xyz ↗</a>
       </section>
@@ -103,5 +109,8 @@ export class FogglePathCard extends FoggleCardBase {
     `
   }
 }
+
+const PRODUCT_LOADING_STEPS = [{ label: 'a' }, { label: 'b' }, { label: 'c' }, { label: 'd' }] as const
+const PRODUCT_LOADING_PROMPTS = ['a', 'b', 'c', 'd'] as const
 
 export const pathCardTag = 'foggle-path-card'

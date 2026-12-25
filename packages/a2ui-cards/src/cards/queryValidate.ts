@@ -13,7 +13,7 @@ const DOLLAR_TO_PROPERTY: Readonly<Record<string, string>> = {
   $route: 'route',
   $metric: 'metric',
 }
-const FILTER_OPS = new Set(['eq', 'neq', 'in', 'gt', 'gte', 'lt', 'lte'])
+const FILTER_OPS = new Set(['eq', 'neq', 'gt', 'gte', 'lt', 'lte'])
 const PROPERTY_KEY = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
 
 export interface QueryValidateRequest {
@@ -36,9 +36,10 @@ export type QueryValidateResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly status: number; readonly code: string; readonly reason?: string }
 
-function inclusiveDays(from: string, to: string): number {
+function inclusiveDays(from: string, to: string): number | undefined {
   const start = Date.parse(`${from}T00:00:00Z`)
   const end = Date.parse(`${to}T00:00:00Z`)
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return undefined
   return Math.round((end - start) / 86_400_000) + 1
 }
 
@@ -59,13 +60,30 @@ function firstGroupReason(
   return keys.map((key) => groupKeyReason(key, allowlist)).find((reason) => reason !== undefined)
 }
 
-function invalidFilter(filters: QueryValidateRequest['filters']): boolean {
+function invalidFilterOp(filters: QueryValidateRequest['filters']): boolean {
   return (filters ?? []).some((filter) => typeof filter.op === 'string' && !FILTER_OPS.has(filter.op))
+}
+
+function filterKeyReason(
+  filters: QueryValidateRequest['filters'],
+  allowlist: readonly string[],
+): string | undefined {
+  return (filters ?? [])
+    .map((filter) => (typeof filter.key === 'string' ? groupKeyReason(filter.key, allowlist) : 'key_not_allowlisted'))
+    .find((reason) => reason !== undefined)
 }
 
 function tooManyGroups(template: string | undefined, groupBy: readonly string[]): boolean {
   if (template === 'funnel' || template === 'sequence') return groupBy.length > 1
   return groupBy.length > 2
+}
+
+function windowReason(from: string | undefined, to: string | undefined): string | undefined {
+  if (from === undefined || to === undefined) return undefined
+  const days = inclusiveDays(from, to)
+  if (days === undefined) return 'invalid_window'
+  if (days > 31) return 'window_over_31_days'
+  return undefined
 }
 
 export function validateQueryRequest(
@@ -74,11 +92,16 @@ export function validateQueryRequest(
 ): QueryValidateResult {
   if (options.member === false) return { ok: false, status: 403, code: 'not_a_member' }
   const allowlist = options.allowlist ?? []
-  if (request.from !== undefined && request.to !== undefined && inclusiveDays(request.from, request.to) > 31) {
-    return { ok: false, status: 400, code: 'invalid_input', reason: 'window_over_31_days' }
+  const invalidWindow = windowReason(request.from, request.to)
+  if (invalidWindow !== undefined) {
+    return { ok: false, status: 400, code: 'invalid_input', reason: invalidWindow }
   }
-  if (invalidFilter(request.filters)) {
+  if (invalidFilterOp(request.filters)) {
     return { ok: false, status: 400, code: 'invalid_input', reason: 'invalid_op' }
+  }
+  const filterReason = filterKeyReason(request.filters, allowlist)
+  if (filterReason !== undefined) {
+    return { ok: false, status: 400, code: 'invalid_input', reason: filterReason }
   }
   if ((request.events?.length ?? 0) > 4) {
     return { ok: false, status: 400, code: 'invalid_input', reason: 'too_many_events' }

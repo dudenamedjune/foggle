@@ -20,11 +20,43 @@ function registeredEventNames(adapters: readonly FoggleDomainAdapter[]): Readonl
   return new Set(adapters.flatMap((adapter) => adapter.events.map((definition) => definition.event)))
 }
 
+function redactWithAdapter(
+  event: FoggleEventV2 | undefined,
+  adapter: FoggleDomainAdapter,
+): FoggleEventV2 | undefined {
+  if (event === undefined) return undefined
+  if (adapter.redact === undefined) return event
+  try {
+    return adapter.redact(event)
+  } catch {
+    return undefined
+  }
+}
+
 function applyAdapterRedaction(
   adapters: readonly FoggleDomainAdapter[],
   event: FoggleEventV2,
-): FoggleEventV2 {
-  return adapters.reduce((current, adapter) => adapter.redact?.(current) ?? current, event)
+): FoggleEventV2 | undefined {
+  return adapters.reduce(redactWithAdapter, event)
+}
+
+function startCollector(
+  collector: NonNullable<FoggleDomainAdapter['collectors']>[number],
+  emit: (event: string, properties?: Record<string, FogglePrimitive>) => void,
+): void {
+  try {
+    collector.start(emit)
+  } catch {
+    return
+  }
+}
+
+function stopCollector(collector: NonNullable<FoggleDomainAdapter['collectors']>[number]): void {
+  try {
+    collector.stop()
+  } catch {
+    return
+  }
 }
 
 function adapterRejects(adapter: FoggleDomainAdapter): boolean {
@@ -62,6 +94,7 @@ export function createFoggleClient(options: FoggleClientOptions): FoggleClient {
       ...(cleaned ? { properties: cleaned } : {}),
     }
     const redacted = applyAdapterRedaction(runtime.current.adapters, draft)
+    if (redacted === undefined) return
     emitter.emit({
       event: redacted.event,
       ...(redacted.properties ? { properties: redacted.properties } : {}),
@@ -76,7 +109,7 @@ export function createFoggleClient(options: FoggleClientOptions): FoggleClient {
       }
       runtime.current = { adapters: [...runtime.current.adapters, adapter] }
       adapter.collectors?.forEach((collector) => {
-        collector.start((event, properties) => emitTracked(event, properties))
+        startCollector(collector, (event, properties) => emitTracked(event, properties))
       })
       return client
     },
@@ -88,10 +121,18 @@ export function createFoggleClient(options: FoggleClientOptions): FoggleClient {
     },
     dispose(): void {
       runtime.current.adapters.forEach((adapter) => {
-        adapter.collectors?.forEach((collector) => collector.stop())
+        adapter.collectors?.forEach((collector) => stopCollector(collector))
       })
-      void emitter.flush()
-      cloud.dispose()
+      try {
+        void emitter.flush()
+      } catch {
+        void 0
+      }
+      try {
+        cloud.dispose()
+      } catch {
+        return
+      }
     },
   }
 

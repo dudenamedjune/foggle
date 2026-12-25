@@ -26,24 +26,14 @@ export class FoggleConformanceCard extends FoggleCardBase {
     const slots = this.slots()
     return html`
       <section class="card-editorial" aria-busy="true" aria-label=${slots.loadingAria}>
-        <span class="skel skel-w-140 skel-h-18"></span>
-        <span class="skel skel-w-360 skel-h-34"></span>
+        <span class="live-line skel-copy" aria-hidden="true">${slots.windowLabel}</span>
+        <span class="hero-h1 skel-copy" aria-hidden="true">${slots.headline}</span>
         <div class="kpi-row">
-          <div class="kpi-item"><span class="skel skel-w-54 skel-h-24"></span><span class="skel skel-w-76 skel-h-18"></span></div>
-          <div class="kpi-item"><span class="skel skel-w-54 skel-h-24"></span><span class="skel skel-w-86 skel-h-18"></span></div>
-          <div class="kpi-item"><span class="skel skel-w-62 skel-h-24"></span><span class="skel skel-w-56 skel-h-18"></span></div>
+          ${slots.kpis.map(
+            (kpi) => html`<div class="kpi-item"><span class="kpi-num skel-copy" aria-hidden="true">${kpi.value}</span><span class="kpi-lbl skel-copy" aria-hidden="true">${kpi.label}</span></div>`,
+          )}
         </div>
-        ${slots.heroKind === 'none' ? html`` : html`
-          <div class="gp-panel">
-            <div class="gp-copy">
-              <span class="skel skel-w-155 skel-h-18"></span>
-              <span class="skel skel-w-92 skel-h-40"></span>
-              <span class="skel skel-w-210 skel-h-19"></span>
-              <span class="skel skel-w-220 skel-h-40"></span>
-            </div>
-            <span class="skel skel-w-full skel-h-174"></span>
-          </div>
-        `}
+        ${this.renderLoadingHero(slots)}
       </section>
     `
   }
@@ -74,10 +64,10 @@ export class FoggleConformanceCard extends FoggleCardBase {
 
   private renderEntitlement() {
     return html`
-      <section class="card-surface" aria-label="Golden Path Conformance plan information">
+      <section class="card-surface" aria-label="Summary plan information">
         <span class="live-line"><span class="dot unused"></span>Free plan · Informational</span>
         <h2 class="state-title">90-day history is on Pro</h2>
-        <p class="state-copy">Live Golden Path Conformance stays available. Plan changes happen on Foggle's website, never inside chat.</p>
+        <p class="state-copy">Live summary stays available. Plan changes happen on Foggle's website, never inside chat.</p>
         <a class="btn-primary" data-primary-cta="true" href=${this.safeUpgradeHref()} target="_blank" rel="noopener noreferrer" aria-label="View plans on foggle.turinglamarr.xyz">View plans on foggle.turinglamarr.xyz ↗</a>
       </section>
     `
@@ -101,6 +91,33 @@ export class FoggleConformanceCard extends FoggleCardBase {
         </div>
         ${this.renderHero(slots)}
       </section>
+    `
+  }
+
+  private renderLoadingHero(slots: MetricSummarySlots) {
+    if (slots.heroKind === 'none') return html``
+    if (slots.heroKind === 'score_ring') {
+      return html`
+        <div class="gp-panel">
+          <div class="gp-copy">
+            <span class="gp-title skel-copy" aria-hidden="true">${slots.heroTitle}</span>
+            <span class="gp-score skel-copy" aria-hidden="true">${slots.scoreLabel}</span>
+            <p class="gp-sub skel-copy" aria-hidden="true">${slots.subtitle}</p>
+          </div>
+          <span class="skel skel-w-96 skel-h-96"></span>
+        </div>
+      `
+    }
+    return html`
+      <div class="gp-panel">
+        <div class="gp-copy">
+          <span class="gp-title skel-copy" aria-hidden="true">${slots.heroTitle}</span>
+          <span class="gp-score skel-copy" aria-hidden="true">${slots.scoreLabel}</span>
+          <p class="gp-sub skel-copy" aria-hidden="true">${slots.subtitle}</p>
+          <span class="skel skel-w-220 skel-h-40"></span>
+        </div>
+        <span class="skel skel-w-full skel-h-174"></span>
+      </div>
     `
   }
 
