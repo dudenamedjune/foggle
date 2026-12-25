@@ -363,6 +363,7 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
         sinks: sinks ?? [],
         sample,
         now: nowFn,
+        redact: config.privacy?.redact ?? ['url.query'],
         buildId,
         consent: () => {
           const allowed = resolveEventConsent()

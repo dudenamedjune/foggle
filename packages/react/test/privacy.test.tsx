@@ -53,4 +53,18 @@ describe('FoggleProvider privacy.redact forwarding', () => {
     expect((event?.properties as Record<string, unknown> | undefined)?.profile).toBeUndefined()
     expect(event?.redacted).toEqual(expect.arrayContaining(['profile']))
   })
+
+  it('keeps anon on the emitted event when anonymous consent is on and anon is not redacted', async () => {
+    const event = await navigationEvent(['url.query'])
+    expect(event).toBeDefined()
+    expect(typeof event?.anon).toBe('string')
+    expect((event?.anon as string).length).toBeGreaterThan(0)
+  })
+
+  it('strips anon from the emitted event when privacy.redact lists anon', async () => {
+    const event = await navigationEvent(['anon'])
+    expect(event).toBeDefined()
+    expect(event?.anon).toBeUndefined()
+    expect(event?.redacted).toEqual(expect.arrayContaining(['anon']))
+  })
 })
