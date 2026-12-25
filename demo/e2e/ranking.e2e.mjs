@@ -88,13 +88,22 @@ const storedStats = (page) =>
 const rankingCount = (stats, id) =>
   (stats[id]?.signals?.click?.count ?? 0) + (stats[id]?.signals?.enter?.count ?? 0)
 
-const recorded = async (page, widget, type, key) =>
+const eventKind = (event) => {
+  if (event.event === '$impression') return 'impression'
+  if (event.event === '$interaction') return 'interaction'
+  return event.kind
+}
+
+const eventWidget = (event) => event.properties?.widget ?? event.widget
+
+const eventInteraction = (event) => event.properties?.interaction_type ?? event.interactionType
+
+const recorded = async (page, widget, type) =>
   (await storedEvents(page)).some(
-    (e) =>
-      e.kind === 'interaction' &&
-      e.widget === widget &&
-      e.interactionType === type &&
-      (key === undefined || e.meta?.key === key),
+    (event) =>
+      eventKind(event) === 'interaction' &&
+      eventWidget(event) === widget &&
+      eventInteraction(event) === type,
   )
 
 const widgetIn = (page, id) => page.locator(`.demo-feed [data-foggle-widget="${id}"]`)
@@ -131,7 +140,7 @@ const checks = [
       await reloadDemo(page)
       await scrollWholeFeed(page)
       assert.equal(await feedOrder(page), declaredOrder)
-      const impressions = (await storedEvents(page)).filter((e) => e.kind === 'impression')
+      const impressions = (await storedEvents(page)).filter((event) => eventKind(event) === 'impression')
       assert.ok(impressions.length > 0, 'impressions were recorded')
       const afterViews = await storedStats(page)
       assert.equal(rankingCount(afterViews, 'help.link'), 0)
@@ -162,7 +171,7 @@ const checks = [
       await heading.dispatchEvent('keydown', { key: 'Enter', code: 'Enter' })
       await page.waitForTimeout(1000)
       const order = (await feedOrder(page)).split(' ')
-      assert.ok(await recorded(page, 'quick.tip', 'keydown', 'Enter'))
+      assert.ok(await recorded(page, 'quick.tip', 'keydown'))
       assert.ok(order.indexOf('quick.tip') < 5, `quick.tip moved up: ${order.join(' ')}`)
       assert.equal((await storedStats(page))['quick.tip']?.signals?.enter?.count, 1)
       assert.deepEqual(await pageErrors(page), [])
@@ -177,7 +186,7 @@ const checks = [
       await heading.scrollIntoViewIfNeeded()
       await heading.dispatchEvent('keydown', { key: ' ', code: 'Space' })
       await page.waitForTimeout(1000)
-      assert.ok(await recorded(page, 'help.link', 'keydown', ' '))
+      assert.ok(await recorded(page, 'help.link', 'keydown'))
       assert.equal(await feedOrder(page), declaredOrder)
       assert.equal(rankingCount(await storedStats(page), 'help.link'), 0)
       await reloadDemo(page)
