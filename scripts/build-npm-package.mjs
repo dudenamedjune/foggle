@@ -12,7 +12,7 @@ import {
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PACKAGE_SLICES = ['core', 'react', 'audit']
+const PACKAGE_SLICES = ['core', 'web', 'react', 'audit']
 const COMPILED_SUFFIXES = ['.js', '.d.ts', '.js.map', '.d.ts.map']
 const LEFTOVER_FOGGLE = /@foggle\//
 const REACT_ENTRY_FILES = ['dist/react/index.js']
@@ -51,6 +51,7 @@ const NPM_PACKAGE = {
     '.': { types: './dist/react/index.d.ts', import: './dist/react/index.js' },
     './react': { types: './dist/react/index.d.ts', import: './dist/react/index.js' },
     './core': { types: './dist/core/index.d.ts', import: './dist/core/index.js' },
+    './web': { types: './dist/web/index.d.ts', import: './dist/web/index.js' },
     './audit': { types: './dist/audit/index.d.ts', import: './dist/audit/index.js' },
     './package.json': './package.json',
   },
@@ -69,6 +70,14 @@ export function coreSpecifierFrom(stageRoot, stagedFile) {
 
 export function rewriteCoreSpecifiers(source, specifier) {
   return source.replaceAll(/(['"])@foggle\/core\1/g, (_match, quote) => `${quote}${specifier}${quote}`)
+}
+
+export function webSpecifierFrom(stageRoot, stagedFile) {
+  return posixRelative(dirname(stagedFile), join(stageRoot, 'dist', 'web', 'index.js'))
+}
+
+export function rewriteWebSpecifiers(source, specifier) {
+  return source.replaceAll(/(['"])@foggle\/web\1/g, (_match, quote) => `${quote}${specifier}${quote}`)
 }
 
 export function leftoverFoggleFiles(stageRoot) {
@@ -146,7 +155,8 @@ function rewriteStagedSpecifiers(stageRoot) {
     .filter((file) => file.endsWith('.js') || file.endsWith('.d.ts'))
     .forEach((file) => {
       const source = readFileSync(file, 'utf8')
-      const rewritten = rewriteCoreSpecifiers(source, coreSpecifierFrom(stageRoot, file))
+      const withCore = rewriteCoreSpecifiers(source, coreSpecifierFrom(stageRoot, file))
+      const rewritten = rewriteWebSpecifiers(withCore, webSpecifierFrom(stageRoot, file))
       if (rewritten === source) return
       writeFileSync(file, rewritten)
     })

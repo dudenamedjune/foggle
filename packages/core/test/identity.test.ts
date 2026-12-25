@@ -71,7 +71,7 @@ describe('consent-gated anonymousId', () => {
       anonymousId: () => resolveAnonymousId({ consent: true, storage, randomUuid: () => 'anon-live' }),
     })
 
-    grantedEmitter.emit({ kind: 'impression', widget: 'a' })
+    grantedEmitter.emit({ event: '$impression', properties: { widget: 'a' } })
     await grantedEmitter.flush()
     expect(grantedSink.events).toHaveLength(1)
     expect(grantedSink.events[0].anon).toBe('a_anon-live')
@@ -85,7 +85,7 @@ describe('consent-gated anonymousId', () => {
       consent: true,
       anonymousId: () => resolveAnonymousId({ consent: false, storage, randomUuid: () => 'anon-denied' }),
     })
-    deniedEmitter.emit({ kind: 'impression', widget: 'a' })
+    deniedEmitter.emit({ event: '$impression', properties: { widget: 'a' } })
     await deniedEmitter.flush()
     expect(deniedSink.events[0].anon).toBeUndefined()
 
@@ -96,7 +96,7 @@ describe('consent-gated anonymousId', () => {
       redact: ['anon'],
       anonymousId: () => 'a_redacted',
     })
-    redactedEmitter.emit({ kind: 'impression', widget: 'a' })
+    redactedEmitter.emit({ event: '$impression', properties: { widget: 'a' } })
     await redactedEmitter.flush()
     expect(redactedSink.events[0].anon).toBeUndefined()
     expect(redactedSink.events[0].redacted).toContain('anon')
@@ -108,7 +108,7 @@ describe('consent-gated anonymousId', () => {
       sinks: [omittedSink],
       anonymousId: () => 'a_from-resolver',
     })
-    omittedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })
+    omittedEmitter.emit({ event: '$impression', properties: { widget: 'a' }, anon: 'a_caller' })
     await omittedEmitter.flush()
     expect(omittedSink.events).toHaveLength(1)
     expect(omittedSink.events[0].anon).toBeUndefined()
@@ -119,7 +119,7 @@ describe('consent-gated anonymousId', () => {
       consent: false,
       anonymousId: () => 'a_from-resolver',
     })
-    expect(deniedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })).toBe(false)
+    expect(deniedEmitter.emit({ event: '$impression', properties: { widget: 'a' }, anon: 'a_caller' })).toBe(false)
     await deniedEmitter.flush()
     expect(deniedSink.events).toHaveLength(0)
 
@@ -128,7 +128,7 @@ describe('consent-gated anonymousId', () => {
       sinks: [grantedSink],
       consent: true,
     })
-    grantedEmitter.emit({ kind: 'impression', widget: 'a', anon: 'a_caller' })
+    grantedEmitter.emit({ event: '$impression', properties: { widget: 'a' }, anon: 'a_caller' })
     await grantedEmitter.flush()
     expect(grantedSink.events[0].anon).toBe('a_caller')
   })
@@ -149,7 +149,7 @@ describe('consent-gated anonymousId', () => {
         }),
     })
 
-    emitter.emit({ kind: 'impression', widget: 'a' })
+    emitter.emit({ event: '$impression', properties: { widget: 'a' } })
     expect(emitter.pending()).toBe(1)
     expect(storage.get(STORAGE_KEYS.anon)).toBe('a_anon-buffer')
 
@@ -179,7 +179,7 @@ describe('consent-gated anonymousId', () => {
       sinks: [sink],
       consent: true,
     })
-    emitter.emit({ kind: 'impression', widget: 'a', anon: 12 as unknown as string })
+    emitter.emit({ event: '$impression', properties: { widget: 'a' }, anon: 12 as unknown as string })
     await emitter.flush()
     expect(sink.events[0].anon).toBeUndefined()
   })
@@ -190,7 +190,7 @@ describe('consent-gated anonymousId', () => {
       sinks: [sink],
       consent: true,
     })
-    emitter.emit({ kind: 'impression', widget: 'a', anon: '   ' })
+    emitter.emit({ event: '$impression', properties: { widget: 'a' }, anon: '   ' })
     await emitter.flush()
     expect(sink.events[0].anon).toBeUndefined()
   })
@@ -211,7 +211,7 @@ describe('consent-gated anonymousId', () => {
       anonymousConsent: () => stripConsent.value === true,
       anonymousId: () => 'a_direct',
     })
-    stripEmitter.emit({ kind: 'impression', widget: 'a' })
+    stripEmitter.emit({ event: '$impression', properties: { widget: 'a' } })
     await stripEmitter.flush()
     expect(stripSink.pending()).toBe(1)
 
@@ -238,7 +238,7 @@ describe('consent-gated anonymousId', () => {
       anonymousConsent: () => dropConsent.value === true,
       anonymousId: () => 'a_direct',
     })
-    dropEmitter.emit({ kind: 'impression', widget: 'a' })
+    dropEmitter.emit({ event: '$impression', properties: { widget: 'a' } })
     await dropEmitter.flush()
     expect(dropSink.pending()).toBe(1)
 

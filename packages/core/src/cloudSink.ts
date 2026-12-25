@@ -1,4 +1,6 @@
-import type { FoggleEvent, FoggleSink } from './types.js'
+import type { FoggleEventV2, FoggleSink } from './types.js'
+
+type FoggleEvent = FoggleEventV2
 
 export type CloudSinkContentType = 'text/plain' | 'application/json'
 export type CloudSinkOverflowPolicy = 'drop-oldest' | 'drop-newest'

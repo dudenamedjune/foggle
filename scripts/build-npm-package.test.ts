@@ -29,16 +29,22 @@ function fixtureRepo(overrides: Record<string, string> = {}): string {
     'packages/core/dist/index.js.map': '{}\n',
     'packages/core/dist/index.d.ts.map': '{}\n',
     'packages/core/dist/.tsbuildinfo': '{"stale":true}\n',
-    'packages/react/dist/index.js': '"use client";\nexport { FoggleSlot } from \'./slot.js\'\nexport type { FoggleConfig } from \'@foggle/core\'\n',
-    'packages/react/dist/index.d.ts': "export type { FoggleConfig } from '@foggle/core'\n",
+    'packages/web/dist/index.js': "export { resolveProfile } from './order.js'\n",
+    'packages/web/dist/index.d.ts': 'export declare function resolveProfile(): unknown\n',
+    'packages/web/dist/order.js': "import { hashUnit } from '@foggle/core'\nexport function resolveProfile() { return hashUnit }\n",
+    'packages/web/dist/index.js.map': '{}\n',
+    'packages/web/dist/index.d.ts.map': '{}\n',
+    'packages/web/dist/.tsbuildinfo': '{"stale":true}\n',
+    'packages/react/dist/index.js': '"use client";\nexport { FoggleSlot } from \'./slot.js\'\nexport type { FoggleConfig } from \'@foggle/web\'\n',
+    'packages/react/dist/index.d.ts': "export type { FoggleConfig } from '@foggle/web'\n",
     'packages/react/dist/index.js.map': '{}\n',
     'packages/react/dist/index.d.ts.map': '{}\n',
-    'packages/react/dist/slot.js': "import { resolveProfile } from '@foggle/core'\nexport function FoggleSlot() { return resolveProfile }\n",
+    'packages/react/dist/slot.js': "import { resolveProfile } from '@foggle/web'\nexport function FoggleSlot() { return resolveProfile }\n",
     'packages/react/dist/nested/deep.js': 'import { resolveProfile } from "@foggle/core"\nexport { resolveProfile }\n',
     'packages/react/dist/.tsbuildinfo': '{"stale":true}\n',
     'packages/audit/dist/index.js': "export { analyze } from './analyze.js'\n",
     'packages/audit/dist/index.d.ts': 'export { analyze } from \'./analyze.js\'\n',
-    'packages/audit/dist/analyze.js': "import { correctedRates } from '@foggle/core'\nexport function analyze() { return correctedRates }\n",
+    'packages/audit/dist/analyze.js': "import { correctedRates } from '@foggle/web'\nexport function analyze() { return correctedRates }\n",
     'packages/audit/dist/analyze.d.ts': "import type { FoggleEvent } from '@foggle/core'\nexport declare function analyze(): FoggleEvent\n",
     'packages/audit/dist/cli.js': '#!/usr/bin/env node\nexport function runCli() { return 0 }\n',
     'packages/audit/dist/cli.d.ts': '#!/usr/bin/env node\nexport declare function runCli(): number\n',
@@ -84,9 +90,9 @@ describe('npm staging package', () => {
 
     expect(reactIndex.startsWith('"use client"')).toBe(true)
     expect(reactProvider.startsWith('"use client"')).toBe(true)
-    expect(reactTypes).toContain('../core/index.js')
-    expect(reactProvider).toContain('../core/index.js')
-    expect(auditAnalyze).toContain('../core/index.js')
+    expect(reactTypes).toContain('../web/index.js')
+    expect(reactProvider).toContain('../web/index.js')
+    expect(auditAnalyze).toContain('../web/index.js')
     expect(cli.startsWith('#!/usr/bin/env node')).toBe(true)
     expect(leftoverFoggleFiles(stageDir)).toEqual([])
     expect(() => readFileSync(join(stageDir, 'dist/core/.tsbuildinfo'), 'utf8')).toThrow()
@@ -126,10 +132,10 @@ describe('npm staging package', () => {
     }
 
     expect(reactIndex.startsWith('"use client"')).toBe(true)
-    expect(reactIndex).toContain("from '../core/index.js'")
-    expect(reactTypes).toContain("from '../core/index.js'")
+    expect(reactIndex).toContain("from '../web/index.js'")
+    expect(reactTypes).toContain("from '../web/index.js'")
     expect(nested).toContain('from "../../core/index.js"')
-    expect(auditJs).toContain("from '../core/index.js'")
+    expect(auditJs).toContain("from '../web/index.js'")
     expect(auditTypes).toContain("from '../core/index.js'")
     expect(leftoverFoggleFiles(stageDir)).toEqual([])
     expect(readFileSync(join(stageDir, 'README.md'), 'utf8')).toBe('# foggle\n')

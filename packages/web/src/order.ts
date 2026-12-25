@@ -1,4 +1,4 @@
-import { hashUnit, shortId } from './hash.js'
+import { hashUnit, shortId } from '@foggle/core'
 import {
   RANKING_DEFAULTS,
   priorScore,

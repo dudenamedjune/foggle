@@ -96,6 +96,24 @@ function packageUiDeps(manifestPath) {
   )
 }
 
+const WEB_RANKING_MARKERS = [
+  'resolveProfile',
+  'scoreWidget',
+  'createVitalsTracker',
+  'examinationCurve',
+  'positionBias',
+  'WidgetConfig',
+]
+
+function rankingCodeHits(dir) {
+  return listFiles(dir)
+    .filter((file) => /\.(?:ts|js)$/.test(file))
+    .flatMap((file) => {
+      const text = readFileSync(file, 'utf8')
+      return WEB_RANKING_MARKERS.some((marker) => text.includes(marker)) ? [file] : []
+    })
+}
+
 function uiImportHits(dir) {
   return listFiles(dir)
     .filter((file) => /\.(?:ts|tsx|js|mjs)$/.test(file))
@@ -152,6 +170,7 @@ export function checkBundleBudget(options = {}) {
     ...uiImportHits(join(repoRoot, 'packages/core/src')),
     ...uiImportHits(join(repoRoot, 'packages/core/dist')),
   ]
+  const rankingHits = rankingCodeHits(join(repoRoot, 'packages/core'))
   const packFailures =
     options.checkPack === false ? [] : packHygieneFailures(join(repoRoot, 'dist-npm'))
 
@@ -162,6 +181,7 @@ export function checkBundleBudget(options = {}) {
     ...overBudget('@foggle/core minified gzip bytes', minified.gzip, CORE_MIN_GZIP_BUDGET),
     ...coreUiDeps.map((name) => `@foggle/core package.json depends on UI/Lit package ${name}`),
     ...coreUiImports.map((file) => `@foggle/core imports a UI/Lit module: ${relative(repoRoot, file)}`),
+    ...rankingHits.map((file) => `@foggle/core contains web ranking code: ${relative(repoRoot, file)}`),
     ...packFailures,
   ]
 

@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "packages/core" },
+    { "path": "packages/web" },
     { "path": "packages/react" },
     { "path": "packages/audit" },
     { "path": "packages/a2ui-cards" }
