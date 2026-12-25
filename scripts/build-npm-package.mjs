@@ -11,6 +11,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withWorkspaceCompileLock } from './workspace-compile-lock.mjs'
 
 const PACKAGE_SLICES = ['core', 'web', 'react', 'audit']
 const COMPILED_SUFFIXES = ['.js', '.d.ts', '.js.map', '.d.ts.map']
@@ -115,14 +116,26 @@ function listFiles(dir) {
   })
 }
 
+function removePath(path) {
+  try {
+    rmSync(path, { recursive: true, force: true })
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOTEMPTY') {
+      rmSync(path, { recursive: true, force: true })
+      return
+    }
+    throw error
+  }
+}
+
 export function cleanCompiledOutputs(repoRoot) {
   PACKAGE_SLICES.forEach((slice) => {
-    rmSync(join(repoRoot, 'packages', slice, 'dist'), { recursive: true, force: true })
-    rmSync(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'), { force: true })
+    removePath(join(repoRoot, 'packages', slice, 'dist'))
+    removePath(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'))
   })
 }
 
-function compileWorkspace(repoRoot) {
+function compileWorkspaceUnlocked(repoRoot) {
   cleanCompiledOutputs(repoRoot)
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
@@ -187,12 +200,8 @@ function writePackageManifest(stageRoot) {
   writeFileSync(join(stageRoot, 'package.json'), `${JSON.stringify(NPM_PACKAGE, null, 2)}\n`)
 }
 
-export function stageNpmPackage(options = {}) {
-  const repoRoot = resolve(options.repoRoot ?? join(dirname(fileURLToPath(import.meta.url)), '..'))
-  const stageRoot = resolve(options.stageDir ?? join(repoRoot, 'dist-npm'))
-  const compile = options.compile ?? true
-
-  if (compile) compileWorkspace(repoRoot)
+function stageNpmPackageUnlocked(repoRoot, stageRoot, compile) {
+  if (compile) compileWorkspaceUnlocked(repoRoot)
 
   PACKAGE_SLICES.forEach((slice) => {
     assertCompiledSlice(join(repoRoot, 'packages', slice, 'dist'), slice)
@@ -211,6 +220,13 @@ export function stageNpmPackage(options = {}) {
   copyRootDocs(repoRoot, stageRoot)
   writePackageManifest(stageRoot)
   return stageRoot
+}
+
+export function stageNpmPackage(options = {}) {
+  const repoRoot = resolve(options.repoRoot ?? join(dirname(fileURLToPath(import.meta.url)), '..'))
+  const stageRoot = resolve(options.stageDir ?? join(repoRoot, 'dist-npm'))
+  const compile = options.compile ?? true
+  return withWorkspaceCompileLock(repoRoot, () => stageNpmPackageUnlocked(repoRoot, stageRoot, compile))
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)

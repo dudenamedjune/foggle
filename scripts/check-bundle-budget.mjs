@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { withWorkspaceCompileLock } from './workspace-compile-lock.mjs'
 
 const CORE_DIST_JS_RAW_BUDGET = 72_000
 const CORE_DIST_JS_GZIP_BUDGET = 22_000
@@ -160,8 +161,7 @@ function ensureCoreDist(repoRoot) {
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
 
-export function checkBundleBudget(options = {}) {
-  const repoRoot = resolve(options.repoRoot ?? repoRootFrom(import.meta.url))
+function checkBundleBudgetUnlocked(repoRoot, options) {
   ensureCoreDist(repoRoot)
   const dist = measureJsTree(join(repoRoot, 'packages/core/dist'))
   const minified = minifyCore(repoRoot)
@@ -196,6 +196,11 @@ export function checkBundleBudget(options = {}) {
     },
     failures,
   }
+}
+
+export function checkBundleBudget(options = {}) {
+  const repoRoot = resolve(options.repoRoot ?? repoRootFrom(import.meta.url))
+  return withWorkspaceCompileLock(repoRoot, () => checkBundleBudgetUnlocked(repoRoot, options))
 }
 
 function report(result) {

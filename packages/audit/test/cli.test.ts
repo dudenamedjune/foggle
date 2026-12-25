@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
+import { withWorkspaceCompileLock } from '../../../scripts/workspace-compile-lock.mjs'
 import { runCli } from '../src/cli.js'
 
 function captureCli(argv: string[]): { code: number; stdout: string; stderr: string } {
@@ -45,20 +46,21 @@ describe('foggle-report help', () => {
   })
 
   it('prints usage when the published bin is invoked through a symlink', () => {
-    execFileSync('pnpm', ['exec', 'tsc', '-b'], {
-      cwd: fileURLToPath(new URL('../../..', import.meta.url)),
+    const repoRoot = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, '')
+    withWorkspaceCompileLock(repoRoot, () => {
+      execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot })
+      const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
+      const dir = mkdtempSync(join(tmpdir(), 'foggle-bin-'))
+      const link = join(dir, 'foggle-report')
+      symlinkSync(cli, link)
+
+      const help = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8' })
+      expect(help.status, help.stderr).toBe(0)
+      expect(help.stdout).toContain('usage: foggle-report')
+
+      const short = spawnSync(process.execPath, [link, '-h'], { encoding: 'utf8' })
+      expect(short.status, short.stderr).toBe(0)
+      expect(short.stdout).toContain('usage: foggle-report')
     })
-    const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
-    const dir = mkdtempSync(join(tmpdir(), 'foggle-bin-'))
-    const link = join(dir, 'foggle-report')
-    symlinkSync(cli, link)
-
-    const help = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8' })
-    expect(help.status).toBe(0)
-    expect(help.stdout).toContain('usage: foggle-report')
-
-    const short = spawnSync(process.execPath, [link, '-h'], { encoding: 'utf8' })
-    expect(short.status).toBe(0)
-    expect(short.stdout).toContain('usage: foggle-report')
   })
 })
