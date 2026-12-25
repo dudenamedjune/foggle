@@ -6,9 +6,9 @@ function makeEvent(index: number): FoggleEvent {
   return {
     id: `e_${index}`,
     ts: 1_700_000_000_000 + index,
-    v: 1,
-    kind: 'impression',
-    widget: `widget.${index}`,
+    v: 2,
+    event: '$impression',
+    properties: { widget: `widget.${index}` },
   }
 }
 

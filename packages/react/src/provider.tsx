@@ -4,37 +4,39 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import {
   STORAGE_KEYS,
-  applyImpression,
-  applyInteraction,
-  applySignal,
   clearAnonymousId,
   createEmitter,
   getOrCreateSessionId,
+  localStorageSafe,
+  memoryStorage,
+  resolveAnonymousId,
+  sessionStorageSafe,
+  sinkConsentState,
+} from '@foggle/core'
+import type { FogglePrimitive, FoggleSink, FoggleStorage } from '@foggle/core'
+import {
+  applyImpression,
+  applyInteraction,
+  applySignal,
   mergeLegacyRankingStats,
   sanitizeStatsMap,
   ranksEngagement,
   signalNameForInteraction,
   createSource,
   historySource,
-  localStorageSafe,
-  memoryStorage,
-  resolveAnonymousId,
   resolveCadence,
-  sessionStorageSafe,
   resolveProfile,
-  sinkConsentState,
-} from '@foggle/core'
+  redactWebEvent,
+} from '@foggle/web'
 import type {
   FoggleConfig,
-  FoggleSink,
   FoggleStatsSync,
-  FoggleStorage,
   LocationSource,
   Profile,
   StatsMap,
   VitalSnapshot,
   WidgetScorer,
-} from '@foggle/core'
+} from '@foggle/web'
 import { FoggleContext } from './context.js'
 import { resolveAutoTrack } from './autoTrack.js'
 import type { AutoTrackOptions } from './autoTrack.js'
@@ -86,6 +88,38 @@ export interface FoggleProviderProps {
   /** Runtime score override. Guards still run after this returns. */
   scoreWidget?: WidgetScorer
   children?: ReactNode
+}
+
+function compactWebProperties(
+  entries: Readonly<Record<string, FogglePrimitive | undefined>>,
+): Record<string, FogglePrimitive> {
+  return Object.entries(entries).reduce<Record<string, FogglePrimitive>>((acc, [key, value]) => {
+    if (value === undefined) return acc
+    return { ...acc, [key]: value }
+  }, {})
+}
+
+function emitWebEvent(
+  emitter: { emit: (input: { event: string; user?: string; session?: string; properties?: Record<string, FogglePrimitive>; redacted?: readonly string[] }) => boolean },
+  redactFields: readonly string[],
+  input: { event: string; user?: string; session?: string; properties?: Record<string, FogglePrimitive> },
+): void {
+  const draft = redactWebEvent({
+    id: 'e_pending',
+    ts: 0,
+    v: 2,
+    event: input.event,
+    ...(input.user === undefined ? {} : { user: input.user }),
+    ...(input.session === undefined ? {} : { session: input.session }),
+    ...(input.properties ? { properties: input.properties } : {}),
+  }, redactFields)
+  emitter.emit({
+    event: input.event,
+    ...(draft.user === undefined ? {} : { user: draft.user }),
+    ...(draft.session === undefined ? {} : { session: draft.session }),
+    ...(draft.properties ? { properties: draft.properties } : {}),
+    ...(draft.redacted ? { redacted: draft.redacted } : {}),
+  })
 }
 
 function errorMessage(error: unknown): string {
@@ -395,13 +429,15 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   navigationProfile.current = { profile: resolved.profileId, bucket: resolved.bucket }
 
   useEffect(() => {
-    emitter.emit({
-      kind: 'navigation',
-      route,
+    emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+      event: '$navigation',
       user: userId,
       session,
-      profile: navigationProfile.current.profile,
-      bucket: navigationProfile.current.bucket,
+      properties: compactWebProperties({
+        route,
+        profile: navigationProfile.current.profile,
+        bucket: navigationProfile.current.bucket,
+      }),
     })
   }, [emitter, route, session, userId])
 
@@ -413,19 +449,21 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
       seen.current.add(id)
       const widget = config.widgets.find((w) => w.id === id)
       setStats((current) => applyImpression(current, id, position, nowFn()))
-      emitter.emit({
-        kind: 'impression',
-        widget: id,
-        slot: widget?.slot,
-        position,
-        loadMode: resolved.load[id],
-        remote: widget?.remote,
-        bytes: widget?.bytes,
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$impression',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
+        properties: compactWebProperties({
+          widget: id,
+          slot: widget?.slot,
+          position,
+          load_mode: resolved.load[id],
+          remote: widget?.remote,
+          bytes: widget?.bytes,
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [config, emitter, nowFn, resolved, route, session, userId],
@@ -449,19 +487,20 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
           applyInteraction(current, id, { position, now: nowFn(), ranks, signal, key: meta?.key }),
         )
       }
-      emitter.emit({
-        kind: 'interaction',
-        widget: id,
-        slot: widget?.slot,
-        position,
-        interactionType: type,
-        interacted: true,
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$interaction',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
-        ...(meta ? { meta } : {}),
+        properties: compactWebProperties({
+          widget: id,
+          slot: widget?.slot,
+          position,
+          interaction_type: type,
+          interacted: true,
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [config, emitter, nowFn, resolved, route, session, userId],
@@ -483,19 +522,20 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
     (id: string, signal: string, value?: number, meta?: Record<string, unknown>) => {
       const widget = config.widgets.find((w) => w.id === id)
       setStats((current) => applySignal(current, id, signal, { value, now: nowFn() }))
-      emitter.emit({
-        kind: 'interaction',
-        widget: id,
-        slot: widget?.slot,
-        interactionType: signal,
-        interacted: true,
-        value,
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$interaction',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
-        ...(meta ? { meta } : {}),
+        properties: compactWebProperties({
+          widget: id,
+          slot: widget?.slot,
+          interaction_type: signal,
+          interacted: true,
+          value,
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [config, emitter, nowFn, resolved, route, session, userId],
@@ -504,21 +544,23 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const recordLoad = useCallback(
     (id: string, info: LoadResultInfo) => {
       const widget = config.widgets.find((w) => w.id === id)
-      emitter.emit({
-        kind: 'load',
-        widget: id,
-        slot: widget?.slot,
-        loadMode: resolved.load[id] ?? widget?.loadMode,
-        remote: widget?.remote,
-        remoteStatus: info.status,
-        loadMs: info.loadMs,
-        error: info.error,
-        bytes: widget?.bytes,
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$load',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
+        properties: compactWebProperties({
+          widget: id,
+          slot: widget?.slot,
+          load_mode: resolved.load[id] ?? widget?.loadMode,
+          remote: widget?.remote,
+          remote_status: info.status,
+          load_ms: info.loadMs,
+          error: info.error,
+          bytes: widget?.bytes,
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [config, emitter, resolved, route, session, userId],
@@ -527,19 +569,21 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
   const recordError = useCallback(
     (id: string, error: unknown) => {
       const widget = config.widgets.find((w) => w.id === id)
-      emitter.emit({
-        kind: 'error',
-        widget: id,
-        slot: widget?.slot,
-        loadMode: resolved.load[id] ?? widget?.loadMode,
-        remote: widget?.remote,
-        remoteStatus: 'error',
-        error: errorMessage(error),
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$error',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
+        properties: compactWebProperties({
+          widget: id,
+          slot: widget?.slot,
+          load_mode: resolved.load[id] ?? widget?.loadMode,
+          remote: widget?.remote,
+          remote_status: 'error',
+          error: errorMessage(error),
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [config, emitter, resolved, route, session, userId],
@@ -547,17 +591,19 @@ export function FoggleProvider(props: FoggleProviderProps): ReactNode {
 
   const recordVital = useCallback(
     (snapshot: VitalSnapshot) => {
-      emitter.emit({
-        kind: 'vital',
-        metric: snapshot.name,
-        value: snapshot.value,
-        rating: snapshot.rating,
-        widget: snapshot.widget,
-        route,
+      emitWebEvent(emitter, config.privacy?.redact ?? ['url.query'], {
+        event: '$vital',
         user: userId,
         session,
-        profile: resolved.profileId,
-        bucket: resolved.bucket,
+        properties: compactWebProperties({
+          metric: snapshot.name,
+          value: snapshot.value,
+          rating: snapshot.rating,
+          widget: snapshot.widget,
+          route,
+          profile: resolved.profileId,
+          bucket: resolved.bucket,
+        }),
       })
     },
     [emitter, resolved, route, session, userId],

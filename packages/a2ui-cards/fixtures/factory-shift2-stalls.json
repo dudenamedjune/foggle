@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "foggle_domain_factory_shift2_stalls",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "layout"
+        },
+        {
+          "id": "layout",
+          "component": "Column",
+          "children": [
+            "title",
+            "window",
+            "score_label",
+            "score",
+            "stations_title",
+            "stations_0",
+            "stations_1",
+            "stations_2",
+            "stations_3",
+            "stations_4",
+            "stations_div",
+            "stalls_title",
+            "stalls_0",
+            "stalls_1",
+            "stalls_2",
+            "stalls_div",
+            "prompts_title",
+            "prompts_row"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Shift 2 stall breakdown",
+          "variant": "body"
+        },
+        {
+          "id": "window",
+          "component": "Text",
+          "text": "Last 7 days, night shift",
+          "variant": "caption"
+        },
+        {
+          "id": "score_label",
+          "component": "Text",
+          "text": "Line throughput vs target",
+          "variant": "caption"
+        },
+        {
+          "id": "score",
+          "component": "Text",
+          "text": {
+            "@path": "/summary/throughputVsTarget"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "stations_title",
+          "component": "Text",
+          "text": "Station throughput, units per hour vs target",
+          "variant": "body"
+        },
+        {
+          "id": "stations_0",
+          "component": "Text",
+          "text": "Station 1 infeed: 412 / 420 (98%)",
+          "variant": "caption"
+        },
+        {
+          "id": "stations_1",
+          "component": "Text",
+          "text": "Station 2 press: 388 / 420 (92%)",
+          "variant": "caption"
+        },
+        {
+          "id": "stations_2",
+          "component": "Text",
+          "text": "Station 3 weld: 271 / 420 (65%), stall point",
+          "variant": "caption"
+        },
+        {
+          "id": "stations_3",
+          "component": "Text",
+          "text": "Station 4 inspect: 266 / 420 (63%)",
+          "variant": "caption"
+        },
+        {
+          "id": "stations_4",
+          "component": "Text",
+          "text": "Station 5 pack: 259 / 420 (62%)",
+          "variant": "caption"
+        },
+        {
+          "id": "stations_div",
+          "component": "Divider"
+        },
+        {
+          "id": "stalls_title",
+          "component": "Text",
+          "text": "Stall highlights",
+          "variant": "body"
+        },
+        {
+          "id": "stalls_0",
+          "component": "Text",
+          "text": "Station 3 weld stalled 23 times, median 6 min each.",
+          "variant": "caption"
+        },
+        {
+          "id": "stalls_1",
+          "component": "Text",
+          "text": "Stalls cluster 01:00 to 03:00, after the mid-shift changeover.",
+          "variant": "caption"
+        },
+        {
+          "id": "stalls_2",
+          "component": "Text",
+          "text": "Downstream stations 4 and 5 idle 19% of shift 2 waiting on station 3.",
+          "variant": "caption"
+        },
+        {
+          "id": "stalls_div",
+          "component": "Divider"
+        },
+        {
+          "id": "prompts_title",
+          "component": "Text",
+          "text": "Suggested follow-ups",
+          "variant": "caption"
+        },
+        {
+          "id": "prompts_row",
+          "component": "Row",
+          "children": [
+            "prompt_0",
+            "prompt_1",
+            "prompt_2"
+          ]
+        },
+        {
+          "id": "prompt_0_label",
+          "component": "Text",
+          "text": "Why does station 3 stall after changeover?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_0",
+          "component": "Button",
+          "child": "prompt_0_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Why does station 3 stall after changeover?",
+              "context": {
+                "prompt": "Why does station 3 stall after changeover?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Why does station 3 stall after changeover?"
+          }
+        },
+        {
+          "id": "prompt_1_label",
+          "component": "Text",
+          "text": "Which stall reasons repeat on shift 2?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_1",
+          "component": "Button",
+          "child": "prompt_1_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Which stall reasons repeat on shift 2?",
+              "context": {
+                "prompt": "Which stall reasons repeat on shift 2?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Which stall reasons repeat on shift 2?"
+          }
+        },
+        {
+          "id": "prompt_2_label",
+          "component": "Text",
+          "text": "Compare station 3 stalls across shift 1 and shift 2",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_2",
+          "component": "Button",
+          "child": "prompt_2_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Compare station 3 stalls across shift 1 and shift 2",
+              "context": {
+                "prompt": "Compare station 3 stalls across shift 1 and shift 2"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Compare station 3 stalls across shift 1 and shift 2"
+          }
+        }
+      ],
+      "dataModel": {
+        "summary": {
+          "throughputVsTarget": "62%",
+          "stalls": 23,
+          "actors": 41
+        },
+        "domain": "factory"
+      }
+    }
+  }
+]

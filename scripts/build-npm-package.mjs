@@ -11,8 +11,9 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { withWorkspaceCompileLock } from './workspace-compile-lock.mjs'
 
-const PACKAGE_SLICES = ['core', 'react', 'audit']
+const PACKAGE_SLICES = ['core', 'web', 'react', 'audit']
 const COMPILED_SUFFIXES = ['.js', '.d.ts', '.js.map', '.d.ts.map']
 const LEFTOVER_FOGGLE = /@foggle\//
 const REACT_ENTRY_FILES = ['dist/react/index.js']
@@ -51,6 +52,7 @@ const NPM_PACKAGE = {
     '.': { types: './dist/react/index.d.ts', import: './dist/react/index.js' },
     './react': { types: './dist/react/index.d.ts', import: './dist/react/index.js' },
     './core': { types: './dist/core/index.d.ts', import: './dist/core/index.js' },
+    './web': { types: './dist/web/index.d.ts', import: './dist/web/index.js' },
     './audit': { types: './dist/audit/index.d.ts', import: './dist/audit/index.js' },
     './package.json': './package.json',
   },
@@ -69,6 +71,14 @@ export function coreSpecifierFrom(stageRoot, stagedFile) {
 
 export function rewriteCoreSpecifiers(source, specifier) {
   return source.replaceAll(/(['"])@foggle\/core\1/g, (_match, quote) => `${quote}${specifier}${quote}`)
+}
+
+export function webSpecifierFrom(stageRoot, stagedFile) {
+  return posixRelative(dirname(stagedFile), join(stageRoot, 'dist', 'web', 'index.js'))
+}
+
+export function rewriteWebSpecifiers(source, specifier) {
+  return source.replaceAll(/(['"])@foggle\/web\1/g, (_match, quote) => `${quote}${specifier}${quote}`)
 }
 
 export function leftoverFoggleFiles(stageRoot) {
@@ -106,14 +116,26 @@ function listFiles(dir) {
   })
 }
 
+function removePath(path) {
+  try {
+    rmSync(path, { recursive: true, force: true })
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOTEMPTY') {
+      rmSync(path, { recursive: true, force: true })
+      return
+    }
+    throw error
+  }
+}
+
 export function cleanCompiledOutputs(repoRoot) {
   PACKAGE_SLICES.forEach((slice) => {
-    rmSync(join(repoRoot, 'packages', slice, 'dist'), { recursive: true, force: true })
-    rmSync(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'), { force: true })
+    removePath(join(repoRoot, 'packages', slice, 'dist'))
+    removePath(join(repoRoot, 'packages', slice, 'tsconfig.tsbuildinfo'))
   })
 }
 
-function compileWorkspace(repoRoot) {
+function compileWorkspaceUnlocked(repoRoot) {
   cleanCompiledOutputs(repoRoot)
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
@@ -146,7 +168,8 @@ function rewriteStagedSpecifiers(stageRoot) {
     .filter((file) => file.endsWith('.js') || file.endsWith('.d.ts'))
     .forEach((file) => {
       const source = readFileSync(file, 'utf8')
-      const rewritten = rewriteCoreSpecifiers(source, coreSpecifierFrom(stageRoot, file))
+      const withCore = rewriteCoreSpecifiers(source, coreSpecifierFrom(stageRoot, file))
+      const rewritten = rewriteWebSpecifiers(withCore, webSpecifierFrom(stageRoot, file))
       if (rewritten === source) return
       writeFileSync(file, rewritten)
     })
@@ -177,12 +200,8 @@ function writePackageManifest(stageRoot) {
   writeFileSync(join(stageRoot, 'package.json'), `${JSON.stringify(NPM_PACKAGE, null, 2)}\n`)
 }
 
-export function stageNpmPackage(options = {}) {
-  const repoRoot = resolve(options.repoRoot ?? join(dirname(fileURLToPath(import.meta.url)), '..'))
-  const stageRoot = resolve(options.stageDir ?? join(repoRoot, 'dist-npm'))
-  const compile = options.compile ?? true
-
-  if (compile) compileWorkspace(repoRoot)
+function stageNpmPackageUnlocked(repoRoot, stageRoot, compile) {
+  if (compile) compileWorkspaceUnlocked(repoRoot)
 
   PACKAGE_SLICES.forEach((slice) => {
     assertCompiledSlice(join(repoRoot, 'packages', slice, 'dist'), slice)
@@ -201,6 +220,13 @@ export function stageNpmPackage(options = {}) {
   copyRootDocs(repoRoot, stageRoot)
   writePackageManifest(stageRoot)
   return stageRoot
+}
+
+export function stageNpmPackage(options = {}) {
+  const repoRoot = resolve(options.repoRoot ?? join(dirname(fileURLToPath(import.meta.url)), '..'))
+  const stageRoot = resolve(options.stageDir ?? join(repoRoot, 'dist-npm'))
+  const compile = options.compile ?? true
+  return withWorkspaceCompileLock(repoRoot, () => stageNpmPackageUnlocked(repoRoot, stageRoot, compile))
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)

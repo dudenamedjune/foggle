@@ -22,7 +22,6 @@
     "check:bundle": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
-    "@foggle/core": "workspace:*",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "lit": "^3.2.1"

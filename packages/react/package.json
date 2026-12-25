@@ -18,7 +18,8 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "@foggle/core": "workspace:*"
+    "@foggle/core": "workspace:*",
+    "@foggle/web": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18"

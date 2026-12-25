@@ -1,5 +1,19 @@
 import { registerFoggleA2uiElements } from '../src/elements/register.js'
 import type { FoggleCardBase } from '../src/elements/cardBase.js'
+import {
+  AGRI_BREAKDOWN_MODEL,
+  AGRI_FUNNEL_MODEL,
+  AGRI_METRIC_MODEL,
+  FACTORY_BREAKDOWN_MODEL,
+  FACTORY_FUNNEL_MODEL,
+  FACTORY_METRIC_MODEL,
+  GOLF_BREAKDOWN_MODEL,
+  GOLF_FUNNEL_MODEL,
+  GOLF_METRIC_MODEL,
+} from '../src/cards/domainModels.js'
+import golfPayload from '../fixtures/golf-putting-greens.json'
+import factoryPayload from '../fixtures/factory-shift2-stalls.json'
+import agriPayload from '../fixtures/agri-missed-irrigation.json'
 
 registerFoggleA2uiElements()
 
@@ -37,6 +51,18 @@ function renderView(stage: HTMLElement, currentView: string): void {
   }
   if (currentView === 'openurl') {
     renderOpenUrlSheet(stage)
+    return
+  }
+  if (currentView === 'golf') {
+    renderDomain(stage, 'Golf · putting greens drop-off', GOLF_METRIC_MODEL, GOLF_BREAKDOWN_MODEL, GOLF_FUNNEL_MODEL, golfPayload)
+    return
+  }
+  if (currentView === 'factory') {
+    renderDomain(stage, 'Factory · shift 2 stall breakdown', FACTORY_METRIC_MODEL, FACTORY_BREAKDOWN_MODEL, FACTORY_FUNNEL_MODEL, factoryPayload)
+    return
+  }
+  if (currentView === 'agri') {
+    renderDomain(stage, 'Agriculture · missed irrigation summary', AGRI_METRIC_MODEL, AGRI_BREAKDOWN_MODEL, AGRI_FUNNEL_MODEL, agriPayload)
     return
   }
   renderChatThread(stage, currentView)
@@ -212,11 +238,51 @@ function takeHeading(stage: HTMLElement): HTMLElement {
   return fallback
 }
 
+function renderDomain(
+  stage: HTMLElement,
+  label: string,
+  metric: Readonly<Record<string, unknown>>,
+  breakdown: Readonly<Record<string, unknown>>,
+  funnel: Readonly<Record<string, unknown>>,
+  payload: unknown,
+): void {
+  const heading = takeHeading(stage)
+  const chatStage = document.createElement('div')
+  chatStage.className = 'chat-stage'
+  const column = document.createElement('div')
+  column.className = 'chat-column'
+  const header = document.createElement('div')
+  header.className = 'host-header'
+  const badge = document.createElement('span')
+  badge.className = 'host-badge'
+  const dot = document.createElement('span')
+  dot.className = 'host-dot'
+  badge.append(dot, document.createTextNode(label))
+  header.append(badge)
+  const assistant = document.createElement('div')
+  assistant.className = 'msg-assistant'
+  const surface = document.createElement('foggle-a2ui-surface') as HTMLElement & { messages: readonly unknown[] }
+  surface.messages = Array.isArray(payload) ? payload : [payload]
+  assistant.append(
+    card('foggle-conformance-card', 'domain_metric', 'populated', { model: metric }),
+    card('foggle-highlights-card', 'domain_breakdown', 'populated', { model: breakdown }),
+    card('foggle-path-card', 'domain_funnel', 'populated', { model: funnel }),
+    surface,
+  )
+  column.append(header, assistant)
+  chatStage.append(column)
+  stage.append(heading, chatStage)
+}
+
 function card(
   tag: string,
   surfaceId: string,
   state: string,
-  options: { readonly health?: string; readonly mobileCtaFirst?: boolean } = {},
+  options: {
+    readonly health?: string
+    readonly mobileCtaFirst?: boolean
+    readonly model?: Readonly<Record<string, unknown>>
+  } = {},
 ): HTMLElement {
   const element = document.createElement(tag) as FoggleCardBase
   element.setAttribute('surface-id', surfaceId)
@@ -225,5 +291,6 @@ function card(
   element.setAttribute('data-theme', theme)
   if (options.health !== undefined) element.setAttribute('health', options.health)
   if (options.mobileCtaFirst === true) element.setAttribute('mobile-cta-first', '')
+  if (options.model !== undefined) element.dataModel = options.model
   return element
 }

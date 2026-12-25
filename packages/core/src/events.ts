@@ -1,33 +1,16 @@
 import { shortId } from './hash.js'
-import type { FoggleEvent, FoggleSink } from './types.js'
+import type { FoggleEventV2, FogglePrimitive, FoggleSink } from './types.js'
+import { isSafeEventName, sanitizeProperties } from './validate.js'
 
-export type EmitInput = Omit<FoggleEvent, 'id' | 'ts' | 'v'> &
-  Partial<Pick<FoggleEvent, 'id' | 'ts' | 'v'>>
-
-/**
- * Strips fields before an event leaves the device. Redaction is recorded on
- * the event so the pipeline can prove the privacy path ran.
- */
-function isQueryField(field: string): boolean {
-  return field === 'url.query' || field === 'route.query'
-}
+export type EmitInput = Omit<FoggleEventV2, 'id' | 'ts' | 'v'> &
+  Partial<Pick<FoggleEventV2, 'id' | 'ts' | 'v'>>
 
 interface RedactionState {
   readonly event: Readonly<Record<string, unknown>>
   readonly removed: readonly string[]
 }
 
-function redactQuery(state: RedactionState): RedactionState {
-  const route = state.event.route
-  if (typeof route !== 'string' || !route.includes('?')) return state
-  return {
-    event: { ...state.event, route: route.split('?')[0] },
-    removed: [...state.removed, 'route.query'],
-  }
-}
-
 function redactField(state: RedactionState, field: string): RedactionState {
-  if (isQueryField(field)) return redactQuery(state)
   if (!(field in state.event)) return state
   const { [field]: _dropped, ...rest } = state.event
   return {
@@ -52,21 +35,21 @@ export function sinkConsentState(
   return true
 }
 
-function withoutAnon(event: FoggleEvent): FoggleEvent {
+function withoutAnon(event: FoggleEventV2): FoggleEventV2 {
   if (event.anon === undefined) return event
   const { anon: _dropped, ...rest } = event
   return rest
 }
 
-export function redactEvent(event: FoggleEvent, fields: readonly string[] = []): FoggleEvent {
+export function redactEvent(event: FoggleEventV2, fields: readonly string[] = []): FoggleEventV2 {
   const initial: RedactionState = {
     event: { ...event } as unknown as Record<string, unknown>,
     removed: [],
   }
   const { event: cleaned, removed } = fields.reduce(redactField, initial)
-  if (removed.length === 0) return cleaned as unknown as FoggleEvent
+  if (removed.length === 0) return cleaned as unknown as FoggleEventV2
   return {
-    ...(cleaned as unknown as FoggleEvent),
+    ...(cleaned as unknown as FoggleEventV2),
     redacted: [...(event.redacted ?? []), ...removed],
   }
 }
@@ -78,29 +61,9 @@ export interface EmitterOptions {
   now?: () => number
   random?: () => number
   maxBatch?: number
-  /** Attached to every event so beacons join the widget audit for this build. */
   buildId?: string
-  /**
-   * Consent gate for event collection. When omitted, events are collected.
-   * When false, events are neither buffered nor sent; anything already
-   * buffered is discarded on the next flush. A function is read live, so a
-   * consent management platform can flip it at any time.
-   *
-   * Anonymous ids are stricter: `anon` is attached only when consent is
-   * explicit (`true`, or a function that returns `true`). Caller-supplied
-   * `input.anon` cannot bypass that gate.
-   */
   consent?: boolean | (() => boolean)
-  /**
-   * Optional anonymousId resolver. Used only when consent is explicit.
-   * Caller-supplied `input.anon` is ignored unless that same gate is open.
-   */
   anonymousId?: string | (() => string | undefined)
-  /**
-   * Explicit consent for anonymous ids. When omitted, falls back to `consent`
-   * and treats omitted consent as not granted. Event collection still uses
-   * `consent`, which defaults on.
-   */
   anonymousConsent?: boolean | (() => boolean)
 }
 
@@ -111,12 +74,20 @@ export interface Emitter {
   pending(): number
 }
 
+function acceptedInput(input: EmitInput): EmitInput | undefined {
+  if (!isSafeEventName(input.event)) return undefined
+  if (input.properties === undefined) return input
+  const properties = sanitizeProperties(input.properties as Record<string, unknown>)
+  if (properties === undefined) return undefined
+  return { ...input, properties }
+}
+
 export function createEmitter(opts: EmitterOptions): Emitter {
   const now = opts.now ?? Date.now
   const random = opts.random ?? Math.random
   const sample = opts.sample ?? 1
   const maxBatch = opts.maxBatch ?? 20
-  const buffer: FoggleEvent[] = []
+  const runtime = { buffer: [] as readonly FoggleEventV2[] }
 
   const hasConsent = (): boolean => {
     const consent = opts.consent
@@ -153,40 +124,43 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     if (!hasConsent()) return false
     if (sample <= 0) return false
     if (sample < 1 && random() >= sample) return false
-    const { anon: callerAnon, ...inputWithoutAnon } = input
+    const accepted = acceptedInput(input)
+    if (accepted === undefined) return false
+    const { anon: callerAnon, ...inputWithoutAnon } = accepted
     const anon = hasExplicitConsent()
       ? (nonEmptyAnon(callerAnon) ?? nonEmptyAnon(resolveAnon()))
       : undefined
     const event = redactEvent(
       {
         ...inputWithoutAnon,
-        v: 1,
-        id: input.id ?? `e_${shortId(now(), random())}`,
-        ts: input.ts ?? now(),
+        v: 2,
+        id: accepted.id ?? `e_${shortId(now(), random())}`,
+        ts: accepted.ts ?? now(),
         sampleRate: sample,
         ...(opts.buildId ? { buildId: opts.buildId } : {}),
         ...(anon ? { anon } : {}),
       },
       opts.redact,
     )
-    buffer.push(event)
-    if (buffer.length >= maxBatch) void flush()
+    runtime.buffer = [...runtime.buffer, event]
+    if (runtime.buffer.length >= maxBatch) void flush()
     return true
   }
 
   const flush = async (): Promise<void> => {
     notifySinks()
     if (!hasConsent()) {
-      buffer.length = 0
+      runtime.buffer = []
       return
     }
-    if (!buffer.length) return
-    const batch = buffer.splice(0, buffer.length)
+    if (runtime.buffer.length === 0) return
+    const batch = runtime.buffer
+    runtime.buffer = []
     const outbound = hasExplicitConsent() ? batch : batch.map(withoutAnon)
     await Promise.all(
       opts.sinks
         .filter((sink) => sink.enabled?.() ?? true)
-        .map((sink) => Promise.resolve(sink.send(outbound)).catch(() => undefined)),
+        .map((sink) => Promise.resolve(sink.send([...outbound])).catch(() => undefined)),
     )
   }
 
@@ -196,5 +170,11 @@ export function createEmitter(opts: EmitterOptions): Emitter {
     return () => clearInterval(timer)
   }
 
-  return { emit, flush, start, pending: () => buffer.length }
+  return { emit, flush, start, pending: () => runtime.buffer.length }
+}
+
+export function trackProperties(
+  properties: Record<string, FogglePrimitive> | undefined,
+): Record<string, FogglePrimitive> | undefined {
+  return sanitizeProperties(properties as Record<string, unknown> | undefined)
 }

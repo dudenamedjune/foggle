@@ -1,5 +1,6 @@
 import { LitElement } from 'lit'
 import { flowCardStyles } from '../styles/flowTokens.js'
+import { sanitizePrompt } from '../security/promptGuard.js'
 import {
   DEFAULT_UPGRADE_URL,
   normalizeCardState,
@@ -53,11 +54,23 @@ export abstract class FoggleCardBase extends LitElement {
   }
 
   protected emitAction(actionId: string, payload: Readonly<Record<string, unknown>>): void {
+    const guarded = guardedPayload(actionId, payload)
+    if (guarded === undefined) return
     const detail: FoggleActionDetail = {
       surfaceId: this.surfaceId,
       actionId,
-      payload,
+      payload: guarded,
     }
     this.dispatchEvent(new CustomEvent<FoggleActionDetail>('foggle-action', { bubbles: true, composed: true, detail }))
   }
+}
+
+function guardedPayload(
+  actionId: string,
+  payload: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> | undefined {
+  if (actionId !== 'send_prompt') return payload
+  const prompt = sanitizePrompt(payload.prompt)
+  if (prompt === undefined) return undefined
+  return { ...payload, prompt }
 }

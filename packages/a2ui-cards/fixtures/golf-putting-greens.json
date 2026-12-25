@@ -1,0 +1,229 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "foggle_domain_golf_putting_greens",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Card",
+          "child": "layout"
+        },
+        {
+          "id": "layout",
+          "component": "Column",
+          "children": [
+            "title",
+            "window",
+            "score_label",
+            "score",
+            "funnel_title",
+            "funnel_0",
+            "funnel_1",
+            "funnel_2",
+            "funnel_3",
+            "funnel_4",
+            "funnel_div",
+            "drop_title",
+            "drop_0",
+            "drop_1",
+            "drop_2",
+            "drop_div",
+            "prompts_title",
+            "prompts_row"
+          ]
+        },
+        {
+          "id": "title",
+          "component": "Text",
+          "text": "Putting greens drop-off",
+          "variant": "body"
+        },
+        {
+          "id": "window",
+          "component": "Text",
+          "text": "Last 7 days, all courses",
+          "variant": "caption"
+        },
+        {
+          "id": "score_label",
+          "component": "Text",
+          "text": "Rounds reaching a putt on the green",
+          "variant": "caption"
+        },
+        {
+          "id": "score",
+          "component": "Text",
+          "text": {
+            "@path": "/summary/greenReachRate"
+          },
+          "variant": "body"
+        },
+        {
+          "id": "funnel_title",
+          "component": "Text",
+          "text": "Hole funnel, share of holes started",
+          "variant": "body"
+        },
+        {
+          "id": "funnel_0",
+          "component": "Text",
+          "text": "Tee shot: 100% (18,420 holes)",
+          "variant": "caption"
+        },
+        {
+          "id": "funnel_1",
+          "component": "Text",
+          "text": "Approach to green: 71% (13,078 holes)",
+          "variant": "caption"
+        },
+        {
+          "id": "funnel_2",
+          "component": "Text",
+          "text": "Green reading started: 44% (8,105 holes)",
+          "variant": "caption"
+        },
+        {
+          "id": "funnel_3",
+          "component": "Text",
+          "text": "First putt taken: 28% (5,158 holes)",
+          "variant": "caption"
+        },
+        {
+          "id": "funnel_4",
+          "component": "Text",
+          "text": "Holed out: 22% (4,052 holes)",
+          "variant": "caption"
+        },
+        {
+          "id": "funnel_div",
+          "component": "Divider"
+        },
+        {
+          "id": "drop_title",
+          "component": "Text",
+          "text": "Where the drop-off happens",
+          "variant": "body"
+        },
+        {
+          "id": "drop_0",
+          "component": "Text",
+          "text": "Largest drop: approach to green reading, -27 points.",
+          "variant": "caption"
+        },
+        {
+          "id": "drop_1",
+          "component": "Text",
+          "text": "Green reading abandoned on 38% of reached greens, mostly par 4s on the back nine.",
+          "variant": "caption"
+        },
+        {
+          "id": "drop_2",
+          "component": "Text",
+          "text": "Holes 12 and 16 account for 41% of abandoned green reads.",
+          "variant": "caption"
+        },
+        {
+          "id": "drop_div",
+          "component": "Divider"
+        },
+        {
+          "id": "prompts_title",
+          "component": "Text",
+          "text": "Suggested follow-ups",
+          "variant": "caption"
+        },
+        {
+          "id": "prompts_row",
+          "component": "Row",
+          "children": [
+            "prompt_0",
+            "prompt_1",
+            "prompt_2"
+          ]
+        },
+        {
+          "id": "prompt_0_label",
+          "component": "Text",
+          "text": "Where do players skip reading the green?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_0",
+          "component": "Button",
+          "child": "prompt_0_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Where do players skip reading the green?",
+              "context": {
+                "prompt": "Where do players skip reading the green?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Where do players skip reading the green?"
+          }
+        },
+        {
+          "id": "prompt_1_label",
+          "component": "Text",
+          "text": "Which holes lose the most putts after a missed read?",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_1",
+          "component": "Button",
+          "child": "prompt_1_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Which holes lose the most putts after a missed read?",
+              "context": {
+                "prompt": "Which holes lose the most putts after a missed read?"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Which holes lose the most putts after a missed read?"
+          }
+        },
+        {
+          "id": "prompt_2_label",
+          "component": "Text",
+          "text": "Compare green-reading drop-off for par 3s and par 4s",
+          "variant": "body"
+        },
+        {
+          "id": "prompt_2",
+          "component": "Button",
+          "child": "prompt_2_label",
+          "variant": "default",
+          "action": {
+            "event": {
+              "name": "send_prompt",
+              "userMessage": "Compare green-reading drop-off for par 3s and par 4s",
+              "context": {
+                "prompt": "Compare green-reading drop-off for par 3s and par 4s"
+              }
+            }
+          },
+          "@accessibility": {
+            "label": "Compare green-reading drop-off for par 3s and par 4s"
+          }
+        }
+      ],
+      "dataModel": {
+        "summary": {
+          "greenReachRate": "28%",
+          "rounds": 2140,
+          "actors": 386
+        },
+        "domain": "golf"
+      }
+    }
+  }
+]

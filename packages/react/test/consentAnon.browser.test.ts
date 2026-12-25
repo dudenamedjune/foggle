@@ -93,6 +93,7 @@ beforeAll(async () => {
     logLevel: 'silent',
     alias: {
       '@foggle/core': fileURLToPath(new URL('../../core/src/index.ts', import.meta.url)),
+      '@foggle/web': fileURLToPath(new URL('../../web/src/index.ts', import.meta.url)),
     },
   })
   const browser = await chromium.launch()

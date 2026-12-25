@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react'
 import type { ComponentType } from 'react'
-import type { FoggleConfig, Profile, VitalSnapshot } from '@foggle/core'
+import type { FoggleConfig, Profile, VitalSnapshot } from '@foggle/web'
 import type { ResolvedAutoTrack } from './autoTrack.js'
 
 export interface LoadResultInfo {

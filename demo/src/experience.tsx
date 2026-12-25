@@ -1,6 +1,7 @@
 import { createContext, memo, useCallback, useContext, useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
-import { createSource } from '@foggle/core'
+import { createSource, toWebEventView } from '@foggle/web'
+import type { WebEventView } from '@foggle/web'
 import { FoggleProvider, FoggleSlot, useFoggleRuntime } from 'foggle'
 import type { FoggleConfig, FoggleEvent, FoggleSink, FoggleStatsSync } from 'foggle'
 import { BASE_CONFIG, DEMO_BUILD_ID, DEMO_USER_ID, WIDGET_LABELS } from './config'
@@ -342,14 +343,14 @@ function formatTime(ts: number): string {
   }
 }
 
-function eventLabel(event: FoggleEvent): string {
+function eventLabel(event: WebEventView): string {
   if (event.widget) return WIDGET_LABELS[event.widget] ?? event.widget
   if (event.kind === 'navigation') return event.route ?? '/'
   if (event.kind === 'vital') return 'Document'
-  return event.route ?? WIDGET_LABELS[event.widget ?? ''] ?? event.kind
+  return event.route ?? WIDGET_LABELS[event.widget ?? ''] ?? event.kind ?? event.event
 }
 
-function vitalDetails(event: FoggleEvent): string[] {
+function vitalDetails(event: WebEventView): string[] {
   if (event.kind !== 'vital' || !event.metric) return []
   const value =
     typeof event.value === 'number'
@@ -361,7 +362,7 @@ function vitalDetails(event: FoggleEvent): string[] {
   return event.rating ? [reading, event.rating] : [reading]
 }
 
-function eventDetails(event: FoggleEvent): string[] {
+function eventDetails(event: WebEventView): string[] {
   const parts: string[] = []
   if (event.position !== undefined) parts.push(`pos ${event.position}`)
   if (event.loadMode) parts.push(`load ${event.loadMode}`)
@@ -373,24 +374,25 @@ function eventDetails(event: FoggleEvent): string[] {
 }
 
 const EventRow = memo(function EventRow({ event }: { event: FoggleEvent }) {
-  const details = eventDetails(event)
+  const view = toWebEventView(event)
+  const details = eventDetails(view)
   return (
     <li className="event-item">
       <div className="event-top">
-        <span className={`event-kind kind-${event.kind}`}>
+        <span className={`event-kind kind-${view.kind ?? 'unknown'}`}>
           <i className="event-kind-dot" aria-hidden="true" />
-          <Icon name={EVENT_ICONS[event.kind] ?? 'dot'} size={11} />
-          {event.kind}
+          <Icon name={EVENT_ICONS[view.kind ?? ''] ?? 'dot'} size={11} />
+          {view.kind ?? view.event}
         </span>
-        <span className="event-label" title={eventLabel(event)}>
-          {eventLabel(event)}
+        <span className="event-label" title={eventLabel(view)}>
+          {eventLabel(view)}
         </span>
         <time className="event-time" dateTime={new Date(event.ts).toISOString()}>
           {formatTime(event.ts)}
         </time>
       </div>
       {details.length > 0 && <p className="event-detail">{details.join(' · ')}</p>}
-      {event.error && <p className="event-error">{event.error}</p>}
+      {view.error && <p className="event-error">{view.error}</p>}
     </li>
   )
 })

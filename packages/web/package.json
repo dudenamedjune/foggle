@@ -1,0 +1,23 @@
+{
+  "name": "@foggle/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Product Web adapter for Foggle: ranking, vitals, routes, and $ web events.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@foggle/core": "workspace:*"
+  }
+}

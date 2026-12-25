@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { withWorkspaceCompileLock } from './workspace-compile-lock.mjs'
 
 const CORE_DIST_JS_RAW_BUDGET = 72_000
 const CORE_DIST_JS_GZIP_BUDGET = 22_000
@@ -96,6 +97,24 @@ function packageUiDeps(manifestPath) {
   )
 }
 
+const WEB_RANKING_MARKERS = [
+  'resolveProfile',
+  'scoreWidget',
+  'createVitalsTracker',
+  'examinationCurve',
+  'positionBias',
+  'WidgetConfig',
+]
+
+function rankingCodeHits(dir) {
+  return listFiles(dir)
+    .filter((file) => /\.(?:ts|js)$/.test(file))
+    .flatMap((file) => {
+      const text = readFileSync(file, 'utf8')
+      return WEB_RANKING_MARKERS.some((marker) => text.includes(marker)) ? [file] : []
+    })
+}
+
 function uiImportHits(dir) {
   return listFiles(dir)
     .filter((file) => /\.(?:ts|tsx|js|mjs)$/.test(file))
@@ -142,8 +161,7 @@ function ensureCoreDist(repoRoot) {
   execFileSync('pnpm', ['exec', 'tsc', '-b'], { cwd: repoRoot, stdio: 'inherit' })
 }
 
-export function checkBundleBudget(options = {}) {
-  const repoRoot = resolve(options.repoRoot ?? repoRootFrom(import.meta.url))
+function checkBundleBudgetUnlocked(repoRoot, options) {
   ensureCoreDist(repoRoot)
   const dist = measureJsTree(join(repoRoot, 'packages/core/dist'))
   const minified = minifyCore(repoRoot)
@@ -152,6 +170,7 @@ export function checkBundleBudget(options = {}) {
     ...uiImportHits(join(repoRoot, 'packages/core/src')),
     ...uiImportHits(join(repoRoot, 'packages/core/dist')),
   ]
+  const rankingHits = rankingCodeHits(join(repoRoot, 'packages/core'))
   const packFailures =
     options.checkPack === false ? [] : packHygieneFailures(join(repoRoot, 'dist-npm'))
 
@@ -162,6 +181,7 @@ export function checkBundleBudget(options = {}) {
     ...overBudget('@foggle/core minified gzip bytes', minified.gzip, CORE_MIN_GZIP_BUDGET),
     ...coreUiDeps.map((name) => `@foggle/core package.json depends on UI/Lit package ${name}`),
     ...coreUiImports.map((file) => `@foggle/core imports a UI/Lit module: ${relative(repoRoot, file)}`),
+    ...rankingHits.map((file) => `@foggle/core contains web ranking code: ${relative(repoRoot, file)}`),
     ...packFailures,
   ]
 
@@ -176,6 +196,11 @@ export function checkBundleBudget(options = {}) {
     },
     failures,
   }
+}
+
+export function checkBundleBudget(options = {}) {
+  const repoRoot = resolve(options.repoRoot ?? repoRootFrom(import.meta.url))
+  return withWorkspaceCompileLock(repoRoot, () => checkBundleBudgetUnlocked(repoRoot, options))
 }
 
 function report(result) {

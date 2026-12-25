@@ -11,9 +11,9 @@ function sampleEvent(id: string): FoggleEvent {
   return {
     id,
     ts: 1_700_000_000_000,
-    v: 1,
-    kind: 'impression',
-    widget: 'a',
+    v: 2,
+    event: '$impression',
+    properties: { widget: 'a' },
   }
 }
 

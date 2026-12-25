@@ -5,6 +5,7 @@ import ts from 'typescript'
 
 const SOURCE_ROOTS = [
   'packages/core/src',
+  'packages/web/src',
   'packages/react/src',
   'packages/audit/src',
   'packages/a2ui-cards/src',

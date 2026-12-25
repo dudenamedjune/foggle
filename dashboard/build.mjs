@@ -71,6 +71,7 @@ const result = await build({
   alias: {
     foggle: resolve(root, 'packages/react/src/index.ts'),
     '@foggle/core': resolve(root, 'packages/core/src/index.ts'),
+    '@foggle/web': resolve(root, 'packages/web/src/index.ts'),
     '@foggle/audit': resolve(root, 'packages/audit/src/index.ts'),
   },
   logLevel: 'warning',

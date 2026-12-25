@@ -1,7 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { STORAGE_KEYS, cloudSink, memorySink, memoryStorage } from '@foggle/core'
-import type { CloudSink, FoggleConfig, FoggleEvent, FoggleSink, FoggleStorage } from '@foggle/core'
+import type { CloudSink, FoggleEvent, FoggleSink, FoggleStorage } from '@foggle/core'
+import type { FoggleConfig } from '@foggle/web'
 import { FoggleProvider } from '../src/provider.js'
 import { useFoggleRuntime } from '../src/context.js'
 

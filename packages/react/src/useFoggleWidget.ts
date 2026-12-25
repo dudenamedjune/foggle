@@ -1,7 +1,7 @@
 "use client";
 
 import { useFoggleRuntime } from './context.js'
-import type { LoadMode } from '@foggle/core'
+import type { LoadMode } from '@foggle/web'
 
 export interface FoggleWidgetState {
   /** False when rendered outside a provider. */

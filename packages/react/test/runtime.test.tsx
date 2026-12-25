@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEYS, memoryStorage } from '@foggle/core'
-import type { FoggleConfig } from '@foggle/core'
+import type { FoggleConfig } from '@foggle/web'
 import { FoggleProvider, hydrateStats } from '../src/provider.js'
 import { useFoggleWidget } from '../src/useFoggleWidget.js'
 import { useFoggleRuntime } from '../src/context.js'

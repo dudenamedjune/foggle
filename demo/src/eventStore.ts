@@ -1,5 +1,6 @@
 import { STORAGE_KEYS, sessionStorageSafe } from '@foggle/core'
-import type { FoggleEvent, FoggleStatsSync, StatsMap } from '@foggle/core'
+import type { FoggleEvent } from '@foggle/core'
+import type { FoggleStatsSync, StatsMap } from '@foggle/web'
 
 const EVENTS_KEY = 'foggle:events:v1'
 const MODE_KEY = 'foggle:demo-mode:v1'

@@ -215,9 +215,6 @@ importers:
 
   packages/a2ui-cards:
     dependencies:
-      '@foggle/core':
-        specifier: workspace:*
-        version: link:../core
       ajv:
         specifier: ^8.17.1
         version: 8.20.0
@@ -252,6 +249,9 @@ importers:
       '@foggle/core':
         specifier: workspace:*
         version: link:../core
+      '@foggle/web':
+        specifier: workspace:*
+        version: link:../web
 
   packages/core: {}
 
@@ -260,6 +260,9 @@ importers:
       '@foggle/core':
         specifier: workspace:*
         version: link:../core
+      '@foggle/web':
+        specifier: workspace:*
+        version: link:../web
     devDependencies:
       react:
         specifier: ^19.0.0
@@ -267,6 +270,12 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
+
+  packages/web:
+    dependencies:
+      '@foggle/core':
+        specifier: workspace:*
+        version: link:../core
 
 packages:
 

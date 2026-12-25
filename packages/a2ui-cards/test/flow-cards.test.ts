@@ -162,6 +162,43 @@ describe('Flow Lit cards', () => {
     expect(card.shadowRoot?.querySelectorAll('svg.spark').length).toBe(3)
     expect(card.shadowRoot?.textContent).toContain('Needs a fix')
   })
+
+  it('renders both valueLabel and statusLabel when they differ', async () => {
+    const card = document.createElement('foggle-highlights-card') as FoggleHighlightsCard
+    card.dataModel = {
+      preset: 'neutral',
+      title: 'Bay load',
+      rowVisual: 'bar',
+      items: [{ label: 'Bay 2', valueLabel: '65%', barPct: 65, tone: 'err', statusLabel: 'stall point' }],
+    }
+    document.body.append(card)
+    await card.updateComplete
+    expect(card.shadowRoot?.textContent).toContain('65%')
+    expect(card.shadowRoot?.textContent).toContain('stall point')
+  })
+
+  it('uses domain-neutral error and entitlement copy', async () => {
+    const highlights = document.createElement('foggle-highlights-card') as FoggleHighlightsCard
+    highlights.state = 'error'
+    document.body.append(highlights)
+    await highlights.updateComplete
+    expect(highlights.shadowRoot?.textContent).toContain('Retry breakdown')
+    expect(highlights.shadowRoot?.textContent).not.toContain('Retry highlights')
+
+    const path = document.createElement('foggle-path-card') as FogglePathCard
+    path.state = 'error'
+    document.body.append(path)
+    await path.updateComplete
+    expect(path.shadowRoot?.textContent).toContain('Sequence unavailable')
+    expect(path.shadowRoot?.textContent).not.toContain('Path unavailable')
+
+    const entitlement = document.createElement('foggle-entitlement-card') as FoggleEntitlementCard
+    document.body.append(entitlement)
+    await entitlement.updateComplete
+    expect(entitlement.shadowRoot?.textContent).toContain('foggle.turinglamarr.xyz')
+    expect(entitlement.shadowRoot?.textContent).not.toContain('Golden Path')
+    expect(entitlement.shadowRoot?.textContent).not.toContain('foggle.dev')
+  })
 })
 
 describe('Flow cards cross-renderer hosts', () => {
