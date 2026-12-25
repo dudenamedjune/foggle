@@ -8,6 +8,7 @@ Four chat-host cards ship as Flow's Slice 1 v2 visual system:
 - `<foggle-highlights-card>`
 - `<foggle-path-card>`
 - `<foggle-entitlement-card>` (informational only; `upgradeUrl` is `https:`-only)
+- `<foggle-property-approval-card>` (owner pending-property inbox)
 
 Each card is a standalone chat card with its own outer frame. Cards accept `surfaceId`, `state`, `dataModel`, `upgradeUrl`, and `health`. Interactive buttons emit `foggle-action` with `{ bubbles: true, composed: true }`. Path follow-up buttons emit `actionId: "send_prompt"` so the host can drop that prompt straight into the open conversation. Cards never embed a second chat input or a copy-prompt CTA. Styles use `--foggle-*` Obsidian Dark tokens, Light parity, and `@container foggle-card` breakpoints at `460px` and `320px`.
 
