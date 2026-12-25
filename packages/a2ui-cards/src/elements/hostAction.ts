@@ -1,3 +1,5 @@
+import { sanitizePrompt } from '../security/promptGuard.js'
+
 export interface HostCardAction {
   readonly surfaceId: string
   readonly actionId: string
@@ -10,6 +12,16 @@ function asRecord(value: unknown): Readonly<Record<string, unknown>> {
   return value as Readonly<Record<string, unknown>>
 }
 
+function guardedPayload(
+  actionId: string,
+  payload: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> {
+  if (actionId !== 'send_prompt') return payload
+  const prompt = sanitizePrompt(payload.prompt)
+  if (prompt === undefined) return payload
+  return { ...payload, prompt }
+}
+
 function fromFoggleAction(event: CustomEvent): HostCardAction | undefined {
   const detail = asRecord(event.detail)
   const surfaceId = detail.surfaceId
@@ -18,7 +30,7 @@ function fromFoggleAction(event: CustomEvent): HostCardAction | undefined {
   return {
     surfaceId,
     actionId,
-    payload: asRecord(detail.payload),
+    payload: guardedPayload(actionId, asRecord(detail.payload)),
     source: 'foggle-action',
   }
 }
@@ -32,7 +44,7 @@ function fromA2uiAction(event: CustomEvent): HostCardAction | undefined {
   return {
     surfaceId,
     actionId,
-    payload: asRecord(action.context),
+    payload: guardedPayload(actionId, asRecord(action.context)),
     source: 'a2ui-action',
   }
 }

@@ -16,7 +16,7 @@ describe('v2 validation', () => {
       warehouse: 'dock-1',
       weight_kg: 12,
     })
-    expect(sanitizeProperties({ user: 'secret' })).toBeUndefined()
+    expect(sanitizeProperties({ user: 'secret', warehouse: 'dock-1' })).toEqual({ warehouse: 'dock-1' })
     expect(sanitizeProperties({ nested: { a: 1 } as unknown as string })).toBeUndefined()
   })
 

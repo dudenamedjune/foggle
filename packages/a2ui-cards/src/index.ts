@@ -14,8 +14,10 @@ export { FoggleEntitlementCard, entitlementCardTag } from './elements/entitlemen
 export type { FoggleActionDetail, FoggleCardState } from './elements/cardModel.js'
 export { DEFAULT_UPGRADE_URL, safeUpgradeUrl } from './elements/cardModel.js'
 export { normalizeHostCardAction, type HostCardAction } from './elements/hostAction.js'
-export { sanitizePrompt, quoteIdentifier } from './security/promptGuard.js'
+export { sanitizePrompt, quoteIdentifier, fillPromptTemplate } from './security/promptGuard.js'
 export { primitiveForQueryShape, surfaceIdForPrimitive } from './cards/slotMapping.js'
+export { queryToCardSlots } from './cards/queryCardMap.js'
+export { validateQueryRequest, resolveBuiltinKey } from './cards/queryValidate.js'
 export type { LoadMode } from './types.js'
 export {
   buildConformanceCard,

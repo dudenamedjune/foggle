@@ -13,9 +13,32 @@ export function sanitizePrompt(raw: unknown): string | undefined {
   return stripped
 }
 
+function capUtf8Bytes(value: string, maxBytes: number): string {
+  return [...value].reduce((acc, ch) => {
+    if (utf8Bytes(acc) + utf8Bytes(ch) > maxBytes) return acc
+    return `${acc}${ch}`
+  }, '')
+}
+
+function slotReplacement(slots: Readonly<Record<string, string>>, name: string): string {
+  const value = slots[name]
+  if (value === undefined) return `{${name}}`
+  return quoteIdentifier(value)
+}
+
 export function quoteIdentifier(raw: string): string {
-  const cleaned = raw.replace(UNSAFE_PROMPT, '').slice(0, 256)
+  const cleaned = capUtf8Bytes(raw.replace(UNSAFE_PROMPT, ''), 256)
   return `"${cleaned.replaceAll('"', '')}"`
+}
+
+export function fillPromptTemplate(
+  template: string,
+  slots: Readonly<Record<string, string>>,
+): string | undefined {
+  const filled = template.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_match, name: string) =>
+    slotReplacement(slots, name),
+  )
+  return sanitizePrompt(filled)
 }
 
 export function sanitizePromptList(raw: unknown, max: number): readonly string[] {

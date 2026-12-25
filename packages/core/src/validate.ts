@@ -35,6 +35,19 @@ const MAX_BUILD_ID_BYTES = 128
 const MAX_REDACTED_ENTRIES = 32
 const MAX_REDACTED_BYTES = 64
 const RESERVED_WEB_EVENT_SET = new Set<string>(RESERVED_WEB_EVENTS)
+const ENVELOPE_KEYS = new Set([
+  'id',
+  'ts',
+  'v',
+  'event',
+  'session',
+  'anon',
+  'user',
+  'buildId',
+  'sampleRate',
+  'redacted',
+  'properties',
+])
 
 export function utf8Bytes(value: string): number {
   return new TextEncoder().encode(value).length
@@ -45,6 +58,7 @@ export function isReservedWebEvent(name: string): name is ReservedWebEvent {
 }
 
 export function isSafeEventName(name: string): boolean {
+  if (typeof name !== 'string') return false
   if (utf8Bytes(name) > MAX_EVENT_BYTES) return false
   if (!EVENT_NAME.test(name)) return false
   if (!name.startsWith('$')) return true
@@ -66,23 +80,34 @@ export function isFogglePrimitive(value: unknown): value is FogglePrimitive {
   return !UNSAFE_TEXT.test(value)
 }
 
+function keptProperty(
+  key: string,
+  value: unknown,
+): readonly [string, FogglePrimitive] | undefined | 'reject' {
+  if (!isSafePropertyKey(key)) return undefined
+  if (!isFogglePrimitive(value)) return 'reject'
+  return [key, value]
+}
+
 export function sanitizeProperties(
   input: Record<string, unknown> | undefined,
 ): Record<string, FogglePrimitive> | undefined {
   if (input === undefined) return undefined
   const keys = Object.keys(input).filter((key) => Object.hasOwn(input, key))
   if (keys.length > MAX_PROPERTY_KEYS) return undefined
-  const cleaned = keys.reduce<Record<string, FogglePrimitive> | undefined>((acc, key) => {
-    if (acc === undefined) return undefined
-    if (!isSafePropertyKey(key)) return undefined
-    const value = input[key]
-    if (!isFogglePrimitive(value)) return undefined
-    return { ...acc, [key]: value }
+  const entries = keys.map((key) => keptProperty(key, input[key]))
+  if (entries.some((entry) => entry === 'reject')) return undefined
+  const cleaned = entries.reduce<Record<string, FogglePrimitive>>((acc, entry) => {
+    if (entry === undefined || entry === 'reject') return acc
+    return { ...acc, [entry[0]]: entry[1] }
   }, Object.create(null) as Record<string, FogglePrimitive>)
-  if (cleaned === undefined) return undefined
   const serialized = JSON.stringify(cleaned)
   if (utf8Bytes(serialized) > MAX_PROPERTIES_JSON_BYTES) return undefined
   return cleaned
+}
+
+export function unknownEnvelopeKey(event: object): string | undefined {
+  return Object.keys(event).find((key) => Object.hasOwn(event, key) && !ENVELOPE_KEYS.has(key))
 }
 
 function isSafeOptionalString(value: unknown, maxBytes: number): boolean {
@@ -107,7 +132,9 @@ function collectError(errors: readonly string[], failed: boolean, message: strin
 }
 
 export function validateEventV2(event: FoggleEventV2): readonly string[] {
-  const withVersion = collectError([], event.v !== 2, 'v must be 2')
+  const extraKey = unknownEnvelopeKey(event)
+  const withUnknown = collectError([], extraKey !== undefined, `unknown_top_level_key:${extraKey ?? ''}`)
+  const withVersion = collectError(withUnknown, event.v !== 2, 'v must be 2')
   const withId = collectError(withVersion, !EVENT_ID.test(event.id), 'id must match e_[a-zA-Z0-9_-]+')
   const withTs = collectError(withId, !Number.isFinite(event.ts), 'ts must be a finite number')
   const withEvent = collectError(withTs, !isSafeEventName(event.event), 'event name is invalid')
