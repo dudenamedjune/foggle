@@ -61,7 +61,7 @@ function firstGroupReason(
 }
 
 function invalidFilterOp(filters: QueryValidateRequest['filters']): boolean {
-  return (filters ?? []).some((filter) => typeof filter.op === 'string' && !FILTER_OPS.has(filter.op))
+  return (filters ?? []).some((filter) => typeof filter.op !== 'string' || !FILTER_OPS.has(filter.op))
 }
 
 function filterKeyReason(
@@ -82,6 +82,7 @@ function windowReason(from: string | undefined, to: string | undefined): string 
   if (from === undefined || to === undefined) return undefined
   const days = inclusiveDays(from, to)
   if (days === undefined) return 'invalid_window'
+  if (days < 1) return 'from_after_to'
   if (days > 31) return 'window_over_31_days'
   return undefined
 }
