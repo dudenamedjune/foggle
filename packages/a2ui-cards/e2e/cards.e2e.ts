@@ -295,13 +295,20 @@ test('matches approval and 340px breakdown skeletons and centers the score ring'
   const golfers = await page.locator('foggle-conformance-card').evaluate((node) => {
     const labels = [...(node.shadowRoot?.querySelectorAll('.kpi-lbl') ?? [])]
     const golfersLabel = labels.find((label) => (label.textContent ?? '').includes('golfers'))
+    const card = node.shadowRoot?.querySelector('.card-editorial, .card-surface') as HTMLElement | null
     return {
       wrap: golfersLabel === undefined ? '' : getComputedStyle(golfersLabel).overflowWrap,
       text: golfersLabel?.textContent ?? '',
+      rects: golfersLabel?.getClientRects().length ?? 0,
+      labelOverflow: golfersLabel === undefined ? 1 : golfersLabel.scrollWidth - golfersLabel.clientWidth,
+      cardOverflow: card === null ? 1 : card.scrollWidth - card.clientWidth,
     }
   })
   expect(golfers.text).toContain('golfers')
   expect(golfers.wrap).toBe('break-word')
+  expect(golfers.rects).toBe(1)
+  expect(golfers.labelOverflow).toBeLessThanOrEqual(0)
+  expect(golfers.cardOverflow).toBeLessThanOrEqual(0)
   await page.screenshot({ path: `${ARTIFACTS}/golf-340.png`, fullPage: true })
 
   const ring = await page.locator('foggle-conformance-card').evaluate((node) => {
