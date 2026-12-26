@@ -2,6 +2,7 @@ import { sanitizePrompt } from '../security/promptGuard.js'
 import { isPollutionKey, ownKeys, readOwn } from '../security/prototype.js'
 import {
   isSafeActionId,
+  isSafeActionName,
   isSafePropertyKey,
   isSafeSurfaceId,
   sanitizeDescription,
@@ -122,12 +123,31 @@ function guardRetryPending(
   return { card: 'property_approval' }
 }
 
+const RETRY_CARD_IDS = new Set(['highlights', 'conformance', 'path', 'entitlement', 'property_approval'])
+
 function guardCardRetry(
   payload: Readonly<Record<string, unknown>>,
 ): Readonly<Record<string, unknown>> | undefined {
+  if (!onlyOwnKeys(payload, ['card'])) return undefined
+  if (!Object.hasOwn(payload, 'card')) return {}
   const card = ownString(payload, 'card')
-  if (card === undefined || card.length === 0) return payload
+  if (card === undefined || !RETRY_CARD_IDS.has(card)) return undefined
   return { card }
+}
+
+function payloadRecord(payload: unknown): Readonly<Record<string, unknown>> | undefined {
+  if (payload === undefined) return {}
+  return asRecord(payload)
+}
+
+function guardedPayload(
+  actionId: string,
+  payload: Readonly<Record<string, unknown>>,
+  source: HostCardAction['source'],
+): Readonly<Record<string, unknown>> | undefined {
+  if (isSafeActionId(actionId)) return guardHostPayload(actionId, payload)
+  if (source === 'a2ui-action' && isSafeActionName(actionId)) return payload
+  return undefined
 }
 
 export function guardHostPayload(
@@ -147,8 +167,10 @@ function normalizeParts(
   payload: unknown,
   source: HostCardAction['source'],
 ): HostCardAction | undefined {
-  if (!isSafeSurfaceId(surfaceId) || !isSafeActionId(actionId)) return undefined
-  const guarded = guardHostPayload(actionId, asRecord(payload) ?? {})
+  if (!isSafeSurfaceId(surfaceId) || typeof actionId !== 'string') return undefined
+  const record = payloadRecord(payload)
+  if (record === undefined) return undefined
+  const guarded = guardedPayload(actionId, record, source)
   if (guarded === undefined) return undefined
   return { surfaceId, actionId, payload: guarded, source }
 }

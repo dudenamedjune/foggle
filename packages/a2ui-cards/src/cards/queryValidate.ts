@@ -36,10 +36,20 @@ export type QueryValidateResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly status: number; readonly code: string; readonly reason?: string }
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+function isoDayStamp(value: string): number | undefined {
+  if (!ISO_DAY.test(value)) return undefined
+  const stamp = Date.parse(`${value}T00:00:00Z`)
+  if (!Number.isFinite(stamp)) return undefined
+  if (new Date(stamp).toISOString().slice(0, 10) !== value) return undefined
+  return stamp
+}
+
 function inclusiveDays(from: string, to: string): number | undefined {
-  const start = Date.parse(`${from}T00:00:00Z`)
-  const end = Date.parse(`${to}T00:00:00Z`)
-  if (!Number.isFinite(start) || !Number.isFinite(end)) return undefined
+  const start = isoDayStamp(from)
+  const end = isoDayStamp(to)
+  if (start === undefined || end === undefined) return undefined
   return Math.round((end - start) / 86_400_000) + 1
 }
 
@@ -47,7 +57,7 @@ function groupKeyReason(key: string, allowlist: readonly string[]): string | und
   if (IDENTITY_COLUMNS.has(key)) return 'identity_or_internal_column'
   if (key.startsWith('$') && !BUILTIN_KEYS.has(key)) return 'unknown_builtin_key'
   if (BUILTIN_KEYS.has(key) && !key.startsWith('$')) return undefined
-  const property = DOLLAR_TO_PROPERTY[key] ?? key
+  const property = Object.hasOwn(DOLLAR_TO_PROPERTY, key) ? DOLLAR_TO_PROPERTY[key] ?? key : key
   if (!PROPERTY_KEY.test(property)) return 'key_not_allowlisted'
   if (!allowlist.includes(property)) return 'key_not_allowlisted'
   return undefined
@@ -60,8 +70,17 @@ function firstGroupReason(
   return keys.map((key) => groupKeyReason(key, allowlist)).find((reason) => reason !== undefined)
 }
 
+function filterRecord(filter: unknown): Readonly<Record<string, unknown>> | undefined {
+  if (filter === null || typeof filter !== 'object' || Array.isArray(filter)) return undefined
+  return filter as Readonly<Record<string, unknown>>
+}
+
 function invalidFilterOp(filters: QueryValidateRequest['filters']): boolean {
-  return (filters ?? []).some((filter) => typeof filter.op !== 'string' || !FILTER_OPS.has(filter.op))
+  return (filters ?? []).some((filter) => {
+    const record = filterRecord(filter)
+    if (record === undefined) return true
+    return typeof record.op !== 'string' || !FILTER_OPS.has(record.op)
+  })
 }
 
 function filterKeyReason(
@@ -69,7 +88,11 @@ function filterKeyReason(
   allowlist: readonly string[],
 ): string | undefined {
   return (filters ?? [])
-    .map((filter) => (typeof filter.key === 'string' ? groupKeyReason(filter.key, allowlist) : 'key_not_allowlisted'))
+    .map((filter) => {
+      const record = filterRecord(filter)
+      if (record === undefined) return 'invalid_op'
+      return typeof record.key === 'string' ? groupKeyReason(record.key, allowlist) : 'key_not_allowlisted'
+    })
     .find((reason) => reason !== undefined)
 }
 

@@ -330,6 +330,7 @@ test('matches approval and 340px breakdown skeletons and centers the score ring'
   })
   const breakdownLoading = await page.locator('foggle-highlights-card').evaluate((node) => node.getBoundingClientRect().height)
   expect(Math.abs(breakdownLoading - breakdownPopulated)).toBeLessThanOrEqual(4)
+  await page.screenshot({ path: `${ARTIFACTS}/golf-breakdown-340.png`, fullPage: true })
 
   await page.setViewportSize({ width: 800, height: 1600 })
   await page.goto('/?view=approval-dark-520')
@@ -340,7 +341,49 @@ test('matches approval and 340px breakdown skeletons and centers the score ring'
   })
   const approvalLoading = await page.locator('foggle-property-approval-card').evaluate((node) => node.getBoundingClientRect().height)
   expect(Math.abs(approvalLoading - approvalPopulated)).toBeLessThanOrEqual(4)
-  await page.screenshot({ path: `${ARTIFACTS}/golf-breakdown-340.png`, fullPage: true })
+  const skeletonCopy = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const title = node.shadowRoot?.querySelector('.state-title.skel-copy')
+    const copy = node.shadowRoot?.querySelector('.state-copy.skel-copy')
+    return {
+      title: title === null || title === undefined ? '' : getComputedStyle(title).color,
+      copy: copy === null || copy === undefined ? '' : getComputedStyle(copy).color,
+    }
+  })
+  expect(skeletonCopy.title).toBe('rgba(0, 0, 0, 0)')
+  expect(skeletonCopy.copy).toBe('rgba(0, 0, 0, 0)')
+  await page.goto('/?view=approval-dark-520')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-dark-520.png`, fullPage: true })
+
+  await page.setViewportSize({ width: 420, height: 1600 })
+  await page.goto('/?view=approval-dark-340')
+  const approval340Populated = await page.locator('foggle-property-approval-card').evaluate((node) => node.getBoundingClientRect().height)
+  await page.locator('foggle-property-approval-card').evaluate(async (node) => {
+    node.setAttribute('state', 'loading')
+    await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
+  })
+  const approval340Loading = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const title = node.shadowRoot?.querySelector('.state-title.skel-copy')
+    return {
+      height: node.getBoundingClientRect().height,
+      title: title === null || title === undefined ? '' : getComputedStyle(title).color,
+    }
+  })
+  expect(Math.abs(approval340Loading.height - approval340Populated)).toBeLessThanOrEqual(4)
+  expect(approval340Loading.title).toBe('rgba(0, 0, 0, 0)')
+  await page.goto('/?view=approval-dark-340')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-dark-340.png`, fullPage: true })
+  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.goto('/?view=approval-dark-520')
+  const rowButtons = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const approve = node.shadowRoot?.querySelector('[aria-label="Approve Hcp band"]')
+    const ignore = node.shadowRoot?.querySelector('[aria-label="Ignore Hcp band"]')
+    if (!(approve instanceof HTMLElement) || !(ignore instanceof HTMLElement)) return 99
+    return Math.abs(approve.getBoundingClientRect().top - ignore.getBoundingClientRect().top)
+  })
+  expect(rowButtons).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 1140, height: 1800 })
+  await page.goto('/?view=states')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-states-sheet.png`, fullPage: true })
 })
 
 for (const view of STILLS) {

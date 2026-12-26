@@ -62,11 +62,15 @@ export function isSafeSurfaceId(value: unknown): value is string {
   return !UNSAFE_TEXT.test(value)
 }
 
-export function isSafeActionId(value: unknown): value is string {
+export function isSafeActionName(value: unknown): value is string {
   if (typeof value !== 'string') return false
   if (value.length === 0) return false
   if (utf8Bytes(value) > MAX_ACTION_BYTES) return false
-  if (UNSAFE_TEXT.test(value)) return false
+  return !UNSAFE_TEXT.test(value)
+}
+
+export function isSafeActionId(value: unknown): value is string {
+  if (!isSafeActionName(value)) return false
   return HOST_ACTION_SET.has(value)
 }
 

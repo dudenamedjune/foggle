@@ -109,6 +109,70 @@ describe('property approval card', () => {
     await card.updateComplete
     expect(received[1]?.actionId).toBe('undo_property_decision')
   })
+
+  it('fails Approve all closed when one note is invalid and still lets Ignore succeed', async () => {
+    const received: FoggleActionDetail[] = []
+    document.body.addEventListener('foggle-action', (event) => {
+      received.push((event as CustomEvent<FoggleActionDetail>).detail)
+    })
+    const card = await mountApproval(FACTORY_APPROVAL_MODEL)
+    const note = card.shadowRoot?.querySelector<HTMLInputElement>('[aria-label="Optional note for Torque nm"]')
+    if (note !== undefined && note !== null) {
+      note.value = 'bad@note'
+      note.dispatchEvent(new Event('input'))
+    }
+    await card.updateComplete
+    card.shadowRoot?.querySelector<HTMLButtonElement>('[aria-label="Approve all 2 fields"]')?.click()
+    await card.updateComplete
+    expect(received).toEqual([])
+    expect(card.shadowRoot?.textContent).toContain('Torque nm')
+    expect(card.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toContain('not allowed')
+    card.shadowRoot?.querySelector<HTMLButtonElement>('[aria-label="Approve Torque nm"]')?.click()
+    await card.updateComplete
+    expect(received).toEqual([])
+    expect(card.shadowRoot?.querySelector('[aria-live="polite"]')?.textContent).toContain('not allowed')
+    card.shadowRoot?.querySelector<HTMLButtonElement>('[aria-label="Ignore Torque nm"]')?.click()
+    await card.updateComplete
+    expect(received[0]).toMatchObject({ actionId: 'ignore_property', payload: { key: 'torque_nm' } })
+    expect(card.shadowRoot?.textContent).toContain('Ignored')
+  })
+
+  it('undoes every key from Approve all with one event per key', async () => {
+    const received: FoggleActionDetail[] = []
+    document.body.addEventListener('foggle-action', (event) => {
+      received.push((event as CustomEvent<FoggleActionDetail>).detail)
+    })
+    const card = await mountApproval(FACTORY_APPROVAL_MODEL)
+    card.shadowRoot?.querySelector<HTMLButtonElement>('[aria-label="Approve all 2 fields"]')?.click()
+    await card.updateComplete
+    expect(received[0]?.actionId).toBe('approve_all_properties')
+    expect(card.shadowRoot?.textContent).toContain('Approved · Torque nm')
+    expect(card.shadowRoot?.textContent).toContain('Approved · Cell ok')
+    card.shadowRoot?.querySelector<HTMLButtonElement>('[aria-label="Undo Torque nm"]')?.click()
+    await card.updateComplete
+    expect(received.slice(1).map((entry) => entry.payload)).toEqual([
+      { key: 'torque_nm', previousDecision: 'approved' },
+      { key: 'cell_ok', previousDecision: 'approved' },
+    ])
+    expect(card.shadowRoot?.textContent).toContain('Torque nm')
+    expect(card.shadowRoot?.textContent).toContain('Cell ok')
+    expect(card.shadowRoot?.querySelector('[aria-label="Approve Torque nm"]')).not.toBeNull()
+  })
+
+  it('falls back to a humanized key when a card label fails sanitizing', async () => {
+    const card = await mountApproval({
+      pending: [{ key: 'torque_nm', inferredType: 'number', seenCount: 2, label: 'bad@label' }],
+    })
+    expect(card.shadowRoot?.textContent).toContain('Torque nm')
+    expect(card.shadowRoot?.textContent).not.toContain('bad@label')
+  })
+
+  it('uses a singular pending eyebrow when one field remains', async () => {
+    const card = await mountApproval({
+      pending: [{ key: 'torque_nm', inferredType: 'number', seenCount: 2, suggestedDescription: 'fastener torque nm' }],
+    })
+    expect(card.shadowRoot?.textContent).toContain('1 new field to review')
+  })
 })
 
 describe('fail-closed host actions', () => {
@@ -156,6 +220,40 @@ describe('fail-closed host actions', () => {
     const polluted = JSON.parse('{"key":"hcp_band","__proto__":{"admin":true}}') as Record<string, unknown>
     expect(normalizeHostCardAction(foggleEvent('approve_property', polluted))).toBeUndefined()
     expect(normalizeHostCardAction(a2uiEvent('approve_property', polluted))).toBeUndefined()
+  })
+
+  it('rejects non-object and prototype-polluted host payloads instead of treating them as empty', () => {
+    const polluted = JSON.parse('{"__proto__":{"admin":true}}') as Record<string, unknown>
+    expect(normalizeHostCardAction(foggleEvent('refresh_highlights', 'nope'))).toBeUndefined()
+    expect(normalizeHostCardAction(a2uiEvent('refresh_highlights', ['card']))).toBeUndefined()
+    expect(normalizeHostCardAction(foggleEvent('refresh_highlights', polluted))).toBeUndefined()
+    expect(normalizeHostCardAction(a2uiEvent('submit_form', polluted))).toBeUndefined()
+    expect(normalizeHostCardAction(foggleEvent('refresh_highlights', undefined))).toEqual({
+      surfaceId: 'foggle_property_approval_proj_links',
+      actionId: 'refresh_highlights',
+      payload: {},
+      source: 'foggle-action',
+    })
+  })
+
+  it('allowlists retry card ids and rejects unknown retry keys', () => {
+    expect(normalizeHostCardAction(foggleEvent('retry_highlights', { card: 'highlights' }))?.payload).toEqual({ card: 'highlights' })
+    expect(normalizeHostCardAction(foggleEvent('retry_highlights', {}))?.payload).toEqual({})
+    expect(normalizeHostCardAction(foggleEvent('retry_highlights', { card: 'unknown' }))).toBeUndefined()
+    expect(normalizeHostCardAction(foggleEvent('retry_highlights', { card: 'highlights', extra: true }))).toBeUndefined()
+  })
+
+  it('lets generic a2ui-action names pass with a validated record context', () => {
+    expect(normalizeHostCardAction(a2uiEvent('submit_form', { field: 'ok' }))).toEqual({
+      surfaceId: 'foggle_property_approval_proj_links',
+      actionId: 'submit_form',
+      payload: { field: 'ok' },
+      source: 'a2ui-action',
+    })
+    expect(normalizeHostCardAction(foggleEvent('submit_form', { field: 'ok' }))).toBeUndefined()
+    expect(normalizeHostCardAction(a2uiEvent('submit_form\u0000', { field: 'ok' }))).toBeUndefined()
+    expect(normalizeHostCardAction(a2uiEvent('a'.repeat(65), { field: 'ok' }))).toBeUndefined()
+    expect(normalizeHostCardAction(a2uiEvent('', { field: 'ok' }))).toBeUndefined()
   })
 })
 
@@ -239,6 +337,43 @@ describe('query mapping and validation', () => {
         { allowlist: ['strokes'] },
       ),
     ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'from_after_to' })
+    expect(
+      validateQueryRequest(
+        {
+          projectId: 'proj_links_open',
+          from: '2026-12-19',
+          to: '2026-12-25',
+          template: 'aggregate',
+          filters: [null as unknown as { key: string; op: string }],
+        },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'invalid_op' })
+    expect(
+      validateQueryRequest(
+        { projectId: 'proj_links_open', from: '2026-02-30', to: '2026-03-02', template: 'aggregate' },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'invalid_window' })
+    expect(
+      validateQueryRequest(
+        { projectId: 'proj_links_open', template: 'aggregate', groupBy: ['toString'] },
+        { allowlist: ['strokes'] },
+      ),
+    ).toEqual({ ok: false, status: 400, code: 'invalid_input', reason: 'key_not_allowlisted' })
+  })
+
+  it('falls back to a humanized key when a pending label fails description sanitizing', () => {
+    const mapped = queryToCardSlots({
+      source: 'pending',
+      projectConfig: { projectId: 'proj_mill_west' },
+      pending: {
+        pendingProperties: [{ key: 'torque_nm', inferredType: 'number', seenCount: 2, label: 'bad\nlabel' }],
+      },
+    })
+    expect(mapped.model?.pending).toEqual([
+      { key: 'torque_nm', label: 'Torque nm', inferredType: 'number', seenCount: 2 },
+    ])
   })
 
   it('validates catalog descriptions by UTF-8 bytes and the character allowlist', () => {

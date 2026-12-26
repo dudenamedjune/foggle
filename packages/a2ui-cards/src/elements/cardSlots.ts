@@ -444,6 +444,18 @@ export interface PropertyApprovalSlots {
 
 export const APPROVAL_PAGE_SIZE = 3
 
+function pendingEyebrow(remaining: number): string {
+  if (remaining === 0) return 'All caught up'
+  if (remaining === 1) return '1 new field to review'
+  return `${remaining} new fields to review`
+}
+
+function pendingLabel(raw: string | undefined, key: string): string {
+  const cleaned = sanitizeDescription(raw ?? '')
+  if (cleaned !== undefined && cleaned.length > 0) return cleaned
+  return humanizePropertyKey(key)
+}
+
 function inferredTypeOf(value: unknown): PendingInferredType {
   if (value === 'number' || value === 'boolean' || value === 'string') return value
   return 'string'
@@ -459,7 +471,7 @@ function pendingFromUnknown(entry: unknown): readonly PendingPropertyRow[] {
   return [
     {
       key,
-      label: firstString(record, ['label']) ?? humanizePropertyKey(key),
+      label: pendingLabel(firstString(record, ['label']), key),
       typeLabel: plainTypeLabel(inferredType),
       seenCount: Math.max(0, Math.floor(seen)),
       suggestedDescription: sanitizeDescription(readOwn(record, 'suggestedDescription') ?? '') ?? '',
@@ -475,7 +487,7 @@ export function readPropertyApprovalSlots(model: Readonly<Record<string, unknown
     pending,
     pendingTruncated: readOwn(model, 'pendingTruncated') === true,
     appliesFromNote: readModelString(model, 'appliesFromNote', 'Approved fields apply to events received after approval.'),
-    eyebrow: readModelString(model, 'eyebrow', remaining === 0 ? 'All caught up' : `${remaining} new fields to review`),
+    eyebrow: readModelString(model, 'eyebrow', pendingEyebrow(remaining)),
     headline: readModelString(model, 'headline', 'New details waiting for review'),
     copy: readModelString(model, 'copy', 'Approve fields you want to slice and ask questions about.'),
   }

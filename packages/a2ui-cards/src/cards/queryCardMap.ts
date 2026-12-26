@@ -409,11 +409,11 @@ function pendingRow(
   catalog: QueryCardInput['catalog'],
 ): Readonly<Record<string, unknown>> | undefined {
   if (!isSafePropertyKey(entry.key)) return undefined
-  const description = catalogPropertyDescription(catalog, entry.key)
+  const description = sanitizeDescription(catalogPropertyDescription(catalog, entry.key) ?? entry.label ?? '')
   const suggested = sanitizeDescription(entry.suggestedDescription ?? '') ?? ''
   return {
     key: entry.key,
-    label: description ?? humanizePropertyKey(entry.key),
+    label: description !== undefined && description.length > 0 ? description : humanizePropertyKey(entry.key),
     inferredType: entry.inferredType === 'number' || entry.inferredType === 'boolean' ? entry.inferredType : 'string',
     seenCount: typeof entry.seenCount === 'number' && Number.isFinite(entry.seenCount) ? entry.seenCount : 0,
     ...(suggested.length === 0 ? {} : { suggestedDescription: suggested }),

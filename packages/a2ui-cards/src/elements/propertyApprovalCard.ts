@@ -16,6 +16,11 @@ interface DecisionRecord {
   readonly label: string
 }
 
+interface ApprovalItem {
+  readonly key: string
+  readonly description?: string
+}
+
 export class FogglePropertyApprovalCard extends FoggleCardBase {
   static override properties = {
     ...FoggleCardBase.properties,
@@ -23,14 +28,14 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
     decisions: { state: true },
     drafts: { state: true },
     liveMessage: { state: true },
-    undoKey: { state: true },
+    undoKeys: { state: true },
   }
 
   declare batchOffset: number
   declare decisions: readonly DecisionRecord[]
   declare drafts: Readonly<Record<string, string>>
   declare liveMessage: string
-  declare undoKey: string
+  declare undoKeys: readonly string[]
   private undoTimer: number | undefined
 
   constructor() {
@@ -39,7 +44,7 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
     this.decisions = []
     this.drafts = {}
     this.liveMessage = ''
-    this.undoKey = ''
+    this.undoKeys = []
   }
 
   override disconnectedCallback(): void {
@@ -102,7 +107,7 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
       <li class="approval-row">
         <div class="hl-copy">
           <span class="hl-title skel-copy" aria-hidden="true">${row.label}</span>
-          <p class="hl-desc skel-copy" aria-hidden="true">${row.key} · ${row.typeLabel} · seen ${row.seenCount} times</p>
+          <p class="hl-desc skel-copy" aria-hidden="true"><span class="approval-key">${row.key}</span> · ${row.typeLabel} · seen ${row.seenCount} times</p>
           <span class="skel skel-h-44 skel-w-full" aria-hidden="true"></span>
         </div>
         <span class="skel skel-h-44 skel-w-150" aria-hidden="true"></span>
@@ -188,8 +193,8 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
     return html`
       <li class="approval-decided">
         <span class="live-line"><span class="dot ${decision === 'approved' ? 'ok' : 'neutral'}"></span>${decision === 'approved' ? 'Approved' : 'Ignored'} · ${row.label}</span>
-        ${this.undoKey === row.key
-          ? html`<button type="button" class="btn-secondary" aria-label=${`Undo ${row.label}`} @click=${() => this.undo(row, decision)}>Undo</button>`
+        ${this.undoKeys.includes(row.key)
+          ? html`<button type="button" class="btn-secondary" aria-label=${`Undo ${row.label}`} @click=${() => this.undo()}>Undo</button>`
           : html``}
       </li>
     `
@@ -202,43 +207,56 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
   }
 
   private decide(row: PendingPropertyRow, decision: Decision): void {
-    const description = sanitizeDescription(this.draftFor(row))
-    if (description === undefined) return
-    this.decisions = [...this.decisions.filter((entry) => entry.key !== row.key), { key: row.key, decision, label: row.label }]
-    this.liveMessage = `${decision === 'approved' ? 'Approved' : 'Ignored'} ${row.label}. Undo available.`
-    this.armUndo(row.key)
     if (decision === 'ignored') {
+      this.recordDecisions([{ key: row.key, decision, label: row.label }])
       this.emitAction('ignore_property', { key: row.key })
       return
     }
-    this.emitAction('approve_property', description.length === 0 ? { key: row.key } : { key: row.key, description })
+    const item = this.approvalItem(row)
+    if (item === undefined) {
+      this.liveMessage = `That note for ${row.label} is not allowed.`
+      return
+    }
+    this.recordDecisions([{ key: row.key, decision, label: row.label }])
+    this.emitAction('approve_property', approvalPayload(item))
   }
 
   private approveAll(rows: readonly PendingPropertyRow[]): void {
-    const items = rows.flatMap((row) => this.approvalItem(row))
-    if (items.length === 0) return
-    this.decisions = [
-      ...this.decisions.filter((entry) => rows.every((row) => row.key !== entry.key)),
-      ...rows.map((row) => ({ key: row.key, decision: 'approved' as const, label: row.label })),
-    ]
-    this.liveMessage = `Approved ${items.length} fields. Undo available.`
-    this.armUndo(rows[0]?.key ?? '')
-    this.emitAction('approve_all_properties', { items })
+    const items = rows.map((row) => this.approvalItem(row))
+    if (items.some((item) => item === undefined)) {
+      this.liveMessage = 'One or more notes are not allowed.'
+      return
+    }
+    const approved = items.filter((item): item is ApprovalItem => item !== undefined)
+    this.recordDecisions(rows.map((row) => ({ key: row.key, decision: 'approved' as const, label: row.label })))
+    this.emitAction('approve_all_properties', { items: approved.map(approvalPayload) })
   }
 
-  private approvalItem(row: PendingPropertyRow): ReadonlyArray<{ readonly key: string; readonly description?: string }> {
+  private approvalItem(row: PendingPropertyRow): ApprovalItem | undefined {
     const description = sanitizeDescription(this.draftFor(row))
-    if (description === undefined) return []
-    if (description.length === 0) return [{ key: row.key }]
-    return [{ key: row.key, description }]
+    if (description === undefined) return undefined
+    if (description.length === 0) return { key: row.key }
+    return { key: row.key, description }
   }
 
-  private undo(row: PendingPropertyRow, previousDecision: Decision): void {
-    this.decisions = this.decisions.filter((entry) => entry.key !== row.key)
-    this.liveMessage = `Restored ${row.label}.`
-    this.undoKey = ''
+  private recordDecisions(next: readonly DecisionRecord[]): void {
+    const keys = next.map((entry) => entry.key)
+    this.decisions = [...this.decisions.filter((entry) => !keys.includes(entry.key)), ...next]
+    this.liveMessage = next.length === 1
+      ? `${next[0]?.decision === 'approved' ? 'Approved' : 'Ignored'} ${next[0]?.label ?? 'field'}. Undo available.`
+      : `Approved ${next.length} fields. Undo available.`
+    this.armUndo(keys)
+  }
+
+  private undo(): void {
+    const keys = this.undoKeys
+    if (keys.length === 0) return
+    const restored = this.decisions.filter((entry) => keys.includes(entry.key))
+    this.decisions = this.decisions.filter((entry) => !keys.includes(entry.key))
+    this.liveMessage = restored.length === 1 ? `Restored ${restored[0]?.label ?? 'field'}.` : `Restored ${restored.length} fields.`
+    this.undoKeys = []
     this.clearUndoTimer()
-    this.emitAction('undo_property_decision', { key: row.key, previousDecision })
+    restored.forEach((entry) => this.emitAction('undo_property_decision', { key: entry.key, previousDecision: entry.decision }))
   }
 
   private showNextBatch(slots: PropertyApprovalSlots): void {
@@ -247,11 +265,11 @@ export class FogglePropertyApprovalCard extends FoggleCardBase {
     this.emitAction('send_prompt', { prompt: 'Show next pending fields' })
   }
 
-  private armUndo(key: string): void {
+  private armUndo(keys: readonly string[]): void {
     this.clearUndoTimer()
-    this.undoKey = key
+    this.undoKeys = keys
     this.undoTimer = window.setTimeout(() => {
-      this.undoKey = ''
+      this.undoKeys = []
       this.undoTimer = undefined
     }, 5000)
   }
@@ -268,6 +286,11 @@ const LOADING_ROWS: readonly PendingPropertyRow[] = [
   { key: 'field_two', label: 'Field two', typeLabel: 'Number', seenCount: 1, suggestedDescription: '' },
   { key: 'field_three', label: 'Field three', typeLabel: 'Yes/No', seenCount: 1, suggestedDescription: '' },
 ]
+
+function approvalPayload(item: ApprovalItem): Readonly<Record<string, unknown>> {
+  if (item.description === undefined) return { key: item.key }
+  return { key: item.key, description: item.description }
+}
 
 function moreWaitingCopy(remaining: number, truncated: boolean): string {
   if (remaining > 0) return `+ ${remaining} more waiting`
