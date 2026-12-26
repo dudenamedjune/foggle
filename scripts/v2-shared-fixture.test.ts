@@ -10,6 +10,7 @@ import {
   queryToCardSlots,
   resolveBuiltinKey,
   sanitizePrompt,
+  validateCatalogDescription,
   validateQueryRequest,
 } from '@foggle/a2ui-cards'
 
@@ -29,13 +30,40 @@ interface SharedFixture {
     readonly getCatalog: {
       readonly cases: ReadonlyArray<{
         readonly id: string
-        readonly response: {
+        readonly request?: { readonly description?: string }
+        readonly expected?: {
+          readonly accepted?: boolean
+          readonly utf8Bytes?: number
+          readonly http?: number
+          readonly reason?: string
+        }
+        readonly response?: {
           readonly body?: {
             readonly events?: ReadonlyArray<{ readonly name: string; readonly description?: string }>
             readonly propertyAllowlist?: ReadonlyArray<{ readonly key: string; readonly description?: string }>
           }
         }
         readonly asserts?: readonly string[]
+      }>
+    }
+    readonly pendingProperties: {
+      readonly cases: ReadonlyArray<{
+        readonly id: string
+        readonly caller: string
+        readonly response: {
+          readonly status: number
+          readonly body: {
+            readonly code?: string
+            readonly pendingProperties?: ReadonlyArray<{
+              readonly key: string
+              readonly inferredType: string
+              readonly firstSeen: string
+              readonly seenCount: number
+              readonly suggestedDescription?: string
+            }>
+            readonly pendingTruncated?: boolean
+          }
+        }
       }>
     }
   }
@@ -126,8 +154,8 @@ function golfCatalog(): {
 } {
   const golf = fixture.catalog.getCatalog.cases.find((entry) => entry.id === 'catalog-golf')
   return {
-    events: golf?.response.body?.events ?? [],
-    properties: golf?.response.body?.propertyAllowlist ?? [],
+    events: golf?.response?.body?.events ?? [],
+    properties: golf?.response?.body?.propertyAllowlist ?? [],
   }
 }
 
@@ -281,13 +309,71 @@ describe('v2 shared fixture contract', () => {
 
   it('uses catalog-golf descriptions and keeps pending keys off the catalog', () => {
     const golf = fixture.catalog.getCatalog.cases.find((entry) => entry.id === 'catalog-golf')
-    const keys = golf?.response.body?.propertyAllowlist?.map((entry) => entry.key) ?? []
-    expect(golf?.response.body?.events?.some((event) => event.description === 'golfer started a round')).toBe(true)
+    const keys = golf?.response?.body?.propertyAllowlist?.map((entry) => entry.key) ?? []
+    expect(golf?.response?.body?.events?.some((event) => event.description === 'golfer started a round')).toBe(true)
     expect(keys.includes('hcp_band')).toBe(false)
     expect(keys.includes('green_speed')).toBe(false)
     fixture.catalog.getCatalog.cases.forEach((entry) => {
       expect(entry.id.startsWith('catalog-')).toBe(true)
     })
+  })
+
+  it('enforces catalog description byte and character cases from the fixture', () => {
+    const cases = fixture.catalog.getCatalog.cases.filter((entry) => entry.id.startsWith('catalog-description-'))
+    expect(cases.map((entry) => entry.id)).toEqual([
+      'catalog-description-160-bytes-valid',
+      'catalog-description-161-bytes',
+      'catalog-description-non-ascii',
+      'catalog-description-markdown-link',
+      'catalog-description-newline',
+    ])
+    expect(cases[0]?.request?.description).toBe('a'.repeat(160))
+    expect(cases[1]?.request?.description).toBe('a'.repeat(161))
+    expect(cases[2]?.request?.description).toBe('é'.repeat(80))
+    cases.forEach((entry) => {
+      const result = validateCatalogDescription(entry.request?.description)
+      if (entry.expected?.accepted === true) {
+        expect(result, entry.id).toEqual({ ok: true, utf8Bytes: entry.expected.utf8Bytes })
+        return
+      }
+      expect(result.ok, entry.id).toBe(false)
+      if (result.ok) return
+      expect(result.reason, entry.id).toBe(entry.expected?.reason)
+    })
+  })
+
+  it('maps owner pending properties onto the approval card and keeps member reads forbidden', () => {
+    const owner = fixture.catalog.pendingProperties.cases.find((entry) => entry.id === 'pending-golf-owner')
+    const mapped = queryToCardSlots({
+      source: 'pending',
+      projectConfig: { projectId: fixture.$meta.projects.golf?.projectId },
+      pending: owner?.response.body,
+      catalog: golfCatalog(),
+    })
+    expect(mapped.element).toBe('foggle-property-approval-card')
+    expect(mapped.surfaceId).toBe('foggle_property_approval_proj_golf')
+    expect(mapped.model?.pending).toEqual([
+      {
+        key: 'hcp_band',
+        label: 'Hcp band',
+        inferredType: 'string',
+        seenCount: 412,
+        suggestedDescription: 'hcp band',
+      },
+      {
+        key: 'green_speed',
+        label: 'Green speed',
+        inferredType: 'string',
+        seenCount: 37,
+        suggestedDescription: 'green speed',
+      },
+    ])
+    fixture.catalog.pendingProperties.cases
+      .filter((entry) => entry.caller !== 'owner')
+      .forEach((entry) => {
+        expect(entry.response.status, entry.id).toBe(403)
+        expect(entry.response.body.code, entry.id).toBe('owner_required')
+      })
   })
 
   it('resolves builtin query keys from the fixture enum', () => {

@@ -7,6 +7,7 @@ import {
   FACTORY_BREAKDOWN_MODEL,
   FACTORY_FUNNEL_MODEL,
   FACTORY_METRIC_MODEL,
+  GOLF_APPROVAL_MODEL,
   GOLF_BREAKDOWN_MODEL,
   GOLF_FUNNEL_MODEL,
   GOLF_METRIC_MODEL,
@@ -22,7 +23,7 @@ const view = params.get('view') ?? 'chat-dark-520'
 const theme = view.includes('light') ? 'light' : 'dark'
 
 document.documentElement.setAttribute('data-theme', theme)
-document.documentElement.setAttribute('data-chat-width', view.includes('340') ? '340' : '520')
+document.documentElement.setAttribute('data-chat-width', view.includes('340') ? '340' : view.includes('1280') ? '1280' : '520')
 document.body.classList.add('is-still')
 
 const stage = document.getElementById('stage')
@@ -53,8 +54,12 @@ function renderView(stage: HTMLElement, currentView: string): void {
     renderOpenUrlSheet(stage)
     return
   }
-  if (currentView === 'golf') {
+  if (currentView === 'golf' || currentView === 'golf-340') {
     renderDomain(stage, 'Golf · putting greens drop-off', GOLF_METRIC_MODEL, GOLF_BREAKDOWN_MODEL, GOLF_FUNNEL_MODEL, golfPayload)
+    return
+  }
+  if (currentView.startsWith('approval')) {
+    renderApproval(stage, currentView)
     return
   }
   if (currentView === 'factory') {
@@ -160,6 +165,10 @@ function renderStatesSheet(stage: HTMLElement): void {
     labeled('02 · Empty (onboarding next step)', card('foggle-conformance-card', 'sheet_empty', 'empty')),
     labeled('03 · Error (plain-English recovery)', card('foggle-highlights-card', 'sheet_error', 'error')),
     labeled('04 · Entitlement-Limited (informational only)', card('foggle-entitlement-card', 'sheet_entitlement', 'entitlement-limited')),
+    labeled('05 · Approval loading', card('foggle-property-approval-card', 'sheet_approval_loading', 'loading', { model: GOLF_APPROVAL_MODEL })),
+    labeled('06 · Approval populated', card('foggle-property-approval-card', 'sheet_approval_populated', 'populated', { model: GOLF_APPROVAL_MODEL })),
+    labeled('07 · Approval empty', card('foggle-property-approval-card', 'sheet_approval_empty', 'empty')),
+    labeled('08 · Approval error', card('foggle-property-approval-card', 'sheet_approval_error', 'error')),
   )
   sheet.append(header, grid)
   stage.append(heading, sheet)
@@ -236,6 +245,35 @@ function takeHeading(stage: HTMLElement): HTMLElement {
   fallback.className = 'sr-only'
   fallback.textContent = 'Foggle cards'
   return fallback
+}
+
+function renderApproval(stage: HTMLElement, currentView: string): void {
+  const heading = takeHeading(stage)
+  const chatStage = document.createElement('div')
+  chatStage.className = 'chat-stage'
+  const column = document.createElement('div')
+  column.className = 'chat-column'
+  const header = document.createElement('div')
+  header.className = 'host-header'
+  const badge = document.createElement('span')
+  badge.className = 'host-badge'
+  const dot = document.createElement('span')
+  dot.className = 'host-dot'
+  badge.append(dot, document.createTextNode(approvalLabel(currentView)))
+  header.append(badge)
+  const assistant = document.createElement('div')
+  assistant.className = 'msg-assistant'
+  assistant.append(card('foggle-property-approval-card', 'foggle_property_approval_proj_golf', 'populated', { model: GOLF_APPROVAL_MODEL }))
+  column.append(header, assistant)
+  chatStage.append(column)
+  stage.append(heading, chatStage)
+}
+
+function approvalLabel(currentView: string): string {
+  if (currentView.includes('340')) return 'Pending fields · 340px'
+  if (currentView.includes('light')) return 'Pending fields · Light'
+  if (currentView.includes('1280')) return 'Pending fields · 1280px'
+  return 'Pending fields · Dark'
 }
 
 function renderDomain(

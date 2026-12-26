@@ -1,4 +1,5 @@
 import { quoteIdentifier } from '../security/promptGuard.js'
+import { humanizePropertyKey, isSafePropertyKey, sanitizeDescription } from '../security/propertyGuard.js'
 import { primitiveForQueryShape, surfaceIdForPrimitive, type QueryCardPrimitive } from './slotMapping.js'
 
 export interface CatalogEventLabel {
@@ -32,7 +33,17 @@ export interface QueryCardResponse {
   readonly actorKind?: string
 }
 
+export interface PendingPropertyInput {
+  readonly key?: string
+  readonly inferredType?: string
+  readonly firstSeen?: string
+  readonly seenCount?: number
+  readonly suggestedDescription?: string
+  readonly label?: string
+}
+
 export interface QueryCardInput {
+  readonly source?: 'rollups' | 'query' | 'catalog' | 'pending'
   readonly projectConfig?: {
     readonly projectId?: string
     readonly actorKind?: string
@@ -40,6 +51,10 @@ export interface QueryCardInput {
   }
   readonly request?: { readonly body?: QueryCardRequest } | QueryCardRequest
   readonly response?: { readonly body?: QueryCardResponse } | QueryCardResponse
+  readonly pending?: {
+    readonly pendingProperties?: readonly PendingPropertyInput[]
+    readonly pendingTruncated?: boolean
+  }
   readonly catalog?: {
     readonly events?: readonly CatalogEventLabel[]
     readonly properties?: readonly CatalogPropertyLabel[]
@@ -60,7 +75,7 @@ const ELEMENT_BY_PRIMITIVE: Readonly<Record<QueryCardPrimitive, string>> = {
   metric_summary: 'foggle-conformance-card',
   breakdown: 'foggle-highlights-card',
   funnel: 'foggle-path-card',
-  property_approval: 'foggle-highlights-card',
+  property_approval: 'foggle-property-approval-card',
 }
 
 const COUNT_NOUN: Readonly<Record<string, string>> = {
@@ -389,7 +404,48 @@ function entitlementResult(): QueryCardResult {
   }
 }
 
+function pendingRow(
+  entry: PendingPropertyInput,
+  catalog: QueryCardInput['catalog'],
+): Readonly<Record<string, unknown>> | undefined {
+  if (!isSafePropertyKey(entry.key)) return undefined
+  const description = sanitizeDescription(catalogPropertyDescription(catalog, entry.key) ?? entry.label ?? '')
+  const suggested = sanitizeDescription(entry.suggestedDescription ?? '') ?? ''
+  return {
+    key: entry.key,
+    label: description !== undefined && description.length > 0 ? description : humanizePropertyKey(entry.key),
+    inferredType: entry.inferredType === 'number' || entry.inferredType === 'boolean' ? entry.inferredType : 'string',
+    seenCount: typeof entry.seenCount === 'number' && Number.isFinite(entry.seenCount) ? entry.seenCount : 0,
+    ...(suggested.length === 0 ? {} : { suggestedDescription: suggested }),
+  }
+}
+
+function pendingResult(input: QueryCardInput): QueryCardResult {
+  const projectId = input.projectConfig?.projectId ?? ''
+  const rows = (input.pending?.pendingProperties ?? []).flatMap((entry) => {
+    const row = pendingRow(entry, input.catalog)
+    return row === undefined ? [] : [row]
+  })
+  return {
+    primitive: 'property_approval',
+    element: ELEMENT_BY_PRIMITIVE.property_approval,
+    surfaceId: surfaceIdForPrimitive('property_approval', projectId),
+    model: {
+      pending: rows,
+      pendingTruncated: input.pending?.pendingTruncated === true,
+      appliesFromNote: 'Approved fields apply to events received after approval.',
+    },
+  }
+}
+
+function isPendingInput(input: QueryCardInput): boolean {
+  if (input.source === 'pending') return true
+  if (input.card?.primitive === 'property_approval') return true
+  return input.pending !== undefined
+}
+
 export function queryToCardSlots(input: QueryCardInput): QueryCardResult {
+  if (isPendingInput(input)) return pendingResult(input)
   const request = asRequest(input)
   if (request === undefined) return entitlementResult()
   const response = asResponse(input)

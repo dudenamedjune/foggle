@@ -4538,7 +4538,7 @@
           "id": "catalog-description-160-bytes-valid",
           "request": {
             "method": "owner config write",
-            "description": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+            "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "expected": {
             "accepted": true,
@@ -4549,11 +4549,22 @@
           "id": "catalog-description-161-bytes",
           "request": {
             "method": "owner config write",
-            "description": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééa"
+            "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "expected": {
             "http": 400,
             "reason": "description_over_160_utf8_bytes"
+          }
+        },
+        {
+          "id": "catalog-description-non-ascii",
+          "request": {
+            "method": "owner config write",
+            "description": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+          },
+          "expected": {
+            "http": 400,
+            "reason": "description_character_not_allowed"
           }
         },
         {

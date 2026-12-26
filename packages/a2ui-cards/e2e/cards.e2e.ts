@@ -20,6 +20,12 @@ const STILLS = [
   { name: 'golf-putting-greens', query: 'golf', width: 640, height: 2200 },
   { name: 'factory-shift2-stalls', query: 'factory', width: 640, height: 2200 },
   { name: 'agri-missed-irrigation', query: 'agri', width: 640, height: 2200 },
+  { name: 'approval-dark-520', query: 'approval-dark-520', width: 640, height: 1400 },
+  { name: 'approval-dark-340', query: 'approval-dark-340', width: 420, height: 1600 },
+  { name: 'approval-light-520', query: 'approval-light-520', width: 640, height: 1400 },
+  { name: 'approval-states-sheet', query: 'states', width: 1140, height: 1800 },
+  { name: 'golf-340', query: 'golf-340', width: 420, height: 2200 },
+  { name: 'approval-1280', query: 'approval-1280', width: 1400, height: 1400 },
 ] as const
 
 test('renders Flow v2 cards, keeps CTAs labeled, and reports zero axe violations', async ({ page }) => {
@@ -97,7 +103,14 @@ test('keeps dark cards dark when the OS prefers light', async ({ page }) => {
     return card === null || card === undefined ? '' : getComputedStyle(card).backgroundColor
   })
   expect(background).toBe('rgb(17, 19, 24)')
+  await page.goto('/?view=approval-dark-520')
+  const approvalBackground = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const card = node.shadowRoot?.querySelector('.card-editorial')
+    return card === null || card === undefined ? '' : getComputedStyle(card).backgroundColor
+  })
+  expect(approvalBackground).toBe('rgb(17, 19, 24)')
   await page.screenshot({ path: `${ARTIFACTS}/dark-host-os-light.png`, fullPage: true })
+  await page.screenshot({ path: `${ARTIFACTS}/approval-dark-host-os-light.png`, fullPage: true })
 })
 
 test('wraps KPI labels at 340px and keeps 520px status dots spaced', async ({ page }) => {
@@ -247,11 +260,137 @@ test('renders golf, factory, and agriculture cards with zero axe violations and 
   }
 })
 
+test('renders the approval card with axe, tap targets, and no inline styles', async ({ page }) => {
+  const views = [
+    { query: 'approval-dark-520', width: 800 },
+    { query: 'approval-light-520', width: 800 },
+    { query: 'approval-dark-340', width: 420 },
+    { query: 'approval-1280', width: 1400 },
+  ] as const
+  for (const view of views) {
+    await page.setViewportSize({ width: view.width, height: 1600 })
+    await page.goto(`/?view=${view.query}`)
+    await expect(page.locator('foggle-property-approval-card')).toHaveCount(1)
+    const metrics = await page.locator('foggle-property-approval-card').evaluate((node) => {
+      const root = node.shadowRoot
+      const buttons = [...(root?.querySelectorAll('button') ?? [])]
+      return {
+        inlineStyles: root === null || root === undefined ? 1 : root.querySelectorAll('[style]').length,
+        minTap: buttons.reduce((min, button) => Math.min(min, button.getBoundingClientRect().height), 999),
+        overflow: ((root?.querySelector('.card-editorial, .card-surface') as HTMLElement | null)?.scrollWidth ?? 0)
+          - ((root?.querySelector('.card-editorial, .card-surface') as HTMLElement | null)?.clientWidth ?? 0),
+      }
+    })
+    expect(metrics.inlineStyles).toBe(0)
+    expect(metrics.minTap).toBeGreaterThanOrEqual(44)
+    expect(metrics.overflow).toBeLessThanOrEqual(0)
+    const accessibility = await new AxeBuilder({ page }).analyze()
+    expect(accessibility.violations).toEqual([])
+  }
+})
+
+test('matches approval and 340px breakdown skeletons and centers the score ring', async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 2200 })
+  await page.goto('/?view=golf-340')
+  const golfers = await page.locator('foggle-conformance-card').evaluate((node) => {
+    const labels = [...(node.shadowRoot?.querySelectorAll('.kpi-lbl') ?? [])]
+    const golfersLabel = labels.find((label) => (label.textContent ?? '').includes('golfers'))
+    const card = node.shadowRoot?.querySelector('.card-editorial, .card-surface') as HTMLElement | null
+    return {
+      wrap: golfersLabel === undefined ? '' : getComputedStyle(golfersLabel).overflowWrap,
+      text: golfersLabel?.textContent ?? '',
+      rects: golfersLabel?.getClientRects().length ?? 0,
+      labelOverflow: golfersLabel === undefined ? 1 : golfersLabel.scrollWidth - golfersLabel.clientWidth,
+      cardOverflow: card === null ? 1 : card.scrollWidth - card.clientWidth,
+    }
+  })
+  expect(golfers.text).toContain('golfers')
+  expect(golfers.wrap).toBe('break-word')
+  expect(golfers.rects).toBe(1)
+  expect(golfers.labelOverflow).toBeLessThanOrEqual(0)
+  expect(golfers.cardOverflow).toBeLessThanOrEqual(0)
+  await page.screenshot({ path: `${ARTIFACTS}/golf-340.png`, fullPage: true })
+
+  const ring = await page.locator('foggle-conformance-card').evaluate((node) => {
+    const svg = node.shadowRoot?.querySelector('.score-ring')
+    const panel = node.shadowRoot?.querySelector('.gp-panel')
+    if (svg === null || svg === undefined || panel === null || panel === undefined) return { delta: 999 }
+    const ringBox = svg.getBoundingClientRect()
+    const panelBox = panel.getBoundingClientRect()
+    const ringCenter = ringBox.left + ringBox.width / 2
+    const panelCenter = panelBox.left + panelBox.width / 2
+    return { delta: Math.abs(ringCenter - panelCenter) }
+  })
+  expect(ring.delta).toBeLessThanOrEqual(4)
+
+  const breakdownPopulated = await page.locator('foggle-highlights-card').evaluate((node) => node.getBoundingClientRect().height)
+  await page.locator('foggle-highlights-card').evaluate(async (node) => {
+    node.setAttribute('state', 'loading')
+    await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
+  })
+  const breakdownLoading = await page.locator('foggle-highlights-card').evaluate((node) => node.getBoundingClientRect().height)
+  expect(Math.abs(breakdownLoading - breakdownPopulated)).toBeLessThanOrEqual(4)
+  await page.screenshot({ path: `${ARTIFACTS}/golf-breakdown-340.png`, fullPage: true })
+
+  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.goto('/?view=approval-dark-520')
+  const approvalPopulated = await page.locator('foggle-property-approval-card').evaluate((node) => node.getBoundingClientRect().height)
+  await page.locator('foggle-property-approval-card').evaluate(async (node) => {
+    node.setAttribute('state', 'loading')
+    await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
+  })
+  const approvalLoading = await page.locator('foggle-property-approval-card').evaluate((node) => node.getBoundingClientRect().height)
+  expect(Math.abs(approvalLoading - approvalPopulated)).toBeLessThanOrEqual(4)
+  const skeletonCopy = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const title = node.shadowRoot?.querySelector('.state-title.skel-copy')
+    const copy = node.shadowRoot?.querySelector('.state-copy.skel-copy')
+    return {
+      title: title === null || title === undefined ? '' : getComputedStyle(title).color,
+      copy: copy === null || copy === undefined ? '' : getComputedStyle(copy).color,
+    }
+  })
+  expect(skeletonCopy.title).toBe('rgba(0, 0, 0, 0)')
+  expect(skeletonCopy.copy).toBe('rgba(0, 0, 0, 0)')
+  await page.goto('/?view=approval-dark-520')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-dark-520.png`, fullPage: true })
+
+  await page.setViewportSize({ width: 420, height: 1600 })
+  await page.goto('/?view=approval-dark-340')
+  const approval340Populated = await page.locator('foggle-property-approval-card').evaluate((node) => node.getBoundingClientRect().height)
+  await page.locator('foggle-property-approval-card').evaluate(async (node) => {
+    node.setAttribute('state', 'loading')
+    await (node as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete
+  })
+  const approval340Loading = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const title = node.shadowRoot?.querySelector('.state-title.skel-copy')
+    return {
+      height: node.getBoundingClientRect().height,
+      title: title === null || title === undefined ? '' : getComputedStyle(title).color,
+    }
+  })
+  expect(Math.abs(approval340Loading.height - approval340Populated)).toBeLessThanOrEqual(4)
+  expect(approval340Loading.title).toBe('rgba(0, 0, 0, 0)')
+  await page.goto('/?view=approval-dark-340')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-dark-340.png`, fullPage: true })
+  await page.setViewportSize({ width: 800, height: 1600 })
+  await page.goto('/?view=approval-dark-520')
+  const rowButtons = await page.locator('foggle-property-approval-card').evaluate((node) => {
+    const approve = node.shadowRoot?.querySelector('[aria-label="Approve Hcp band"]')
+    const ignore = node.shadowRoot?.querySelector('[aria-label="Ignore Hcp band"]')
+    if (!(approve instanceof HTMLElement) || !(ignore instanceof HTMLElement)) return 99
+    return Math.abs(approve.getBoundingClientRect().top - ignore.getBoundingClientRect().top)
+  })
+  expect(rowButtons).toBeLessThanOrEqual(1)
+  await page.setViewportSize({ width: 1140, height: 1800 })
+  await page.goto('/?view=states')
+  await page.screenshot({ path: `${ARTIFACTS}/approval-states-sheet.png`, fullPage: true })
+})
+
 for (const view of STILLS) {
   test(`captures ${view.name}`, async ({ page }) => {
     await page.setViewportSize({ width: view.width, height: view.height })
     await page.goto(`/?view=${view.query}`)
-    await expect(page.locator('foggle-conformance-card, foggle-entitlement-card, foggle-highlights-card').first()).toBeVisible()
+    await expect(page.locator('foggle-conformance-card, foggle-entitlement-card, foggle-highlights-card, foggle-property-approval-card').first()).toBeVisible()
     await page.waitForTimeout(80)
     await page.screenshot({ path: `${ARTIFACTS}/${view.name}.png`, fullPage: true })
   })

@@ -61,8 +61,8 @@ export class FoggleHighlightsCard extends FoggleCardBase {
 
   private renderLoadingVisual(visual: BreakdownSlots['rowVisual']) {
     if (visual === 'none') return html``
-    if (visual === 'bar') return html`<span class="skel skel-w-full skel-h-6"></span>`
-    return html`<span class="skel skel-w-110 skel-h-32"></span>`
+    if (visual === 'bar') return html`<span class="path-bar skel skel-w-full skel-h-6"></span>`
+    return html`<span class="spark skel skel-w-110 skel-h-32"></span>`
   }
 
   private renderEmpty() {
